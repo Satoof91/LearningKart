@@ -1,7 +1,7 @@
 // Store screenshots + Play graphics, rendered from the real game (npm run build first).
 //   node tools/store-shots.js            -> store/screenshots/<device>/<lang>-N-<scene>.png
 //                                            store/play-icon-512.png, store/play-feature-1024x500.png
-// Sizes follow the store rules: Google Play phone 16:9 and 10" tablet, Apple 6.9" iPhone and 13" iPad (landscape).
+// Sizes follow the store rules: Google Play phone and tablet 16:9, Apple 6.9" iPhone and 13" iPad (landscape).
 const path = require('path'), fs = require('fs');
 const { chromium } = require(path.resolve('node_modules/playwright'));
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'store');
@@ -9,7 +9,8 @@ const URL = 'file://' + path.join(ROOT, 'www/index.html');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const DEVICES = [
   { id: 'play-phone-1920x1080', w: 960, h: 540, s: 2 },
-  { id: 'play-tablet-2560x1600', w: 1280, h: 800, s: 2 },
+  // Play wants 16:9 for 7-inch and 10-inch tablets (sides 1080-3840 px fit both)
+  { id: 'play-tablet-2560x1440', w: 1280, h: 720, s: 2 },
   { id: 'apple-iphone-6.9in-2868x1320', w: 956, h: 440, s: 3 },
   { id: 'apple-ipad-13in-2752x2064', w: 1376, h: 1032, s: 2 }
 ];
@@ -23,7 +24,7 @@ function seed(lang) {
   const fill = (a, n, st) => { for (let i = 0; i < n; i++) a[i] = st[i % st.length]; };
   fill(d.letters, 9, [3, 3, 2, 3]); fill(d.enLetters, 9, [3, 2, 3]); fill(d.numbers, 6, [3]); fill(d.enNumbers, 6, [3]);
   fill(d.words, 3, [3, 2]); fill(d.enWords, 3, [3, 3, 2]);
-  d.totalStars = 214; d.kart = 1; d.look = { body: 'racer', hat: 'cap', skin: 1, pilot: lang === 'en' ? 'bear' : 'lion' };
+  d.totalStars = 214; d.kart = 1; d.look = { body: 'racer', hat: 'cap', skin: 1, pilot: lang === 'en' ? 'bear' : 'lion', driver: lang === 'en' ? 'girl' : 'boy' };
   d.full = true; L.Store.save();
 }
 async function shoot(p, dev, lang, n, name) {
@@ -87,6 +88,27 @@ async function autopilot(p, cond, timeout = 240000) {
       // 7 garage
       await p.evaluate(() => window.__lk.openGarage('map')); await wait(4000);
       await shoot(p, dev, lang, 7, 'garage');
+      // more race moments (the owner asked for gameplay): a letter about to be caught, apples on the road,
+      // harakat syllables on the road, and the character tab with an animal at the wheel
+      await p.evaluate(() => window.__lk.closeGarage());
+      const ahead = (lo, hi, aligned) => p.waitForFunction(([lo, hi, aligned]) => { const L = window.__lk, S = L.S; return S.mode === 'drive' && S.pickups.some(q => q.alive && (q.kind === 'target' || q.kind === 'apple') && L.T.delta(S.u, q.u) > lo && L.T.delta(S.u, q.u) < hi && (!aligned || Math.abs(S.d - q.d) < 1.2)); }, [lo, hi, aligned], { timeout: 180000 });
+      await p.evaluate(tr => { const L = window.__lk; L.startLevel('letter', 2, tr); L.S.timeScale = 2; }, tr);
+      await autopilot(p, 'window.__lk.S.mode === "drive" && window.__lk.S.collected >= 1');
+      await p.evaluate(() => { window.__lk.S.timeScale = 1; });
+      await ahead(6, 10, true); await shoot(p, dev, lang, 8, 'catch');
+      await p.evaluate(() => clearInterval(window.__ap));
+      await p.evaluate(tr => { const L = window.__lk; L.startLevel('number', 7, tr); L.S.timeScale = 2; }, tr);
+      await p.waitForFunction('window.__lk.S.mode === "drive"', null, { timeout: 120000 });
+      await wait(3000); await p.evaluate(() => { window.__lk.S.timeScale = 1; });
+      await ahead(16, 30, false); await wait(300); await shoot(p, dev, lang, 9, 'apples');
+      await p.evaluate(() => { const L = window.__lk; L.Store.data.letters[1] = Math.max(1, L.Store.data.letters[1]); L.startLevel('haraka', 1, 'ar'); L.S.timeScale = 2; });
+      await autopilot(p, 'window.__lk.S.mode === "drive" && window.__lk.S.collected >= 1');
+      await p.evaluate(() => { window.__lk.S.timeScale = 1; });
+      await ahead(20, 32, false); await shoot(p, dev, lang, 10, 'harakat');
+      await p.evaluate(() => clearInterval(window.__ap));
+      await p.evaluate(lang => { const L = window.__lk; L.toMap(); L.Store.data.look.driver = lang === 'en' ? 'lion' : 'camel'; L.Store.save(); L.setKart(); L.openGarage('map'); }, lang);
+      await wait(1500); await p.click('.gtab:nth-child(4)', { force: true }); await wait(4000);
+      await shoot(p, dev, lang, 11, 'character');
       await ctx.close();
     }
   }
