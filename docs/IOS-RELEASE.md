@@ -8,6 +8,29 @@ Written for LearningKart, checked against Apple's documentation in November 2026
 - Store texts, keywords and privacy answers: [STORE-LISTING.md](STORE-LISTING.md)
 - Screenshots: `store/apple-upload/` (English and Arabic; iPhone 6.9" and iPad 13", 10 each)
 
+## Where your account stands (checked in the browser on 15 Nov 2026)
+
+Team ID `Z49X78KZK6`, app record `LearningKart: ABC & أ ب ت` (Apple ID 6834414902), App ID `com.satoof.learningkart` with In-App Purchase on, two development certificates, two registered iPhones. So the Mac and Xcode signing part has already started working.
+
+**Done (by you earlier, or fixed on 15 Nov)**
+- Free Apps agreement is active.
+- App record, categories (Education + Games › Racing), age rating **4+**.
+- Subtitle «Race to learn letters & words», privacy policy URL.
+- App price **Free**, available in all 175 countries.
+- In-app purchase **`full_game`** (Non-Consumable, $1.99 in all countries, English «Full game» and Arabic «اللعبة الكاملة», review note). The first draft you made had product ID `LearningKart`. A product ID cannot be changed and the game asks for `full_game`, so a new one was created.
+
+**Still open (these are legal declarations, bank details and uploads, so they are yours)**
+1. **Delete the old draft purchase** whose Product ID is `LearningKart` (App → In-App Purchases → open it → *Delete This In-App Purchase*). It was never submitted.
+2. **Business → Agreements:** *Paid Apps Agreement* is **New** (not signed). First click **Edit Legal Entity** if it says so, then sign it, then add **Banking** and **Tax**. Also answer the **EU trader status** (Digital Services Act) banner.
+3. **App Information → Content Rights → Set Up:** choose *No, it does not contain third-party content*, Done, Save.
+4. **App Privacy → Get Started:** *Data Not Collected*, then **Publish**.
+5. **Made for Kids:** App Information → *Age Ratings → Edit*, choose **Made for Kids**, age band 5 and under. Locked after approval.
+6. **In-app purchase `full_game` → Review Information → Screenshot:** upload one screenshot of the word-pack unlock screen (for example `store/apple-upload/en/iphone-6.9in/` image about word packs).
+7. **Version 1.0 page:** screenshots, description, keywords, support URL, copyright, App Review contact and notes (section 2.6). Nothing is filled there yet.
+8. **TestFlight → Test Information** and an internal group (section 4.1 and 4.2). No build has been uploaded yet (TestFlight shows *No Builds*).
+9. **App Information → Digital Services Act:** *Set Up* (same trader answer as step 2).
+10. In **Pricing and Availability** the app is also offered on Apple Silicon Macs and Apple Vision Pro by default. Untick both if you only want iPhone and iPad.
+
 ## 0. The big picture (read this first)
 
 Apple has four things you will hear about. Here is what each is and whether you must do it by hand.
