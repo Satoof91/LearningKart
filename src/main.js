@@ -132,6 +132,7 @@ function applyUiLang() {
   document.querySelector('.tab[data-tab="haraka"]').classList.toggle('hidden', !HARAKA_ENABLED);
   document.querySelectorAll('[data-lang]').forEach(b => { b.textContent = u.switchTo; b.setAttribute('aria-label', u.switchLabel); });
   if (ZOO) ZOO.setBanner(u.banner);
+  if (typeof fitTabs === 'function') requestAnimationFrame(fitTabs);
 }
 function toggleUiLang() {
   Sound.init(); Sound.click();
@@ -824,8 +825,16 @@ function thumb(id) {
   const url = thumbR.domElement.toDataURL('image/png');
   thumbs.set(id, url); return url;
 }
+// the tab row must show every tab: shrink the tabs until none is cut off by the buttons beside it
+function fitTabs() {
+  const t = document.querySelector('#map .tabs'); if (!t || !t.offsetParent) return;
+  let k = 1; t.style.setProperty('--tk', k);
+  while (t.scrollWidth > t.clientWidth + 1 && k > 0.55) { k -= 0.04; t.style.setProperty('--tk', k.toFixed(2)); }
+}
+addEventListener('resize', () => requestAnimationFrame(fitTabs));
 function renderMap() {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === mapTab));
+  requestAnimationFrame(fitTabs);
   $('totstars').textContent = Store.data.totalStars;
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
   const list = tKind === 'letter' || tKind === 'haraka' ? track.letters : tKind === 'word' ? track.words : track.numbers;
@@ -860,7 +869,9 @@ function renderMap() {
   // decorations
   const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   for (let i = 0; i < Math.max(6, idx.length) * 2.2; i++) {
-    const x = rnd() * W, y = H * (rnd() < 0.5 ? 0.04 + rnd() * 0.12 : 0.86 + rnd() * 0.1);
+    // the word tabs keep the top band clear: the pack chips sit there
+    const top = rnd() < 0.5 && tKind !== 'word';
+    const x = rnd() * W, y = H * (top ? 0.04 + rnd() * 0.12 : 0.86 + rnd() * 0.1);
     const el = document.createElement('div'); el.className = 'deco tree';
     const s = 26 + rnd() * 34; el.style.cssText = `left:${x}px;top:${y - s}px;--s:${s}px;--c:${['#3fae4a', '#2f9e44', '#58c25a', '#7bd36a'][(rnd() * 4) | 0]}`;
     el.innerHTML = '<div class="top"></div><div class="trunk"></div>'; world.appendChild(el);
