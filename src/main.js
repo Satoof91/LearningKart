@@ -1,7 +1,7 @@
 // LearningKart — Arabic letters & numbers zoo kart game for ages 3-6.
 import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
-import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS } from './data.js';
+import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
 import { STREET, ORCHARD, bgUrl } from './boardbg.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
 import { mathLevel, mathLevels, mathSample } from './addition.js';
@@ -1116,14 +1116,26 @@ async function addRound() {
     b.addEventListener('click', () => addTap(n)); ans.appendChild(b);
   });
   A.wrongNow = 0; A.busy = true;
-  // the question, each part lighting up while it is said: «٢ (زائد) ١ (يساوي)»; the signs only when their clips are on
-  const W = MATH_WORDS[TR.lang], ops = eq.querySelectorAll('.op');
-  const parts = [[$('adA'), TR.numbers[P.a].say], ...(MATH_SIGNS_SPOKEN ? [[ops[0], sub ? W.minus : W.plus]] : []), [$('adB'), TR.numbers[P.b].say], ...(MATH_SIGNS_SPOKEN ? [[ops[1], W.equals]] : [])];
-  for (const [el, line] of parts) {
-    if (run !== A.run || S.mode !== 'add') return;
-    el.classList.add('say');
-    await Promise.all([Voice.say(line), sleep(el.classList.contains('op') ? 250 : 650)]);
-    el.classList.remove('say');
+  // the question, each part lighting up while it is said
+  const ops = eq.querySelectorAll('.op'), q = TR.lang === 'ar' ? mathQuestion(A.op, P.a, P.b) : '';
+  if (MATH_SIGNS_SPOKEN && q && Voice.hasClip(q)) {
+    // Arabic: one natural sentence «اثْنَان، زَائِدْ، وَاحِد، يُسَاوِي؟»; the parts light up along with it
+    const said = Voice.say(q);
+    for (const el of [$('adA'), ops[0], $('adB'), ops[1]]) {
+      if (run !== A.run || S.mode !== 'add') return;
+      el.classList.add('say'); await sleep(el.classList.contains('op') ? 520 : 680); el.classList.remove('say');
+    }
+    await said;
+  } else {
+    // English: "two plus one equals" from single clips (Arabic without its sentence clip: the two numbers only)
+    const W = MATH_WORDS.en, signs = MATH_SIGNS_SPOKEN && TR.lang === 'en';
+    const parts = [[$('adA'), TR.numbers[P.a].say], ...(signs ? [[ops[0], sub ? W.minus : W.plus]] : []), [$('adB'), TR.numbers[P.b].say], ...(signs ? [[ops[1], W.equals]] : [])];
+    for (const [el, line] of parts) {
+      if (run !== A.run || S.mode !== 'add') return;
+      el.classList.add('say');
+      await Promise.all([Voice.say(line), sleep(el.classList.contains('op') ? 200 : 380)]);
+      el.classList.remove('say');
+    }
   }
   if (run !== A.run) return;
   A.busy = false;

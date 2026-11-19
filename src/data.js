@@ -177,14 +177,24 @@ for (const pk of WORD_PACKS.slice(1)) for (const [word, animal] of EN_PACKS[pk])
 // syllable stays short, while a chain in one line gets stretched into long vowels by every engine.
 // Shown since the owner approved the Chatterbox clip set (assets/voice/VOICE.json lists the clips still to redo).
 export const HARAKA_ENABLED = true;
-// Spoken math signs «زَائِد / نَاقِص / يُسَاوِي» (ar-QA-AmalNeural, the voice the Chatterbox clips copy) and
-// "plus / minus / equals" (en-US-JennyNeural, the English game voice). Whisper heard each word right on its own
-// (19 Nov 2026). Off until the owner has listened to store/voice-check/sample-*.mp3 (one-voice rule).
-export const MATH_SIGNS_SPOKEN = false;
-export const MATH_WORDS = {
-  ar: { plus: 'زَائِد', minus: 'نَاقِص', equals: 'يُسَاوِي' },
-  en: { plus: 'plus', minus: 'minus', equals: 'equals' }
-};
+// Spoken math questions (owner approved 19 Nov 2026 after listening):
+//   Arabic: the whole question as ONE natural sentence per question, «اثْنَان، زَائِدْ، وَاحِد، يُسَاوِي؟»
+//           (ar-QA-AmalNeural, the voice the Chatterbox clips copy; made and Whisper-checked by
+//           tools/voice-qa/math_questions.py, which must use the same texts as mathQuestion()).
+//   English: number + "plus/minus" + number + "equals" from single clips (en-US-JennyNeural, the English game voice).
+export const MATH_SIGNS_SPOKEN = true;
+const AR_SAY = ['صِفْر', 'وَاحِد', 'اثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة', 'عَشَرَة'];
+export const mathQuestion = (op, a, b) => `${AR_SAY[a]}، ${op === 'sub' ? 'نَاقِصْ' : 'زَائِدْ'}، ${AR_SAY[b]}، يُسَاوِي؟`;
+// every question the addition and subtraction levels can ask (see src/addition.js)
+export function mathQuestions() {
+  const q = [];
+  for (let a = 0; a <= 10; a++) for (let b = 0; b <= 10; b++) if (a + b >= 2 && a + b <= 10) q.push(['add', a, b]);
+  for (let a = 2; a <= 10; a++) for (let b = 1; b < a; b++) q.push(['sub', a, b]);
+  for (let a = 2; a <= 6; a++) q.push(['sub', a, 0], ['sub', a, a]);
+  return q;
+}
+// the English sign words (Arabic says the whole question in one clip instead)
+export const MATH_WORDS = { en: { plus: 'plus', minus: 'minus', equals: 'equals' } };
 export const HARAKAT = [
   { id: 'fa', mark: 'َ', name: 'فَتْحَة', color: '#ff3b3b' },
   { id: 'ki', mark: 'ِ', name: 'كَسْرَة', color: '#1c7ed6' },
@@ -268,7 +278,7 @@ export function voiceLines() {
     out.push({ id: `en-word-${p2(i + 1)}-blend`, text: EN_LINES.wordBlend(W), note: `blend ${W.word}`, lang: 'en' });
     out.push({ id: `en-word-${p2(i + 1)}-say`, text: W.say, note: W.word, lang: 'en' });
   });
-  for (const [k, t] of Object.entries(MATH_WORDS.ar)) out.push({ id: `math-${k}`, text: t, note: 'إشارة حسابية' });
+  for (const [op, a, b] of mathQuestions()) out.push({ id: `math-ar-${op}-${a}-${b}`, text: mathQuestion(op, a, b), note: 'سؤال حساب' });
   for (const [k, t] of Object.entries(MATH_WORDS.en)) out.push({ id: `en-math-${k}`, text: t, note: 'math sign', lang: 'en' });
   out.push({ id: 'haraka-howto', text: HLINES.howto, note: 'شرح الحركات (أول مرحلة)' });
   HARAKAT.forEach(H => out.push({ id: `haraka-name-${H.id}`, text: H.name, note: 'اسم الحركة' }));
