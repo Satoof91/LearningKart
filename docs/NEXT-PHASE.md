@@ -27,7 +27,7 @@ Source: the Nawa Kids web shop (shop.nawa-kids.com), checked on 17 Nov 2026. It 
 
 ## Prerequisites (before adding modes)
 1. ✅ **Move the voice clips out of `index.html`** (done 19 Nov 2026). `build.js` now copies the clips to `www/voice/` and the game loads them by file name. `index.html` went from 9 MB to 0.9 MB, and all 617 clips load. New modes can add audio again.
-2. **Make room for the modes.** The map already has 7 tabs, so new modes cannot be more tabs. Options:
+2. ✅ **Make room for the modes** (done 19 Nov 2026): home screen with world cards and mode chips, see `docs/MENU-DESIGN.md`. Original note: The map already has 7 tabs, so new modes cannot be more tabs. Options:
    - a **zoo hub**: the kart drives to stations (Race, Mailbox, Numbers world, Garage), which keeps the kart and zoo identity;
    - a **Numbers world** tab with chips (🍎 apples, 🐧 penguins, 🚌 bus), like the word-pack chips.
 

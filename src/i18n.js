@@ -9,9 +9,10 @@ export const UI = {
   ar: {
     dir: 'rtl', switchTo: 'EN', switchLabel: 'English',
     sub: 'حديقة الحروف والأرقام', play: 'العب', gearhint: 'اضغط مطولاً – للوالدين', banner: 'حديقة الحروف',
-    // the English-track tabs keep their glyphs (ABC, 123), as the Arabic-track tabs do in the English interface
-    tabLetter: 'الحروف', tabNumber: 'الأرقام', tabWord: 'كلمات', tabEnWord: 'كلمات إنجليزية',
-    aria: { settings: 'الإعدادات', garage: 'المرآب', pause: 'استراحة', map: 'الخريطة', hear: 'استمع', again: 'مرة أخرى', next: 'التالي', resume: 'تابع', restart: 'من البداية', close: 'إغلاق' },
+    // home cards (worlds) and the game chips inside them
+    worlds: { letter: 'الحروف', word: 'الكلمات', number: 'الأرقام', garage: 'المرآب' },
+    modes: { letter: 'سباق الحروف', haraka: 'الحركات', number: 'العدّ' },
+    aria: { home: 'الرئيسية', track: 'لغة التعلّم', settings: 'الإعدادات', garage: 'المرآب', pause: 'استراحة', map: 'الخريطة', hear: 'استمع', again: 'مرة أخرى', next: 'التالي', resume: 'تابع', restart: 'من البداية', close: 'إغلاق' },
     pause: 'استراحة', settingsTitle: 'إعدادات الوالدين',
     vtest: 'تجربة الصوت', vinstall: 'تثبيت الصوت العربي',
     unlock: 'فتح كل المراحل', lock: 'إغلاق المراحل', reset: 'مسح التقدم', resetConfirm: 'اضغط مرة أخرى للتأكيد', resetDone: 'تم المسح ✓',
@@ -32,15 +33,16 @@ export const UI = {
     pwOk: 'شكراً! كل شيء مفتوح الآن 🎉', pwCancel: 'لم يتم الشراء.', pwFail: 'تعذّر الاتصال بالمتجر. حاول لاحقاً.', pwNone: 'لا يوجد شراء سابق لهذا الحساب.',
     pwWeb: 'الشراء متاح داخل التطبيق على الهاتف.', pwOwned: 'اللعبة كاملة ✓',
     collect: L => `اجمع حرف ${L.ch}`, apples: d => `اجمع ${d} تفاحات`, zero: 'صفر = لا شيء', friend: 'صديق جديد في حديقتك!',
-    buildWord: W => `ابنِ كلمة ${W.word}`, wordDone: 'كلمة جديدة!', tabHaraka: 'الحركات', harakaCollect: L => `اقرأ ${L.ch} بالحركات`, harakaDone: 'أحسنت! قرأت الحركات', hnames: ['فتحة', 'كسرة', 'ضمة'], packs: { zoo: 'الحيوانات', home: 'البيت', market: 'السوق', sea: 'البحر', sky: 'الطبيعة' },
+    buildWord: W => `ابنِ كلمة ${W.word}`, wordDone: 'كلمة جديدة!', harakaCollect: L => `اقرأ ${L.ch} بالحركات`, harakaDone: 'أحسنت! قرأت الحركات', hnames: ['فتحة', 'كسرة', 'ضمة'], packs: { zoo: 'الحيوانات', home: 'البيت', market: 'السوق', sea: 'البحر', sky: 'الطبيعة' },
     garage: 'المرآب', gTabs: { body: 'السيارة', color: 'اللون', hat: 'القبعة', skin: 'الشخصية', pilot: 'الرفيق' },
     garageNew: 'نجومك تكفي لهدية في المرآب!', pilotNone: 'بدون', pilotEmpty: 'أكمل حرفاً ليركب صديق معك!', learnStars: 'نجوم التعلّم'
   },
   en: {
     dir: 'ltr', switchTo: 'ع', switchLabel: 'العربية',
     sub: 'Letters & Numbers Zoo', play: 'Play', gearhint: 'Hold – for parents', banner: 'Letter Zoo',
-    tabLetter: 'أ ب ت', tabNumber: '١٢٣', tabWord: 'Arabic words', tabEnWord: 'Words',
-    aria: { settings: 'Settings', garage: 'Garage', pause: 'Pause', map: 'Map', hear: 'Listen', again: 'Again', next: 'Next', resume: 'Resume', restart: 'Restart', close: 'Close' },
+    worlds: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage' },
+    modes: { letter: 'Letter race', haraka: 'Harakat', number: 'Counting' },
+    aria: { home: 'Home', track: 'Learning language', settings: 'Settings', garage: 'Garage', pause: 'Pause', map: 'Map', hear: 'Listen', again: 'Again', next: 'Next', resume: 'Resume', restart: 'Restart', close: 'Close' },
     pause: 'Paused', settingsTitle: 'Parent settings',
     vtest: 'Test voice', vinstall: 'Install Arabic voice',
     unlock: 'Unlock all levels', lock: 'Lock levels', reset: 'Reset progress', resetConfirm: 'Tap again to confirm', resetDone: 'Progress reset ✓',
@@ -60,7 +62,7 @@ export const UI = {
     pwOk: 'Thank you! Everything is unlocked 🎉', pwCancel: 'No purchase was made.', pwFail: 'Could not reach the store. Please try again later.', pwNone: 'No earlier purchase found for this account.',
     pwWeb: 'Purchases are available in the phone app.', pwOwned: 'Full game ✓',
     collect: L => `Find the letter ${L.ch}`, apples: d => `Collect ${d} apples`, zero: '0 = nothing', friend: 'A new friend in your zoo!',
-    buildWord: W => `Build the word ${W.word}`, wordDone: 'You built a word!', tabHaraka: 'بَ بِ بُ', harakaCollect: L => `Read ${L.ch} with its vowel marks`, harakaDone: 'Great reading!', hnames: ['fatha', 'kasra', 'damma'], packs: { zoo: 'Animals', home: 'Home', market: 'Market', sea: 'Sea', sky: 'Nature' },
+    buildWord: W => `Build the word ${W.word}`, wordDone: 'You built a word!', harakaCollect: L => `Read ${L.ch} with its vowel marks`, harakaDone: 'Great reading!', hnames: ['fatha', 'kasra', 'damma'], packs: { zoo: 'Animals', home: 'Home', market: 'Market', sea: 'Sea', sky: 'Nature' },
     garage: 'Garage', gTabs: { body: 'Kart', color: 'Color', hat: 'Hat', skin: 'Character', pilot: 'Friend' },
     garageNew: 'Enough stars for a garage prize!', pilotNone: 'None', pilotEmpty: 'Finish a letter and a friend can ride with you!', learnStars: 'Learning stars'
   }

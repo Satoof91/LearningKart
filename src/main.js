@@ -114,33 +114,25 @@ function steerInput() {
 
 // ---------- settings ----------
 const set = () => Store.data.settings;
-// interface language (menus, settings, instructions); the learning track is chosen on the map
+// interface language (menus, settings, instructions); the learning track (which letters, words
+// and numbers the worlds teach) is separate: the hub's أ ب ت | ABC switch
 const ui = () => UI[set().uiLang === 'en' ? 'en' : 'ar'];
+const trackLang = () => (set().track === 'en' ? 'en' : 'ar');
 const PACK_ICON = { zoo: '🦁', home: '🏠', market: '🛒', sea: '🌊', sky: '🌤️' };
 const unlockText = () => (Store.data.unlockAll ? ui().lock : ui().unlock);
 function applyUiLang() {
   const u = ui(), L = set().uiLang === 'en' ? 'en' : 'ar';
   document.documentElement.lang = L; document.documentElement.dir = u.dir;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = u[el.dataset.i18n]; });
-  document.querySelector('.tab[data-tab="letter"]').textContent = u.tabLetter;
-  document.querySelector('.tab[data-tab="number"]').textContent = u.tabNumber;
-  document.querySelector('.tab[data-tab="haraka"]').textContent = u.tabHaraka;
-  document.querySelector('.tab[data-tab="word"]').textContent = u.tabWord;
-  document.querySelector('.tab[data-tab="enword"]').textContent = u.tabEnWord;
-  // the word tabs are written in the interface language (the glyph tabs show the letters themselves)
   document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute('aria-label', u.aria[el.dataset.aria] || el.dataset.aria));
-  document.querySelector('.tab[data-tab="haraka"]').classList.toggle('hidden', !HARAKA_ENABLED);
   document.querySelectorAll('[data-lang]').forEach(b => { b.textContent = u.switchTo; b.setAttribute('aria-label', u.switchLabel); });
   if (ZOO) ZOO.setBanner(u.banner);
-  if (typeof fitTabs === 'function') requestAnimationFrame(fitTabs);
 }
 function toggleUiLang() {
   Sound.init(); Sound.click();
-  set().uiLang = set().uiLang === 'en' ? 'ar' : 'en'; Store.save(); applyUiLang();
-  // the map follows: English interface opens the ABC track, Arabic the Arabic letters (same kind)
-  const k = mapTab.replace(/^en/, '');
-  if (k !== 'haraka') mapTab = (set().uiLang === 'en' ? 'en' : '') + k; // harakat are Arabic-only
-  if (S.mode === 'map') renderMap();
+  set().uiLang = set().uiLang === 'en' ? 'ar' : 'en';
+  // the learning track follows the new interface language (the hub switch can still pick the other one)
+  set().track = set().uiLang; Store.save(); applyUiLang();
 }
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', toggleUiLang));
 function applySettings() {
@@ -785,7 +777,7 @@ canvas.addEventListener('pointerdown', e => {
 
 // ---------- screens ----------
 function showScreen(name) {
-  for (const id of ['title', 'map', 'hud']) $(id).classList.toggle('hidden', id !== name);
+  for (const id of ['title', 'hub', 'map', 'hud']) $(id).classList.toggle('hidden', id !== name);
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
 }
@@ -795,26 +787,82 @@ function toTitle() {
   showScreen('title');
 }
 let mapTab = 'letter', wordPack = 'zoo';
-// map tab -> track: 'letter' | 'number' (Arabic), 'enletter' | 'ennumber' (English)
+// map tab -> track: 'letter' | 'haraka' | 'number' | 'word' (Arabic), 'enletter' | 'ennumber' | 'enword' (English)
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
+// worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
+const WORLDS = ['letter', 'word', 'number'];
+const worldOf = kind => (kind === 'haraka' ? 'letter' : kind);
+const lastMode = { letter: 'letter', number: 'number' };
+function worldModes(world, lang) {
+  if (world === 'letter') return ['letter', ...(lang === 'ar' && HARAKA_ENABLED ? ['haraka'] : [])];
+  if (world === 'number') return ['number'];
+  return ['word'];
+}
 function toMap(tab) {
   const fromLevel = ['intro', 'drive', 'arrive', 'celebrate'].includes(S.mode);
   if (!tab && fromLevel && S.lang) { mapTab = (S.lang === 'en' ? 'en' : '') + S.kind; if (S.kind === 'word') wordPack = cur().pack || 'zoo'; }
   clearLevel(); Voice.stop(); Sound.engineHum(0, false);
   if (tab) mapTab = tab;
+  // the hub shows the track of the last road the child was on
+  const { kind, lang } = tabInfo(mapTab);
+  if (set().track !== lang) { set().track = lang; Store.save(); }
+  if (lastMode[worldOf(kind)]) lastMode[worldOf(kind)] = kind;
   S.mode = 'map'; S.paused = false;
   $('pause').classList.add('hidden');
   showScreen('map');
   renderMap();
   Sound.startMusic();
 }
-document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { Sound.click(); mapTab = b.dataset.tab; renderMap(); }));
+// home: the worlds as big picture cards over the live zoo (same 3D scene as the title)
+function toHub() {
+  clearLevel(); Voice.stop(); Sound.engineHum(0, false); populateZoo(-1, true);
+  S.mode = 'hub'; S.paused = false; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
+  $('pause').classList.add('hidden');
+  showScreen('hub');
+  renderHub();
+  Sound.startMusic();
+}
+function openWorld(world) {
+  const lang = trackLang();
+  let kind = world === 'word' ? 'word' : lastMode[world] || world;
+  if (!worldModes(world, lang).includes(kind)) kind = world;
+  toMap((lang === 'en' ? 'en' : '') + kind);
+}
+function renderHub() {
+  const u = ui(), lang = trackLang(), tr = TRACKS[lang];
+  $('hubstars').textContent = Store.data.totalStars;
+  document.querySelectorAll('#trackpill button').forEach(b => b.classList.toggle('on', b.dataset.track === lang));
+  const stars = world => worldModes(world, lang).reduce((n, k) => n + Store.prog(k, lang).reduce((a, b) => a + (b || 0), 0), 0);
+  // spaces between the glyphs: Arabic letters in separate spans still join (أبت) without them
+  const spans = list => list.map(x => `<span>${x}</span>`).join(' ');
+  const art = {
+    letter: () => { const l = tr.letters.find(x => ['lion', 'bear'].includes(x.animal)) || tr.letters[0]; return `<div class="gl">${spans(tr.letters.slice(0, 3).map(x => x.ch))}</div><img alt="" data-thumb="${l.animal}">`; },
+    word: () => { const w = tr.words.find(x => isAnimal(x.animal)) || tr.words[0]; return `<div class="word">${w.word}</div><img alt="" data-thumb="${w.animal}">`; },
+    number: () => `<div class="gl">${spans(tr.numbers.slice(1, 4).map(n => n.digit))}</div><div class="icons">🍎</div>`,
+    garage: () => `<div class="kart">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="icons">🛠️</div>`
+  };
+  const cards = $('cards'); cards.innerHTML = '';
+  for (const w of [...WORLDS, 'garage']) {
+    const b = document.createElement('button'); b.className = 'wcard w-' + w; b.dataset.world = w;
+    b.innerHTML = `<div class="win">${art[w]()}</div><div class="name">${u.worlds[w]}</div>` + (w !== 'garage' ? `<div class="stb">${ICON.star}${stars(w)}</div>` : '');
+    b.setAttribute('aria-label', u.worlds[w]);
+    b.addEventListener('click', () => { Sound.init(); haptic('tick'); if (w === 'garage') openGarage('hub'); else { Sound.click(); openWorld(w); } });
+    cards.appendChild(b);
+  }
+  // animal pictures are rendered once and cached; draw them after the cards are on screen
+  requestAnimationFrame(() => cards.querySelectorAll('img[data-thumb]').forEach(img => { img.src = thumb(img.dataset.thumb); }));
+}
+document.querySelectorAll('#trackpill button').forEach(b => b.addEventListener('click', () => {
+  Sound.init(); Sound.click(); haptic('tick');
+  set().track = b.dataset.track; Store.save(); renderHub();
+}));
+$('mhome').addEventListener('click', () => { Sound.click(); toHub(); });
 
 // animal thumbnails for the map (rendered once with a small second renderer)
 let thumbR = null; const thumbs = new Map();
 function thumb(id) {
   if (thumbs.has(id)) return thumbs.get(id);
-  if (!thumbR) { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setSize(220, 220); thumbR.setClearColor(0x000000, 0); }
+  if (!thumbR) { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setSize(300, 300); thumbR.setClearColor(0x000000, 0); }
   const s = new THREE.Scene();
   s.add(new THREE.HemisphereLight(0xffffff, 0x99aa77, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(4, 8, 7); s.add(d);
   const a = makeFriend(id); a.update(0.4, 'idle'); a.root.rotation.y = 0.5; s.add(a.root);
@@ -825,38 +873,36 @@ function thumb(id) {
   const url = thumbR.domElement.toDataURL('image/png');
   thumbs.set(id, url); return url;
 }
-// the tab row must show every tab: shrink the tabs until none is cut off by the buttons beside it
-function fitTabs() {
-  const t = document.querySelector('#map .tabs'); if (!t || !t.offsetParent) return;
-  let k = 1; t.style.setProperty('--tk', k);
-  while (t.scrollWidth > t.clientWidth + 1 && k > 0.55) { k -= 0.04; t.style.setProperty('--tk', k.toFixed(2)); }
-}
-addEventListener('resize', () => requestAnimationFrame(fitTabs));
 function renderMap() {
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === mapTab));
-  requestAnimationFrame(fitTabs);
   $('totstars').textContent = Store.data.totalStars;
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
   const list = tKind === 'letter' || tKind === 'haraka' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
-  // word tabs: one themed pack at a time (zoo, home, market, sea, nature), chosen with the chips row
-  const packs = $('packs'); packs.classList.toggle('hidden', tKind !== 'word'); packs.innerHTML = '';
+  // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
+  const chips = $('chips'), world = worldOf(tKind); chips.innerHTML = '';
+  const chip = (icon, label, on, onTap, glyph) => {
+    const b = document.createElement('button'); b.className = `chip w-${world}` + (on ? ' on' : '');
+    b.innerHTML = `<span class="ci${glyph ? ' gl' : ''}">${icon}</span><span class="cl">${label}</span>`;
+    b.addEventListener('click', () => { Sound.click(); haptic('tick'); onTap(); });
+    chips.appendChild(b); return b;
+  };
   if (tKind === 'word') for (const pk of WORD_PACKS) {
     const ids = list.map((w, i) => (w.pack === pk ? i : -1)).filter(i => i >= 0);
     const paid = !ids.some(i => Purchase.canPlay('word', i));
     const got = ids.filter(i => arr[i] > 0).length;
-    const b = document.createElement('button'); b.className = 'pack' + (pk === wordPack ? ' on' : '');
-    b.innerHTML = `<span class="pe">${PACK_ICON[pk]}</span>${ui().packs[pk]}<small>${paid ? '🔒' : `${got}/${ids.length}`}</small>`;
-    b.addEventListener('click', () => { Sound.click(); haptic('tick'); wordPack = pk; renderMap(); });
-    packs.appendChild(b);
+    chip(PACK_ICON[pk], `${ui().packs[pk]}<small>${paid ? '🔒' : `${got}/${ids.length}`}</small>`, pk === wordPack, () => { wordPack = pk; renderMap(); });
+  } else for (const m of worldModes(world, tLang)) {
+    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : '🍎';
+    chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m !== 'number');
   }
+  requestAnimationFrame(() => { const on = chips.querySelector('.on'); if (on && chips.scrollWidth > chips.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   const idx = list.map((_, i) => i).filter(i => tKind !== 'word' || list[i].pack === wordPack);
-  const world = $('world'), path = $('path');
+  const wEl = $('world'), path = $('path');
   const H = path.clientHeight || innerHeight * 0.85;
   const gap = Math.max(118, H * 0.42), pad = gap * 0.9;
   const W = Math.max(path.clientWidth || innerWidth, pad * 2 + gap * (idx.length - 1));
-  world.style.width = W + 'px';
-  [...world.querySelectorAll('.node,.deco')].forEach(e => e.remove());
+  wEl.style.width = W + 'px';
+  [...wEl.querySelectorAll('.node,.deco')].forEach(e => e.remove());
   // Arabic path runs right-to-left, English left-to-right (reading direction)
   const pts = idx.map((_, i) => ({ x: tLang === 'en' ? pad + i * gap : W - pad - i * gap, y: H * (0.5 + Math.sin(i * 1.15) * 0.22) }));
   // trail
@@ -869,12 +915,11 @@ function renderMap() {
   // decorations
   const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   for (let i = 0; i < Math.max(6, idx.length) * 2.2; i++) {
-    // the word tabs keep the top band clear: the pack chips sit there
-    const top = rnd() < 0.5 && tKind !== 'word';
-    const x = rnd() * W, y = H * (top ? 0.04 + rnd() * 0.12 : 0.86 + rnd() * 0.1);
+    const top = rnd() < 0.5;
+    const x = rnd() * W, y = H * (top ? 0.1 + rnd() * 0.08 : 0.86 + rnd() * 0.1);
     const el = document.createElement('div'); el.className = 'deco tree';
     const s = 26 + rnd() * 34; el.style.cssText = `left:${x}px;top:${y - s}px;--s:${s}px;--c:${['#3fae4a', '#2f9e44', '#58c25a', '#7bd36a'][(rnd() * 4) | 0]}`;
-    el.innerHTML = '<div class="top"></div><div class="trunk"></div>'; world.appendChild(el);
+    el.innerHTML = '<div class="top"></div><div class="trunk"></div>'; wEl.appendChild(el);
   }
   // nodes
   let currentEl = null;
@@ -909,9 +954,9 @@ function renderMap() {
       Sound.click(); haptic('tick');
       startLevel(tKind, i, tLang);
     });
-    world.appendChild(el);
+    wEl.appendChild(el);
   });
-  const focus = currentEl || world.querySelectorAll('.node')[Math.min(doneUntil, idx.length - 1)];
+  const focus = currentEl || wEl.querySelectorAll('.node')[Math.min(doneUntil, idx.length - 1)];
   requestAnimationFrame(() => { if (focus) path.scrollLeft = parseFloat(focus.style.left) - path.clientWidth / 2; });
 }
 
@@ -963,7 +1008,7 @@ function openGarage(from) {
 function closeGarage() {
   Sound.click();
   $('garage').classList.add('hidden');
-  if (gFrom === 'map') toMap(); else toTitle();
+  if (gFrom === 'map') toMap(); else if (gFrom === 'hub') toHub(); else toTitle();
 }
 function renderGarage() {
   const u = ui(), have = Store.data.totalStars, look = Store.data.look;
@@ -1007,7 +1052,6 @@ function renderGarage() {
   }
 }
 $('garagebtn').addEventListener('click', () => openGarage('title'));
-$('mgarage').addEventListener('click', () => openGarage('map'));
 $('gclose').addEventListener('click', closeGarage);
 // garage camera: circle slowly around the kart, which stays in the free half of the screen next to the panel
 function garageCamera(dt) {
@@ -1024,7 +1068,7 @@ function garageCamera(dt) {
 $('play').addEventListener('click', async () => {
   Sound.init(); Sound.click(); haptic('tick');
   if (set().tilt && !Tilt.enabled) { await Tilt.enable(); applySettings(); }
-  toMap();
+  toHub();
 });
 
 // ---------- HUD buttons ----------
@@ -1068,12 +1112,13 @@ function setPaused(p) {
 // Android back button: pause a level instead of closing the app; step back from other screens
 function onBack() {
   if (!$('pgate').classList.contains('hidden')) { $('pgate').classList.add('hidden'); return; }
-  if (!$('settings').classList.contains('hidden')) { $('settings').classList.add('hidden'); renderMap(); return; }
+  if (!$('settings').classList.contains('hidden')) { $('settings').classList.add('hidden'); if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); return; }
   if (['drive', 'intro', 'arrive'].includes(S.mode)) { if (!S.paused) setPaused(true); return; }
   if (!$('paywall').classList.contains('hidden')) { closePaywall(); return; }
   if (S.mode === 'celebrate') { toMap(); return; }
   if (S.mode === 'garage') { closeGarage(); return; }
-  if (S.mode === 'map') { toTitle(); return; }
+  if (S.mode === 'map') { toHub(); return; }
+  if (S.mode === 'hub') { toTitle(); return; }
   if (S.mode === 'title') exitApp();
 }
 
@@ -1183,7 +1228,7 @@ function voiceStatus() {
     : u.vUnknown;
   $('vinstall').classList.toggle('hidden', !(v === false && /android/i.test(navigator.userAgent)));
 }
-$('sclose').addEventListener('click', () => { Sound.click(); $('settings').classList.add('hidden'); renderMap(); });
+$('sclose').addEventListener('click', () => { Sound.click(); $('settings').classList.add('hidden'); if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); });
 $('vtest').addEventListener('click', () => { Voice.enabled = true; Voice.say(voiceSample()).then(() => { Voice.enabled = set().voice; }); });
 $('vinstall').addEventListener('click', () => Voice.openInstall());
 $('sunlock').addEventListener('click', () => { Store.data.unlockAll = !Store.data.unlockAll; Store.save(); Sound.click(); $('sunlock').textContent = unlockText(); });
@@ -1223,9 +1268,9 @@ function frame(now) {
   if (S.mode === 'map' || S.mode === 'boot') return; // the map is plain HTML: no 3D work, saves battery
   if (S.paused) { renderer.render(scene, camera); return; }
   S.t += dt; S.modeT += dt;
-  const C = S.mode !== 'title' ? cur() : null;
+  const C = S.mode !== 'title' && S.mode !== 'hub' ? cur() : null;
 
-  if (S.mode === 'title') {
+  if (S.mode === 'title' || S.mode === 'hub') {
     const c = T.pos(30, 0), a = S.t * 0.12;
     camera.position.set(c.x + Math.sin(a) * 46, 18 + Math.sin(S.t * 0.3) * 3, c.z + Math.cos(a) * 46);
     camera.lookAt(c.x, 4, c.z); camPos.copy(camera.position); camLook.set(c.x, 4, c.z);
@@ -1307,9 +1352,10 @@ async function boot() {
   setKart();
   applySettings();
   applyUiLang();
-  if (set().uiLang === 'en') mapTab = 'enletter';
+  if (!set().track) set().track = set().uiLang === 'en' ? 'en' : 'ar';
+  if (set().track === 'en') mapTab = 'enletter';
   Voice.init(set().voiceName);
-  Purchase.onChange = () => { if (S.mode === 'map') renderMap(); };
+  Purchase.onChange = () => { if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); };
   Purchase.init();
   initPlatform({
     onBack,
@@ -1324,6 +1370,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toTitle, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

@@ -49,25 +49,64 @@ svg{display:block}
 
 /* ---------- zoo map ---------- */
 #map{background:linear-gradient(#8fd8ff 0,#c8efff 30%,#8fdc6c 30.1%,#6cc650 100%)}
-#map header{position:absolute;top:0;left:0;right:0;height:calc(15vh + var(--st));min-height:56px;padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));display:flex;align-items:center;gap:10px;z-index:3}
-.brand{direction:ltr;font-weight:800;font-size:clamp(20px,6vh,36px);color:#fff;text-shadow:0 3px 0 var(--pink),0 5px 8px rgba(0,0,0,.25)}
-.tabs{display:flex;gap:calc(8px * var(--tk,1));margin-inline-start:auto;margin-inline-end:auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
-.tabs::-webkit-scrollbar{display:none}
-.tabs .tab{flex:none}
-#map header>*:not(.tabs){flex:none}
+/* the header height every menu screen shares; the road and the hub cards start below it */
+:root{--hh:calc(max(64px,17vh) + var(--st))}
+#map header,#hub header{position:absolute;top:0;left:0;right:0;height:var(--hh);padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));display:flex;align-items:center;gap:10px;z-index:3}
+#map header>*,#hub header>*{flex:none}
+#mhome{width:clamp(52px,13vh,104px);height:clamp(52px,13vh,104px);padding:0;font-size:clamp(18px,3.4vh,28px)}
+#mhome svg{width:55%;height:55%}
+#map header .coins,#hub header .coins{font-size:clamp(18px,5.4vh,46px)}
+#hub #gear{width:clamp(44px,10vh,88px);height:clamp(44px,10vh,88px)}
+/* mode chips of a world: a big icon with a short label under it (labels are for parents) */
+#map header #chips{flex:1 1 auto;min-width:0;display:flex;justify-content:center;gap:clamp(6px,1.4vw,18px);overflow-x:auto;scrollbar-width:none;padding:2px 4px 8px}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;min-width:clamp(72px,17vh,160px);height:calc(var(--hh) - var(--st) - 22px);padding:0 .5em;border-radius:clamp(14px,3vh,26px);
+  background:rgba(255,255,255,.72);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.12);font-weight:800;line-height:1.05}
+.chip:active{transform:translateY(2px)}
+.chip .ci{font-size:clamp(22px,6.4vh,58px);line-height:1.1}
+.chip .ci.gl{color:var(--pink)}
+.chip .cl{font-size:clamp(11px,2.9vh,24px);white-space:nowrap}
+.chip .cl small{font-size:.8em;opacity:.6;margin-inline-start:.25em}
+.chip.on{background:#fff;color:var(--pink);box-shadow:0 5px 0 var(--pink)}
+.chip.on.w-word{color:var(--purple);box-shadow:0 5px 0 var(--purple)}
+.chip.on.w-number{color:#e8590c;box-shadow:0 5px 0 var(--org)}
+.brand{direction:ltr;font-weight:800;font-size:clamp(20px,6vh,40px);color:#fff;text-shadow:0 3px 0 var(--pink),0 5px 8px rgba(0,0,0,.25)}
 /* narrow phones: the buttons on the edge must stay on screen, the logo gives way first */
-@media (max-width:1180px){#map .brand{display:none}}
-@media (max-width:900px){.tab{font-size:calc(clamp(13px,3.6vh,20px) * var(--tk,1));padding:.15em .55em .3em}}
-.tab{font-weight:800;font-size:calc(clamp(15px,4.2vh,26px) * var(--tk,1));padding:.15em .7em .3em;border-radius:999px;background:rgba(255,255,255,.55);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.12)}
-.tab.on{background:#fff;color:var(--pink);box-shadow:0 4px 0 var(--pink)}
-.tab.en{font-family:LKFont,"Trebuchet MS",sans-serif;direction:ltr}
-.tab.en.on{color:var(--blue);box-shadow:0 4px 0 var(--blue)}
+/* ---------- home (hub): one big picture card per world, over the live zoo ---------- */
+#hub .brand{margin-inline-end:auto}
+#cards{position:absolute;left:0;right:0;top:var(--hh);bottom:0;display:flex;gap:clamp(10px,2vw,32px);padding:clamp(14px,3vh,30px) calc(14px + var(--sr)) calc(4vh + var(--sb)) calc(14px + var(--sl))}
+.wcard{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:clamp(7px,1.5vh,16px) clamp(7px,1.5vh,16px) 0;border-radius:clamp(18px,4.5vh,40px);background:linear-gradient(var(--c1),var(--c2));box-shadow:0 clamp(5px,1.2vh,10px) 0 var(--c3),0 1.6vh 2.4vh rgba(0,0,0,.25);transition:transform .1s}
+.wcard:active{transform:translateY(4px) scale(.98)}
+.wcard.w-garage{flex:.72}
+.wcard.w-letter{--c1:#ff8fab;--c2:#ff4d6d;--c3:#a3153a}
+.wcard.w-word{--c1:#b79bff;--c2:#8a5cf6;--c3:#5b37b8}
+.wcard.w-number{--c1:#ffc078;--c2:#ff922b;--c3:#c2410c}
+.wcard.w-garage{--c1:#5cc8ff;--c2:#2f7de1;--c3:#1b4f91}
+.wcard .win{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:#fff8e8;border-radius:clamp(12px,3vh,28px);overflow:hidden;padding:4%}
+.wcard .name{color:#fff;font-weight:800;font-size:clamp(20px,6.6vh,58px);text-align:center;line-height:1.5;text-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}
+.wcard .gl{font-weight:800;font-size:min(12vh,6vw);line-height:1.15;white-space:nowrap}
+.wcard .gl span{margin:0 .08em}
+.wcard .gl span:nth-child(3n+1){color:var(--purple)}
+.wcard .gl span:nth-child(3n+2){color:var(--pink)}
+.wcard .gl span:nth-child(3n){color:var(--org)}
+.wcard img{height:56%;width:auto;max-width:92%;min-height:0;object-fit:contain;pointer-events:none}
+.wcard .word{font-weight:800;color:#fff;background:var(--pink);border-radius:999px;padding:.02em .6em .12em;font-size:min(8vh,4.2vw);box-shadow:0 .12em 0 #a3153a;white-space:nowrap}
+.wcard .icons{font-size:min(6.5vh,3.4vw);display:flex;gap:.3em}
+.wcard .kart{width:86%}
+.wcard .kart svg{width:100%;height:auto}
+.wcard .stb{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));inset-inline-end:clamp(10px,2.4vh,24px);display:flex;align-items:center;gap:.2em;background:#fff;color:var(--ink);font-weight:800;font-size:clamp(14px,4vh,30px);padding:.05em .55em .1em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15);direction:ltr}
+.wcard .stb svg{width:1em;height:1em}
+/* learning language: which track the worlds show (the interface language is the title's button) */
+.trackpill{display:flex;border-radius:999px;background:#fff;padding:4px;box-shadow:0 4px 0 rgba(43,27,107,.25);direction:ltr}
+.trackpill button{font-weight:800;font-size:clamp(16px,4.6vh,32px);height:clamp(40px,10vh,76px);min-width:clamp(56px,14vh,110px);padding:0 .5em;border-radius:999px;color:var(--purple)}
+.trackpill button.on{background:var(--purple);color:#fff}
+.trackpill button[data-track=en]{font-family:LKFont,"Trebuchet MS",sans-serif}
+@media (max-width:700px){#hub .brand{display:none}}
 /* interface language switcher (title + map) */
 .langbtn{font-family:LKFont,"Trebuchet MS",sans-serif;font-weight:800;font-size:clamp(16px,4.4vh,24px);min-width:clamp(44px,10vh,60px);height:clamp(40px,9vh,56px);padding:0 .6em;border-radius:999px;background:#fff;color:var(--purple);box-shadow:0 4px 0 rgba(43,27,107,.25);flex:none}
 .langbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(43,27,107,.25)}
 #tlang{position:absolute;top:calc(12px + var(--st));right:calc(14px + var(--sr))}
 /* English interface: left-to-right details */
-[dir=ltr] .tab.en{order:-1}
 [dir=ltr] .tg::after{right:auto;left:3px;transition:left .2s}
 [dir=ltr] .tg.on::after{left:29px}
 [dir=ltr] #play svg,[dir=ltr] #cnext svg{transform:scaleX(-1)} /* "forward" points right in English */
@@ -80,13 +119,8 @@ svg{display:block}
 #gear.holding .ring circle{transition:stroke-dashoffset 1.2s linear;stroke-dashoffset:0}
 #gearhint{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none}
 #gear.hint #gearhint{opacity:1}
-#path{position:absolute;left:0;right:0;top:calc(15vh + var(--st));bottom:0;overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#path{position:absolute;left:0;right:0;top:var(--hh);bottom:0;overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #path::-webkit-scrollbar{display:none}
-#packs{position:absolute;left:0;right:0;top:calc(15vh + var(--st) + 4px);display:flex;justify-content:center;gap:8px;padding:0 12px;z-index:3;pointer-events:none;flex-wrap:wrap}
-#packs .pack{pointer-events:auto;display:flex;align-items:center;gap:.3em;font-weight:800;font-size:clamp(13px,3.4vh,20px);padding:.2em .7em .25em;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}
-#packs .pack .pe{font-size:1.25em}
-#packs .pack small{font-size:.7em;opacity:.6;margin-inline-start:.2em}
-#packs .pack.on{background:#fff;color:var(--purple);box-shadow:0 3px 0 var(--purple)}
 #path *{touch-action:pan-x}
 #world{position:relative;height:100%}
 #trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -94,10 +128,10 @@ svg{display:block}
 .tree .top{width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:inset -6px -8px 0 rgba(0,0,0,.12)}
 .tree .trunk{width:calc(var(--s)*.18);height:calc(var(--s)*.45);background:#8a5a33;margin:-4px auto 0;border-radius:3px}
 .cloud{width:var(--s);height:calc(var(--s)*.38);background:#fff;border-radius:999px;opacity:.9;box-shadow:calc(var(--s)*.2) calc(var(--s)*-.12) 0 calc(var(--s)*.02) #fff}
-.node{position:absolute;width:clamp(74px,22vh,118px);height:clamp(74px,22vh,118px);margin:calc(clamp(74px,22vh,118px)/-2) 0 0 calc(clamp(74px,22vh,118px)/-2);border-radius:50%;
+.node{position:absolute;width:clamp(74px,22vh,170px);height:clamp(74px,22vh,170px);margin:calc(clamp(74px,22vh,170px)/-2) 0 0 calc(clamp(74px,22vh,170px)/-2);border-radius:50%;
   display:flex;align-items:center;justify-content:center;background:#fff;border:5px solid #fff;box-shadow:0 7px 0 rgba(0,0,0,.18),0 12px 18px rgba(0,0,0,.15);transition:transform .1s}
 .node:active{transform:scale(.94)}
-.node .glyph{font-weight:800;font-size:clamp(40px,12vh,68px);line-height:1;margin-top:.12em;color:var(--ink)}
+.node .glyph{font-weight:800;font-size:clamp(40px,12vh,98px);line-height:1;margin-top:.12em;color:var(--ink)}
 .node.done{background:radial-gradient(circle at 40% 35%,#fffbe6,#ffe08a)}
 .node.done img{width:92%;height:92%;object-fit:contain;pointer-events:none}
 .node .badge{position:absolute;top:-10px;right:-10px;min-width:42%;height:42%;border-radius:999px;background:var(--pink);color:#fff;font-weight:800;font-size:clamp(20px,6vh,34px);display:flex;align-items:center;justify-content:center;padding:0 .2em;border:3px solid #fff;line-height:1}
@@ -252,17 +286,23 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <button id="garagebtn" class="cbtn blue"><span>🛠️</span><span data-i18n="garage">المرآب</span></button>
 </div>
 
-<div id="map" class="screen hidden">
+<div id="hub" class="screen hidden">
   <header>
     <div class="brand">LearningKart</div>
-    <div class="tabs"><button class="tab on" data-tab="letter">الحروف</button><button class="tab" data-tab="haraka">الحركات</button><button class="tab" data-tab="number">الأرقام</button><button class="tab" data-tab="word">كلمات</button><button class="tab en" data-tab="enletter">ABC</button><button class="tab en" data-tab="ennumber">123</button><button class="tab en" data-tab="enword">Words</button></div>
-    <div class="coins" data-icon="star"><b id="totstars">0</b></div>
+    <div class="coins" data-icon="star"><b id="hubstars">0</b></div>
     <button id="gear" data-aria="settings" aria-label="settings"><svg class="ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/></svg><span id="gearhint" data-i18n="gearhint">اضغط مطولاً – للوالدين</span></button>
-    <button class="langbtn" data-lang aria-label="English">EN</button>
-    <button id="mgarage" class="langbtn" data-aria="garage" aria-label="garage">🛠️</button>
+    <div class="trackpill" id="trackpill" role="group" data-aria="track" aria-label="track"><button data-track="ar">أ ب ت</button><button data-track="en">ABC</button></div>
+  </header>
+  <div id="cards"></div>
+</div>
+
+<div id="map" class="screen hidden">
+  <header>
+    <button id="mhome" class="cbtn blue round" data-icon="home" data-aria="home" aria-label="home"></button>
+    <div id="chips"></div>
+    <div class="coins" data-icon="star"><b id="totstars">0</b></div>
   </header>
   <div id="path"><div id="world"><svg id="trail"></svg></div></div>
-  <div id="packs" class="hidden"></div>
 </div>
 
 <div id="hud" class="hidden">

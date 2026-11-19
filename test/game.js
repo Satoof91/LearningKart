@@ -11,7 +11,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.goto('file://' + path.resolve(__dirname, '../www/index.html'));
   await p.waitForFunction('window.__lk && window.__lk.S.mode === "title"', null, { timeout: 60000 });
   await wait(1500); await p.screenshot({ path: OUT + '/1-title.png' });
-  await p.click('#play', { force: true }); await wait(800); await p.screenshot({ path: OUT + '/2-map.png' });
+  // Play opens the home (hub) with the worlds as cards; the letters card opens the letters road
+  await p.click('#play', { force: true }); await wait(1200); await p.screenshot({ path: OUT + '/2-hub.png' });
+  const hub = await p.evaluate(() => ({ mode: window.__lk.S.mode, cards: [...document.querySelectorAll('.wcard')].map(c => c.dataset.world).join(',') }));
+  console.log('hub', JSON.stringify(hub), hub.mode === 'hub' && hub.cards === 'letter,word,number,garage' ? 'OK' : 'HUB WRONG');
+  await p.click('.wcard[data-world=letter]', { force: true }); await wait(800); await p.screenshot({ path: OUT + '/2-map.png' });
   await p.click('.node.current', { force: true }); await wait(1200); await p.screenshot({ path: OUT + '/3-intro.png' });
   // the kart must not start while the intro line is still being spoken (real time: the time scale is set below)
   await p.waitForFunction('window.__lk.S.mode === "drive"', null, { timeout: 60000 });
@@ -131,12 +135,22 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.waitForFunction('window.__lk.S.mode === "drive" && window.__lk.S.collected >= 1', null, { timeout: 600000 });
   await wait(500); await p.screenshot({ path: OUT + '/32-drive-copilot.png' });
   await p.evaluate(() => clearInterval(window.__ap));
-  // English interface: switch with the map's language button, then check map, intro (banner), pause, gate, settings, title
-  await p.evaluate(() => { const L = window.__lk; L.Store.prog('letter', 'en').fill(0); L.toMap('letter'); });
-  await wait(800); await p.click('#map .langbtn', { force: true }); await wait(1500);
+  // back button chain: road -> hub -> title
+  const chain = await p.evaluate(() => { const L = window.__lk, m = []; L.toMap('letter'); L.onBack(); m.push(L.S.mode); L.onBack(); m.push(L.S.mode); return m.join('>'); });
+  console.log('back chain', chain, chain === 'hub>title' ? 'OK' : 'BACK WRONG');
+  // English interface: switch on the title; the learning track follows, and the hub switch can pick the other track
+  await p.evaluate(() => { const L = window.__lk; L.Store.prog('letter', 'en').fill(0); L.toTitle(); });
+  await wait(800); await p.click('#tlang', { force: true }); await wait(300); await p.click('#play', { force: true }); await wait(1200);
+  await p.screenshot({ path: OUT + '/22-ui-en-hub.png' });
+  await p.click('.wcard[data-world=letter]', { force: true }); await wait(800);
   await p.screenshot({ path: OUT + '/22-ui-en-map.png' });
-  const ui = await p.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, tab: document.querySelector('.tab.on').dataset.tab, saved: window.__lk.Store.data.settings.uiLang }));
-  console.log('english ui', JSON.stringify(ui));
+  const ui = await p.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, chip: document.querySelector('#chips .chip.on .cl').textContent, saved: window.__lk.Store.data.settings.uiLang, track: window.__lk.Store.data.settings.track }));
+  console.log('english ui', JSON.stringify(ui), ui.dir === 'ltr' && ui.track === 'en' && ui.chip === 'Letter race' ? 'OK' : 'EN UI WRONG');
+  // English menus, Arabic letters: the hub's track switch only changes what the worlds teach
+  await p.click('#mhome', { force: true }); await wait(600); await p.click('#trackpill [data-track=ar]', { force: true }); await wait(300);
+  await p.click('.wcard[data-world=letter]', { force: true }); await wait(800);
+  const mixed = await p.evaluate(() => ({ dir: document.documentElement.dir, chips: document.querySelectorAll('#chips .chip').length, glyph: document.querySelector('#world .node .glyph, #world .node .badge').textContent }));
+  console.log('en menus + ar track', JSON.stringify(mixed), mixed.dir === 'ltr' && mixed.chips === 2 && /[\u0600-\u06ff]/.test(mixed.glyph) ? 'OK' : 'TRACK SWITCH WRONG');
   await p.evaluate(() => window.__lk.startLevel('letter', 1, 'ar')); await wait(1500); await p.screenshot({ path: OUT + '/23-ui-en-intro.png' });
   await p.click('#pausebtn', { force: true }); await wait(400); await p.screenshot({ path: OUT + '/24-ui-en-pause.png' });
   await p.evaluate(() => { window.__lk.toMap(); window.__lk.openGate(); }); await wait(400); await p.screenshot({ path: OUT + '/25-ui-en-gate.png' });
