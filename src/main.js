@@ -1,7 +1,8 @@
 // LearningKart — Arabic letters & numbers zoo kart game for ages 3-6.
 import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
-import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED } from './data.js';
+import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS } from './data.js';
+import { STREET, ORCHARD, bgUrl } from './boardbg.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
 import { mathLevel, mathLevels, mathSample } from './addition.js';
 import { UI } from './i18n.js';
@@ -782,7 +783,7 @@ canvas.addEventListener('pointerdown', e => {
 // ---------- screens ----------
 function showScreen(name) {
   for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add']) $(id).classList.toggle('hidden', id !== name);
-  $('bend').classList.add('hidden');
+  $('bend').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
 }
@@ -981,7 +982,7 @@ function startMail(index) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
   S.kind = 'mailbox'; S.index = index; S.paused = false;
   S.mode = 'mail'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
-  M = { ...mailLevel(TR.lang, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false };
+  M = { ...mailLevel(TR.lang, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, guide: !Store.data.seen.includes('guide:mailbox') };
   $('mlhelp').textContent = ui().mailHint; $('mlhelp').dir = ui().dir;
   const boxes = $('mlboxes'); boxes.innerHTML = '';
   M.boxes.forEach((L, k) => {
@@ -1003,15 +1004,26 @@ function mailRound() {
   document.querySelectorAll('.mbox').forEach(b => b.classList.remove('hint', 'ok', 'got'));
   M.wrongNow = 0; M.busy = false;
   Voice.say(P.say);
-  // a child who does not know what to do yet: show the right box after a while (first parcel of the first level)
   clearTimeout(M.idleT);
-  if (S.index === 0 && M.round === 0) M.idleT = setTimeout(() => { if (S.mode === 'mail' && !M.busy) mailHint(); }, 7000);
+  if (M.guide) mailGuide();
+  // a child who does not know what to do yet: show the right box after a while (first parcel of the first level)
+  else if (S.index === 0 && M.round === 0) M.idleT = setTimeout(() => { if (S.mode === 'mail' && !M.busy) mailHint(); }, 7000);
+}
+// the guide: the hand taps the parcel (the word plays), then moves to the right box and keeps tapping it
+async function mailGuide() {
+  const my = guideStart('mlhelp', ui().guide.mail1);
+  handTo($('mlparcel'));
+  await sleep(2400);
+  if (my !== guideRun || !M || M.done) return;
+  setHelp('mlhelp', ui().guide.mail2, true);
+  handTo(document.querySelector(`.mbox[data-k="${M.parcels[M.round].box}"]`));
 }
 function mailHint() { const b = document.querySelector(`.mbox[data-k="${M.parcels[M.round].box}"]`); if (b) b.classList.add('hint'); }
 async function mailTap(k) {
   if (!M || M.busy || M.done || S.mode !== 'mail') return;
   Sound.init(); clearTimeout(M.idleT);
   const P = M.parcels[M.round], box = document.querySelector(`.mbox[data-k="${k}"]`);
+  if (k !== P.box && M.guide) { Sound.wrong(); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); return; } // the guided round costs nothing
   if (k !== P.box) {
     M.errs++; M.wrongNow++; Sound.wrong(); haptic('tick');
     Store.addMiss(TR.letters.indexOf(M.boxes[P.box]), TR.lang); Store.save();
@@ -1021,6 +1033,7 @@ async function mailTap(k) {
     if (M.wrongNow >= 2) { if (M.wrongNow === 2) M.assisted++; mailHint(); }
     return;
   }
+  if (M.guide) { M.guide = false; guideDone('mailbox'); setHelp('mlhelp', ui().mailHint, false); }
   M.busy = true; Sound.collect(M.round); haptic('tick');
   // the parcel flies into the slot, the flag goes up
   const pc = $('mlparcel'), a = pc.getBoundingClientRect(), r = box.querySelector('.sl').getBoundingClientRect();
@@ -1062,6 +1075,7 @@ function boardNext() {
   for (let i = S.index + 1; i < TR.letters.length; i++) if (mailPlayable(TR.lang, i)) return i;
   return -1;
 }
+$('mlguide').addEventListener('click', () => { if (!M || M.busy || M.done) return; Sound.init(); Sound.click(); M.guide = true; clearTimeout(M.idleT); Voice.say(M.parcels[M.round].say); mailGuide(); });
 $('mlparcel').addEventListener('click', () => { if (M && !M.done && !M.busy) { Sound.init(); Voice.say(M.parcels[M.round].say); } });
 $('mlback').addEventListener('click', () => { Sound.click(); toMap(); });
 $('bhome').addEventListener('click', () => { Sound.click(); toMap(); });
@@ -1077,7 +1091,7 @@ function startAdd(op, index) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
   S.kind = op; S.index = index; S.paused = false;
   S.mode = 'add'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
-  A = { op, list: mathLevel(op, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, run: (A ? A.run : 0) + 1 };
+  A = { op, guide: !Store.data.seen.includes('guide:' + op), list: mathLevel(op, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, run: (A ? A.run : 0) + 1 };
   $('adhelp').textContent = op === 'sub' ? ui().subHint : ui().addHint; $('adhelp').dir = ui().dir;
   showScreen('add');
   Sound.startMusic();
@@ -1102,19 +1116,34 @@ async function addRound() {
     b.addEventListener('click', () => addTap(n)); ans.appendChild(b);
   });
   A.wrongNow = 0; A.busy = true;
-  // the two numbers, each group lighting up while it is said
-  for (const [id, n] of [['adA', P.a], ['adB', P.b]]) {
+  // the question, each part lighting up while it is said: «٢ (زائد) ١ (يساوي)»; the signs only when their clips are on
+  const W = MATH_WORDS[TR.lang], ops = eq.querySelectorAll('.op');
+  const parts = [[$('adA'), TR.numbers[P.a].say], ...(MATH_SIGNS_SPOKEN ? [[ops[0], sub ? W.minus : W.plus]] : []), [$('adB'), TR.numbers[P.b].say], ...(MATH_SIGNS_SPOKEN ? [[ops[1], W.equals]] : [])];
+  for (const [el, line] of parts) {
     if (run !== A.run || S.mode !== 'add') return;
-    $(id).classList.add('say');
-    await Promise.all([Voice.say(TR.numbers[n].say), sleep(650)]);
-    if ($(id)) $(id).classList.remove('say');
+    el.classList.add('say');
+    await Promise.all([Voice.say(line), sleep(el.classList.contains('op') ? 250 : 650)]);
+    el.classList.remove('say');
   }
-  if (run === A.run) A.busy = false;
+  if (run !== A.run) return;
+  A.busy = false;
+  if (A.guide) mathGuide();
+}
+// the guide: the hand points at the apples (count them), then at the right answer and keeps tapping it
+async function mathGuide() {
+  const P = A.list[A.round], my = guideStart('adhelp', A.op === 'sub' ? ui().guide.sub1 : ui().guide.add1);
+  handTo($('adA')); await sleep(1500);
+  if (my !== guideRun) return;
+  handTo($('adB')); await sleep(1500);
+  if (my !== guideRun) return;
+  setHelp('adhelp', ui().guide.math2, true);
+  handTo($('adans').querySelector(`[data-n="${P.ans}"]`));
 }
 async function addTap(n) {
   if (!A || A.busy || A.done || S.mode !== 'add') return;
   Sound.init();
   const P = A.list[A.round], run = A.run, btn = $('adans').querySelector(`[data-n="${n}"]`);
+  if (n !== P.ans && A.guide) { Sound.wrong(); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); return; } // the guided round costs nothing
   if (n !== P.ans) {
     A.errs++; A.wrongNow++; Sound.wrong(); haptic('tick');
     btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
@@ -1122,6 +1151,7 @@ async function addTap(n) {
     if (A.wrongNow >= 2) { if (A.wrongNow === 2) A.assisted++; $('adans').querySelector(`[data-n="${P.ans}"]`).classList.add('hint'); }
     return;
   }
+  if (A.guide) { A.guide = false; guideDone(A.op); setHelp('adhelp', A.op === 'sub' ? ui().subHint : ui().addHint, false); }
   A.busy = true; btn.classList.add('ok'); btn.classList.remove('hint'); Sound.collect(A.round); haptic('tick');
   // subtraction: the last apples of the first group leave
   if (A.op === 'sub' && P.b) {
@@ -1144,6 +1174,23 @@ async function addTap(n) {
   else { A.done = true; $('adprog').innerHTML = A.list.map(() => '<i class="on"></i>').join(''); boardEnd(A.errs, A.assisted); }
 }
 $('adback').addEventListener('click', () => { Sound.click(); toMap(); });
+$('adguide').addEventListener('click', () => { if (!A || A.busy || A.done) return; Sound.init(); Sound.click(); A.guide = true; mathGuide(); });
+// ---------- first-round guide (board games): a hand that taps what to do, and a yellow help line ----------
+let guideRun = 0;
+function handTo(el) {
+  const h = $('ghand');
+  if (!el) { h.classList.add('hidden'); return; }
+  const r = el.getBoundingClientRect();
+  h.style.left = (r.left + r.width / 2) + 'px'; h.style.top = (r.top + r.height * 0.55) + 'px';
+  h.classList.remove('hidden');
+}
+function setHelp(id, text, on) { const el = $(id); el.textContent = text; el.classList.toggle('guide', !!on); }
+function guideStart(id, text) { setHelp(id, text, true); return ++guideRun; }
+function guideOff() { guideRun++; $('ghand').classList.add('hidden'); }
+// the guide shows once per game; the ? button brings it back
+function guideDone(mode) { guideOff(); const k = 'guide:' + mode; if (!Store.data.seen.includes(k)) { Store.data.seen.push(k); Store.save(); } }
+$('mail').style.backgroundImage = bgUrl(STREET);
+$('add').style.backgroundImage = bgUrl(ORCHARD);
 
 // ---------- title + garage ----------
 // the kart as the child customised it (body, colour, hat, skin tone, animal co-pilot)
@@ -1451,7 +1498,7 @@ function frame(now) {
   const rawDt = (now - last) / 1000;
   let dt = Math.min(0.05, rawDt) * (S.timeScale || 1); last = now;
   if (!S.paused) adaptQuality(Math.min(rawDt, 0.5));
-  if (S.mode === 'map' || S.mode === 'boot') return; // the map is plain HTML: no 3D work, saves battery
+  if (['map', 'boot', 'mail', 'add'].includes(S.mode)) return; // plain HTML screens: no 3D work, saves battery
   if (S.paused) { renderer.render(scene, camera); return; }
   S.t += dt; S.modeT += dt;
   const C = !['title', 'hub', 'mail', 'add'].includes(S.mode) ? cur() : null;

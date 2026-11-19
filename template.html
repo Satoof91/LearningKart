@@ -84,15 +84,15 @@ svg{display:block}
 .wcard.w-garage{--c1:#5cc8ff;--c2:#2f7de1;--c3:#1b4f91}
 .wcard .win{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:#fff8e8;border-radius:clamp(12px,3vh,28px);overflow:hidden;padding:4%}
 .wcard .name{color:#fff;font-weight:800;font-size:clamp(20px,6.6vh,58px);text-align:center;line-height:1.5;text-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}
-.wcard .gl{font-weight:800;font-size:min(12vh,6vw);line-height:1.15;white-space:nowrap}
+.wcard .gl{font-weight:800;font-size:min(8.5vh,4.4vw);line-height:1.15;white-space:nowrap}
 .wcard .gl span{margin:0 .08em}
 .wcard .gl span:nth-child(3n+1){color:var(--purple)}
 .wcard .gl span:nth-child(3n+2){color:var(--pink)}
 .wcard .gl span:nth-child(3n){color:var(--org)}
-.wcard img{height:56%;width:auto;max-width:92%;min-height:0;object-fit:contain;pointer-events:none}
-.wcard .word{font-weight:800;color:#fff;background:var(--pink);border-radius:999px;padding:.02em .6em .12em;font-size:min(8vh,4.2vw);box-shadow:0 .12em 0 #a3153a;white-space:nowrap}
-.wcard .icons{font-size:min(6.5vh,3.4vw);display:flex;gap:.3em}
-.wcard .kart{width:86%}
+.wcard img{height:40%;width:auto;max-width:76%;min-height:0;object-fit:contain;pointer-events:none}
+.wcard .word{font-weight:800;color:#fff;background:var(--pink);border-radius:999px;padding:.02em .6em .12em;font-size:min(5.6vh,3vw);box-shadow:0 .12em 0 #a3153a;white-space:nowrap}
+.wcard .icons{font-size:min(4.6vh,2.6vw);display:flex;gap:.3em}
+.wcard .kart{width:56%}
 .wcard .kart svg{width:100%;height:auto}
 .wcard .stb{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));inset-inline-end:clamp(10px,2.4vh,24px);display:flex;align-items:center;gap:.2em;background:#fff;color:var(--ink);font-weight:800;font-size:clamp(14px,4vh,30px);padding:.05em .55em .1em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15);direction:ltr}
 .wcard .stb svg{width:1em;height:1em}
@@ -101,7 +101,15 @@ svg{display:block}
 .chip{position:relative}
 .chip .dot{position:absolute;top:-4px;inset-inline-end:-4px;width:clamp(12px,2.6vh,20px);height:clamp(12px,2.6vh,20px);border-radius:50%;background:var(--pink);border:3px solid #fff}
 /* ---------- mailbox mode: hear a word, post its parcel in the box of the first letter ---------- */
-#mail{background:linear-gradient(rgba(200,239,255,.55),rgba(200,239,255,.15) 40%,rgba(143,220,108,.25))}
+/* the board games have their own drawn background (set from src/boardbg.js); no 3D is drawn behind them */
+#mail,#add{background:#cfeeff center bottom/cover no-repeat}
+/* first-round guide: a big hand that taps what to do; the help line turns yellow; ? replays it */
+#ghand{position:fixed;z-index:11;pointer-events:none;font-size:clamp(46px,13vh,110px);line-height:1;transform:translate(-32%,-6%);transition:left .6s ease,top .6s ease}
+#ghand span{display:block;animation:tap .9s infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+@keyframes tap{0%,100%{transform:translateY(0)}40%{transform:translateY(-22%)}60%{transform:translateY(4%) scale(.92)}}
+#ghand.hidden{display:none}
+#mlhelp.guide,#adhelp.guide{background:var(--yel);font-size:clamp(15px,4vh,30px);box-shadow:0 4px 0 rgba(0,0,0,.15);animation:pulse 1.2s infinite}
+.bhelp{position:absolute;top:calc(10px + var(--st));inset-inline-end:calc(12px + var(--sr));width:clamp(44px,11vh,80px);height:clamp(44px,11vh,80px);border-radius:50%;background:#fff;color:var(--purple);font-weight:800;font-size:clamp(24px,6.4vh,46px);box-shadow:0 4px 0 rgba(43,27,107,.25);z-index:2;font-family:LKFont,"Trebuchet MS",sans-serif}
 #mlback,.bback{position:absolute;top:calc(10px + var(--st));inset-inline-start:calc(12px + var(--sl));width:clamp(52px,13vh,96px);height:clamp(52px,13vh,96px);z-index:2}
 #mlback svg,.bback svg{width:55%;height:55%}
 #mlprog,.bprog{position:absolute;top:calc(14px + var(--st));left:50%;transform:translateX(-50%);display:flex;gap:clamp(6px,1.4vh,14px);direction:ltr}
@@ -147,10 +155,11 @@ svg{display:block}
 #bend .row .cbtn{width:clamp(52px,13vh,88px);height:clamp(52px,13vh,88px);padding:0}
 #bend .row svg{width:55%;height:55%}
 /* ---------- addition mode: «٢ + ١ = ؟» with apples, pick the answer ---------- */
-#add{background:linear-gradient(rgba(255,244,214,.6),rgba(255,244,214,.25) 50%,rgba(143,220,108,.2))}
 #adeq{position:absolute;left:0;right:0;top:calc(var(--st) + max(70px,14vh)); /* below the home button, which sits in a top corner */display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.2vw,30px)}
 #adeq .grp{display:flex;flex-direction:column;align-items:center;gap:.6vh;background:rgba(255,255,255,.9);border-radius:clamp(14px,3vh,28px);padding:clamp(6px,1.4vh,14px) clamp(8px,1.8vh,18px);box-shadow:0 5px 0 rgba(0,0,0,.12);min-width:clamp(70px,20vh,190px);transition:transform .2s}
 #adeq .grp.say{transform:scale(1.08);box-shadow:0 5px 0 var(--org)}
+#adeq .op{transition:transform .2s}
+#adeq .op.say{transform:scale(1.35)}
 #adeq .ap{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(1px,.5vh,6px);direction:ltr}
 #adeq .ap span{font-size:clamp(20px,6.4vh,58px);line-height:1.1;transition:transform .15s,filter .15s}
 #adeq .ap span.lit{transform:scale(1.35);filter:drop-shadow(0 0 6px #ffd60a)}
@@ -375,6 +384,7 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <div id="mail" class="screen hidden">
   <button id="mlback" class="cbtn blue round" data-icon="home" data-aria="map" aria-label="map"></button>
   <div id="mlprog"></div>
+  <button id="mlguide" class="bhelp" data-aria="help" aria-label="help">?</button>
   <button id="mlparcel"><img alt=""><span class="spk">🔊</span></button>
   <div id="mlhelp"></div>
   <div id="mlboxes"></div>
@@ -383,10 +393,13 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <div id="add" class="screen hidden">
   <button id="adback" class="cbtn blue round bback" data-icon="home" data-aria="map" aria-label="map"></button>
   <div id="adprog" class="bprog"></div>
+  <button id="adguide" class="bhelp" data-aria="help" aria-label="help">?</button>
   <div id="adeq"></div>
   <div id="adhelp"></div>
   <div id="adans"></div>
 </div>
+
+<div id="ghand" class="hidden"><span>👆</span></div>
 
 <div id="bend" class="hidden"><div class="card">
   <div class="st"></div><div class="pr"></div><div class="gift"></div>

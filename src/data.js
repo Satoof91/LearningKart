@@ -177,6 +177,14 @@ for (const pk of WORD_PACKS.slice(1)) for (const [word, animal] of EN_PACKS[pk])
 // syllable stays short, while a chain in one line gets stretched into long vowels by every engine.
 // Shown since the owner approved the Chatterbox clip set (assets/voice/VOICE.json lists the clips still to redo).
 export const HARAKA_ENABLED = true;
+// Spoken math signs «زَائِد / نَاقِص / يُسَاوِي» (ar-QA-AmalNeural, the voice the Chatterbox clips copy) and
+// "plus / minus / equals" (en-US-JennyNeural, the English game voice). Whisper heard each word right on its own
+// (19 Nov 2026). Off until the owner has listened to store/voice-check/sample-*.mp3 (one-voice rule).
+export const MATH_SIGNS_SPOKEN = false;
+export const MATH_WORDS = {
+  ar: { plus: 'زَائِد', minus: 'نَاقِص', equals: 'يُسَاوِي' },
+  en: { plus: 'plus', minus: 'minus', equals: 'equals' }
+};
 export const HARAKAT = [
   { id: 'fa', mark: 'َ', name: 'فَتْحَة', color: '#ff3b3b' },
   { id: 'ki', mark: 'ِ', name: 'كَسْرَة', color: '#1c7ed6' },
@@ -260,6 +268,8 @@ export function voiceLines() {
     out.push({ id: `en-word-${p2(i + 1)}-blend`, text: EN_LINES.wordBlend(W), note: `blend ${W.word}`, lang: 'en' });
     out.push({ id: `en-word-${p2(i + 1)}-say`, text: W.say, note: W.word, lang: 'en' });
   });
+  for (const [k, t] of Object.entries(MATH_WORDS.ar)) out.push({ id: `math-${k}`, text: t, note: 'إشارة حسابية' });
+  for (const [k, t] of Object.entries(MATH_WORDS.en)) out.push({ id: `en-math-${k}`, text: t, note: 'math sign', lang: 'en' });
   out.push({ id: 'haraka-howto', text: HLINES.howto, note: 'شرح الحركات (أول مرحلة)' });
   HARAKAT.forEach(H => out.push({ id: `haraka-name-${H.id}`, text: H.name, note: 'اسم الحركة' }));
   out.push({ id: 'haraka-find', text: HLINES.find(SYLLABLES[0][0])[0], note: 'سؤال الحركات: «أَيْنَ» + مقطع' });
