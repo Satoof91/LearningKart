@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
 import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED } from './data.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
-import { ADD_LEVELS, addLevel, addSample } from './addition.js';
+import { mathLevel, mathLevels, mathSample } from './addition.js';
 import { UI } from './i18n.js';
 // current language track (Arabic or English): letters, numbers, spoken lines, praise, digits
 let TR = TRACKS.ar;
@@ -230,7 +230,7 @@ function startLevel(kind, index, lang) {
   if (kind === 'haraka') TR = TRACKS.ar; // the harakat are an Arabic-only mode
   S.lang = TR.lang;
   if (kind === 'mailbox') return mailPlayable(TR.lang, index) ? startMail(index) : toMap((TR.lang === 'en' ? 'en' : '') + 'mailbox');
-  if (kind === 'add') return startAdd(index);
+  if (kind === 'add' || kind === 'sub') return startAdd(kind, index);
   S.kind = kind; S.index = index; S.paused = false;
   const C = cur();
   populateZoo(kind === 'letter' ? index : -1);
@@ -796,15 +796,16 @@ let mapTab = 'letter', wordPack = 'zoo';
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
 // worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
 const WORLDS = ['letter', 'word', 'number'];
-const worldOf = kind => (kind === 'haraka' || kind === 'mailbox' ? 'letter' : kind === 'add' ? 'number' : kind);
+const worldOf = kind => (kind === 'haraka' || kind === 'mailbox' ? 'letter' : kind === 'add' || kind === 'sub' ? 'number' : kind);
+const isMath = kind => kind === 'add' || kind === 'sub';
 const lastMode = { letter: 'letter', number: 'number' };
 // modes added after the first release: a NEW tag (hub card) and a dot (chip) until the child opens them once.
 // Only for children who already played: on a first start everything is new anyway.
-const NEW_MODES = ['mailbox', 'add'];
+const NEW_MODES = ['mailbox', 'add', 'sub'];
 const isNewMode = m => NEW_MODES.includes(m) && !Store.data.seen.includes(m) && Store.learnStars() > 0;
 function worldModes(world, lang) {
   if (world === 'letter') return ['letter', ...(lang === 'ar' && HARAKA_ENABLED ? ['haraka'] : []), 'mailbox'];
-  if (world === 'number') return ['number', 'add'];
+  if (world === 'number') return ['number', 'add', 'sub'];
   return ['word'];
 }
 function toMap(tab) {
@@ -847,7 +848,7 @@ function renderHub() {
   const art = {
     letter: () => { const l = tr.letters.find(x => ['lion', 'bear'].includes(x.animal)) || tr.letters[0]; return `<div class="gl">${spans(tr.letters.slice(0, 3).map(x => x.ch))}</div><img alt="" data-thumb="${l.animal}">`; },
     word: () => { const w = tr.words.find(x => isAnimal(x.animal)) || tr.words[0]; return `<div class="word">${w.word}</div><img alt="" data-thumb="${w.animal}">`; },
-    number: () => `<div class="gl">${spans(tr.numbers.slice(1, 4).map(n => n.digit))}</div><div class="icons">🍎 ➕</div>`,
+    number: () => `<div class="gl">${spans(tr.numbers.slice(1, 4).map(n => n.digit))}</div><div class="icons">🍎 ➕ ➖</div>`,
     garage: () => `<div class="kart">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="icons">🛠️</div>`
   };
   const cards = $('cards'); cards.innerHTML = '';
@@ -886,7 +887,7 @@ function thumb(id) {
 function renderMap() {
   $('totstars').textContent = Store.data.totalStars;
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
-  const list = tKind === 'add' ? ADD_LEVELS : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
+  const list = isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
   const chips = $('chips'), world = worldOf(tKind); chips.innerHTML = '';
@@ -903,7 +904,7 @@ function renderMap() {
     const got = ids.filter(i => arr[i] > 0).length;
     chip(PACK_ICON[pk], `${ui().packs[pk]}<small>${paid ? '🔒' : `${got}/${ids.length}`}</small>`, pk === wordPack, () => { wordPack = pk; renderMap(); });
   } else for (const m of worldModes(world, tLang)) {
-    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : m === 'add' ? '➕' : '🍎';
+    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : m === 'add' ? '➕' : m === 'sub' ? '➖' : '🍎';
     chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m === 'letter' || m === 'haraka', isNewMode(m));
   }
   requestAnimationFrame(() => { const on = chips.querySelector('.on'); if (on && chips.scrollWidth > chips.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
@@ -942,16 +943,16 @@ function renderMap() {
     const unlocked = tKind === 'mailbox' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0) : tKind === 'word' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0 || item.parts.every(ch => lp[track.letters.findIndex(x => x.ch === ch)] > 0)) : Store.unlocked(tKind, i, tLang);
     const paid = !Purchase.canPlay(tKind, i);
     const done = arr[i] > 0 && !paid;
-    const glyph = tKind === 'add' ? addSample(i).map(n => track.digits(n)).join('+') : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
+    const glyph = isMath(tKind) ? mathSample(tKind, i).map(n => track.digits(n)).join(tKind === 'sub' ? '−' : '+') : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
     el.className = 'node ' + (done ? 'done' : unlocked && !paid ? 'current' : 'locked') + (paid ? ' paid' : '');
-    if (tKind === 'word' || tKind === 'haraka' || tKind === 'add') el.classList.add('wordnode');
+    if (tKind === 'word' || tKind === 'haraka' || isMath(tKind)) el.classList.add('wordnode');
     el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
     if (done) {
       const img = document.createElement('img'); img.alt = ''; el.appendChild(img);
       // numbers have no animal: show the glyph (thumb(undefined) used to throw and leave the tile blank)
-      if (tKind !== 'number' && tKind !== 'add') setTimeout(() => { img.src = thumb(item.animal); }, 10 + j * 25);
-      else { img.remove(); el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' || tKind === 'add' ? ' word' : ''}">${glyph}</span>`); }
-      if (tKind !== 'add') el.insertAdjacentHTML('beforeend', `<span class="badge">${tKind === 'haraka' ? item.ch : glyph}</span>`);
+      if (tKind !== 'number' && !isMath(tKind)) setTimeout(() => { img.src = thumb(item.animal); }, 10 + j * 25);
+      else { img.remove(); el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' || isMath(tKind) ? ' word' : ''}">${glyph}</span>`); }
+      if (!isMath(tKind)) el.insertAdjacentHTML('beforeend', `<span class="badge">${tKind === 'haraka' ? item.ch : glyph}</span>`);
       el.insertAdjacentHTML('beforeend', `<div class="stars">${[0, 1, 2].map(k => (k < arr[i] ? ICON.star : ICON.starOff)).join('')}</div>`);
     } else {
       el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' ? ' word' : ''}">${glyph}</span>`);
@@ -1057,7 +1058,7 @@ function boardEnd(errs, assisted) {
 }
 // the next level of a board mode (the mailbox skips letters with no level, e.g. English X)
 function boardNext() {
-  if (S.kind === 'add') return S.index + 1 < ADD_LEVELS.length ? S.index + 1 : -1;
+  if (isMath(S.kind)) return S.index + 1 < mathLevels(S.kind).length ? S.index + 1 : -1;
   for (let i = S.index + 1; i < TR.letters.length; i++) if (mailPlayable(TR.lang, i)) return i;
   return -1;
 }
@@ -1067,30 +1068,33 @@ $('bhome').addEventListener('click', () => { Sound.click(); toMap(); });
 $('bagain').addEventListener('click', () => { Sound.click(); startLevel(S.kind, S.index, TR.lang); });
 $('bnext').addEventListener('click', () => { Sound.click(); const n = boardNext(); if (n >= 0) startLevel(S.kind, n, TR.lang); else toMap(); });
 
-// ---------- addition mode («الجمع»): «٢ + ١ = ؟» with apples, pick the answer, then count them all ----------
-// Spoken: the two numbers, then every apple counted («وَاحِد، اثْنَان، ثَلَاثَة»): all recorded number clips.
+// ---------- math modes: addition «٢ + ١ = ؟» and subtraction «٥ − ٢ = ؟» with apples ----------
+// Spoken: the two numbers, then the apples counted («وَاحِد، اثْنَان، ثَلَاثَة»): all recorded number clips.
+// Addition counts every apple; subtraction lets the taken apples fade and counts the ones that are left.
 let A = null;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-function startAdd(index) {
+function startAdd(op, index) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
-  S.kind = 'add'; S.index = index; S.paused = false;
+  S.kind = op; S.index = index; S.paused = false;
   S.mode = 'add'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
-  A = { list: addLevel(index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, run: (A ? A.run : 0) + 1 };
-  $('adhelp').textContent = ui().addHint; $('adhelp').dir = ui().dir;
+  A = { op, list: mathLevel(op, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, run: (A ? A.run : 0) + 1 };
+  $('adhelp').textContent = op === 'sub' ? ui().subHint : ui().addHint; $('adhelp').dir = ui().dir;
   showScreen('add');
   Sound.startMusic();
   addRound();
 }
-const apples = (n, from) => {
+const apples = (n, from, cls = '') => {
   const cols = n <= 3 ? Math.max(1, n) : n <= 6 ? 3 : 5;
-  return `<div class="ap" style="--cols:${cols}">${Array.from({ length: n }, (_, i) => `<span data-i="${from + i}">🍎</span>`).join('')}</div>`;
+  return `<div class="ap" style="--cols:${cols}">${Array.from({ length: n }, (_, i) => `<span data-i="${from + i}"${cls ? ` class="${cls}"` : ''}>🍎</span>`).join('')}</div>`;
 };
 async function addRound() {
   const P = A.list[A.round], run = A.run, en = TR.lang === 'en' ? ' en' : '', D = n => TR.digits(n);
   $('adprog').innerHTML = A.list.map((_, i) => `<i class="${i < A.round ? 'on' : i === A.round ? 'now' : ''}"></i>`).join('');
   const eq = $('adeq'); eq.dir = TR.lang === 'ar' ? 'rtl' : 'ltr';
-  eq.innerHTML = `<div class="grp" id="adA">${apples(P.a, 0)}<div class="dg${en}">${D(P.a)}</div></div><div class="op">+</div>`
-    + `<div class="grp" id="adB">${apples(P.b, P.a)}<div class="dg${en}">${D(P.b)}</div></div><div class="op">=</div><div class="q${en}" id="adQ">?</div>`;
+  const sub = A.op === 'sub';
+  // subtraction: the second group shows the apples taken away, crossed out (they are not counted)
+  eq.innerHTML = `<div class="grp" id="adA">${apples(P.a, 0)}<div class="dg${en}">${D(P.a)}</div></div><div class="op">${sub ? '−' : '+'}</div>`
+    + `<div class="grp" id="adB">${sub ? apples(P.b, 100, 'x') : apples(P.b, P.a)}<div class="dg${en}">${D(P.b)}</div></div><div class="op">=</div><div class="q${en}" id="adQ">?</div>`;
   if (TR.lang === 'ar') $('adQ').textContent = '؟';
   const ans = $('adans'); ans.innerHTML = '';
   P.choices.forEach(n => {
@@ -1111,23 +1115,29 @@ async function addTap(n) {
   if (!A || A.busy || A.done || S.mode !== 'add') return;
   Sound.init();
   const P = A.list[A.round], run = A.run, btn = $('adans').querySelector(`[data-n="${n}"]`);
-  if (n !== P.sum) {
+  if (n !== P.ans) {
     A.errs++; A.wrongNow++; Sound.wrong(); haptic('tick');
     btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
     Voice.say(TR.numbers[n].say);
-    if (A.wrongNow >= 2) { if (A.wrongNow === 2) A.assisted++; $('adans').querySelector(`[data-n="${P.sum}"]`).classList.add('hint'); }
+    if (A.wrongNow >= 2) { if (A.wrongNow === 2) A.assisted++; $('adans').querySelector(`[data-n="${P.ans}"]`).classList.add('hint'); }
     return;
   }
   A.busy = true; btn.classList.add('ok'); btn.classList.remove('hint'); Sound.collect(A.round); haptic('tick');
-  // count every apple: the answer is where the counting ends
-  for (let k = 1; k <= P.sum; k++) {
+  // subtraction: the last apples of the first group leave
+  if (A.op === 'sub' && P.b) {
+    for (let k = P.a - P.b; k < P.a; k++) { const ap = $('adeq').querySelector(`[data-i="${k}"]`); if (ap) ap.classList.add('out'); }
+    Sound.whoosh(); await sleep(700);
+  }
+  // count the apples (all of them, or those left): the answer is where the counting ends
+  if (P.ans === 0 && run === A.run) await Promise.all([Voice.say(TR.numbers[0].say), sleep(600)]);
+  for (let k = 1; k <= P.ans; k++) {
     if (run !== A.run || S.mode !== 'add') return;
     const ap = $('adeq').querySelector(`[data-i="${k - 1}"]`); if (ap) ap.classList.add('lit');
     Sound.count(k - 1);
     await Promise.all([Voice.say(TR.numbers[k].say), sleep(480)]);
   }
-  const q = $('adQ'); q.textContent = TR.digits(P.sum); q.classList.add('done');
-  await sleep(P.sum === 0 ? 300 : 900);
+  const q = $('adQ'); q.textContent = TR.digits(P.ans); q.classList.add('done');
+  await sleep(900);
   if (run !== A.run || S.mode !== 'add') return;
   A.round++;
   if (A.round < A.list.length) addRound();
@@ -1330,7 +1340,7 @@ function openGate(onPass = openSettings) {
 function openPaywall(fromSettings) {
   const u = ui(), full = Purchase.isFull();
   $('pwtitle').textContent = full ? u.pwOwned : u.pwTitle;
-  const mailPaid = ['ar', 'en'].reduce((n, l) => n + TRACKS[l].letters.filter((_, i) => i >= FREE_WORDS && mailPlayable(l, i)).length + ADD_LEVELS.length - FREE_WORDS, 0);
+  const mailPaid = ['ar', 'en'].reduce((n, l) => n + TRACKS[l].letters.filter((_, i) => i >= FREE_WORDS && mailPlayable(l, i)).length + mathLevels('add').length + mathLevels('sub').length - 2 * FREE_WORDS, 0);
   $('pwbody').textContent = u.pwBody(TRACKS.ar.words.length + TRACKS.en.words.length - 2 * FREE_WORDS, HARAKA_ENABLED ? TRACKS.ar.letters.length - FREE_WORDS : 0, mailPaid);
   $('pwfree').textContent = u.pwFree; $('pwparents').textContent = '🔒 ' + u.pwParents;
   $('pwbuy').textContent = u.pwBuy(Purchase.price); $('pwbuy').classList.toggle('hidden', full);

@@ -190,6 +190,19 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.waitForFunction(() => window.__lk.add.done, null, { timeout: 60000 }); await wait(1500); await p.screenshot({ path: OUT + '/44-add-end.png' });
   const add = await p.evaluate(() => { const L = window.__lk; return { stars: L.Store.data.add[0], errs: L.add.errs, unrecorded: window.__said.filter(t => !L.Voice.hasClip(t)) }; });
   console.log('addition', JSON.stringify(add), 'chips', addChips, add.stars === 2 && add.errs === 1 && !add.unrecorded.length && addChips.includes(',') ? 'OK' : 'ADDITION WRONG');
+  // subtraction («الطرح»): one wrong answer, then the right ones; the apples left are counted with recorded clips
+  await p.evaluate(() => { const L = window.__lk; window.__said.length = 0; L.Store.data.sub.fill(0); L.startLevel('sub', 0, 'ar'); });
+  await p.waitForFunction(() => !window.__lk.add.busy, null, { timeout: 30000 }); await p.screenshot({ path: OUT + '/45-sub.png' });
+  await p.evaluate(() => { const P = window.__lk.add.list[0]; window.__lk.addTap(P.choices.find(n => n !== P.ans)); });
+  for (let i = 0; i < 6; i++) {
+    await p.waitForFunction(() => { const A = window.__lk.add; return A.done || !A.busy; }, null, { timeout: 60000 });
+    const s = await p.evaluate(() => { const A = window.__lk.add; return A.done ? -1 : A.list[A.round].ans; });
+    if (s < 0) break;
+    await p.evaluate(s => window.__lk.addTap(s), s);
+  }
+  await p.waitForFunction(() => window.__lk.add.done, null, { timeout: 60000 }); await wait(1200);
+  const sub = await p.evaluate(() => { const L = window.__lk; return { stars: L.Store.data.sub[0], addKept: L.Store.data.add[0], errs: L.add.errs, unrecorded: window.__said.filter(t => !L.Voice.hasClip(t)), chips: (L.toMap('sub'), [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(',')) }; });
+  console.log('subtraction', JSON.stringify(sub), sub.stars === 2 && sub.errs === 1 && sub.addKept === 2 && !sub.unrecorded.length && sub.chips.split(',').length === 3 ? 'OK' : 'SUBTRACTION WRONG');
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();

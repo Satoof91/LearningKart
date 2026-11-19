@@ -148,12 +148,17 @@ svg{display:block}
 #bend .row svg{width:55%;height:55%}
 /* ---------- addition mode: «٢ + ١ = ؟» with apples, pick the answer ---------- */
 #add{background:linear-gradient(rgba(255,244,214,.6),rgba(255,244,214,.25) 50%,rgba(143,220,108,.2))}
-#adeq{position:absolute;left:0;right:0;top:calc(var(--st) + max(52px,13vh));display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.2vw,30px)}
+#adeq{position:absolute;left:0;right:0;top:calc(var(--st) + max(70px,14vh)); /* below the home button, which sits in a top corner */display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.2vw,30px)}
 #adeq .grp{display:flex;flex-direction:column;align-items:center;gap:.6vh;background:rgba(255,255,255,.9);border-radius:clamp(14px,3vh,28px);padding:clamp(6px,1.4vh,14px) clamp(8px,1.8vh,18px);box-shadow:0 5px 0 rgba(0,0,0,.12);min-width:clamp(70px,20vh,190px);transition:transform .2s}
 #adeq .grp.say{transform:scale(1.08);box-shadow:0 5px 0 var(--org)}
 #adeq .ap{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(1px,.5vh,6px);direction:ltr}
 #adeq .ap span{font-size:clamp(20px,6.4vh,58px);line-height:1.1;transition:transform .15s,filter .15s}
 #adeq .ap span.lit{transform:scale(1.35);filter:drop-shadow(0 0 6px #ffd60a)}
+/* subtraction: the apples taken away are crossed out, and fade from the first group on a right answer */
+#adeq .ap span{position:relative}
+#adeq .ap span.x{opacity:.5}
+#adeq .ap span.x::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#e03131;font-weight:800;font-size:.9em;font-family:LKFont,"Trebuchet MS",sans-serif}
+#adeq .ap span.out{opacity:0;transform:translateY(-30%) scale(.4);transition:opacity .45s,transform .45s}
 #adeq .dg{font-weight:800;font-size:clamp(30px,10vh,90px);line-height:1;color:var(--ink);padding-top:.08em}
 #adeq .dg.en{font-family:LKFont,"Trebuchet MS",sans-serif;padding-top:0}
 #adeq .op{font-weight:800;font-size:clamp(34px,11vh,100px);color:var(--org);text-shadow:0 3px 0 #fff;font-family:LKFont,"Trebuchet MS",sans-serif}
