@@ -4,7 +4,7 @@ import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeAp
 import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
 import { STREET, ORCHARD, bgUrl } from './boardbg.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
-import { mathLevel, mathLevels, mathSample } from './addition.js';
+import { mathLevel, mathLevels } from './addition.js';
 import { UI } from './i18n.js';
 // current language track (Arabic or English): letters, numbers, spoken lines, praise, digits
 let TR = TRACKS.ar;
@@ -117,8 +117,8 @@ function steerInput() {
 
 // ---------- settings ----------
 const set = () => Store.data.settings;
-// interface language (menus, settings, instructions); the learning track (which letters, words
-// and numbers the worlds teach) is separate: the hub's أ ب ت | ABC switch
+// interface language (menus, settings, instructions); the learning track (which letters, words and numbers the
+// worlds teach) follows it: the title's EN/ع button and the hub's أ ب ت | ABC switch change both (setLang)
 const ui = () => UI[set().uiLang === 'en' ? 'en' : 'ar'];
 const trackLang = () => (set().track === 'en' ? 'en' : 'ar');
 const PACK_ICON = { zoo: '🦁', home: '🏠', market: '🛒', sea: '🌊', sky: '🌤️' };
@@ -133,9 +133,13 @@ function applyUiLang() {
 }
 function toggleUiLang() {
   Sound.init(); Sound.click();
-  set().uiLang = set().uiLang === 'en' ? 'ar' : 'en';
-  // the learning track follows the new interface language (the hub switch can still pick the other one)
-  set().track = set().uiLang; Store.save(); applyUiLang();
+  setLang(set().uiLang === 'en' ? 'ar' : 'en');
+}
+// one language for everything: menus, instructions and the letters, words and numbers taught (owner, 19 Nov 2026:
+// the hub switch changing only the letters while the menus stayed Arabic was confusing)
+function setLang(lang) {
+  set().uiLang = lang; set().track = lang; Store.save(); applyUiLang();
+  if (S.mode === 'hub') renderHub();
 }
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', toggleUiLang));
 function applySettings() {
@@ -866,7 +870,7 @@ function renderHub() {
 }
 document.querySelectorAll('#trackpill button').forEach(b => b.addEventListener('click', () => {
   Sound.init(); Sound.click(); haptic('tick');
-  set().track = b.dataset.track; Store.save(); renderHub();
+  setLang(b.dataset.track);
 }));
 $('mhome').addEventListener('click', () => { Sound.click(); toHub(); });
 
@@ -944,15 +948,16 @@ function renderMap() {
     const unlocked = tKind === 'mailbox' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0) : tKind === 'word' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0 || item.parts.every(ch => lp[track.letters.findIndex(x => x.ch === ch)] > 0)) : Store.unlocked(tKind, i, tLang);
     const paid = !Purchase.canPlay(tKind, i);
     const done = arr[i] > 0 && !paid;
-    const glyph = isMath(tKind) ? mathSample(tKind, i).map(n => track.digits(n)).join(tKind === 'sub' ? '−' : '+') : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
+    // math levels show their number: each level asks different sums, so a sample sum on the circle looked wrong (owner)
+    const glyph = isMath(tKind) ? track.digits(i + 1) : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
     el.className = 'node ' + (done ? 'done' : unlocked && !paid ? 'current' : 'locked') + (paid ? ' paid' : '');
-    if (tKind === 'word' || tKind === 'haraka' || isMath(tKind)) el.classList.add('wordnode');
+    if (tKind === 'word' || tKind === 'haraka') el.classList.add('wordnode');
     el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
     if (done) {
       const img = document.createElement('img'); img.alt = ''; el.appendChild(img);
       // numbers have no animal: show the glyph (thumb(undefined) used to throw and leave the tile blank)
       if (tKind !== 'number' && !isMath(tKind)) setTimeout(() => { img.src = thumb(item.animal); }, 10 + j * 25);
-      else { img.remove(); el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' || isMath(tKind) ? ' word' : ''}">${glyph}</span>`); }
+      else { img.remove(); el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' ? ' word' : ''}">${glyph}</span>`); }
       if (!isMath(tKind)) el.insertAdjacentHTML('beforeend', `<span class="badge">${tKind === 'haraka' ? item.ch : glyph}</span>`);
       el.insertAdjacentHTML('beforeend', `<div class="stars">${[0, 1, 2].map(k => (k < arr[i] ? ICON.star : ICON.starOff)).join('')}</div>`);
     } else {
@@ -1179,13 +1184,33 @@ async function addTap(n) {
     await Promise.all([Voice.say(TR.numbers[k].say), sleep(480)]);
   }
   const q = $('adQ'); q.textContent = TR.digits(P.ans); q.classList.add('done');
-  await sleep(900);
+  // celebrate the answer and leave it on screen for 2 s before the next question (owner)
+  const said = addCheer(q);
+  await Promise.all([said, sleep(2000)]);
   if (run !== A.run || S.mode !== 'add') return;
   A.round++;
   if (A.round < A.list.length) addRound();
   else { A.done = true; $('adprog').innerHTML = A.list.map(() => '<i class="on"></i>').join(''); boardEnd(A.errs, A.assisted); }
 }
 $('adback').addEventListener('click', () => { Sound.click(); toMap(); });
+// a right answer: praise word + star burst around the answer box, and a recorded praise line (never twice in a row)
+function addCheer(box) {
+  let i = (Math.random() * TR.praise.length) | 0;
+  if (i === A.lastPraise) i = (i + 1) % TR.praise.length;
+  A.lastPraise = i;
+  const el = $('adcheer'); el.textContent = TR.praiseShow[i]; el.dir = TR.lang === 'ar' ? 'rtl' : 'ltr';
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let k = 0; k < 12; k++) {
+    const s = document.createElement('i'); s.className = 'burst'; s.textContent = k % 3 ? '⭐' : '🎉';
+    const a = (k / 12) * Math.PI * 2, d = 70 + Math.random() * 70;
+    s.style.left = cx + 'px'; s.style.top = cy + 'px'; s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1100);
+  }
+  box.classList.remove('win'); void box.offsetWidth; box.classList.add('win');
+  Sound.star(); haptic('win');
+  return Voice.say(TR.praise[i]);
+}
 $('adguide').addEventListener('click', () => { if (!A || A.busy || A.done) return; Sound.init(); Sound.click(); A.guide = true; mathGuide(); });
 // ---------- first-round guide (board games): a hand that taps what to do, and a yellow help line ----------
 let guideRun = 0;
@@ -1597,7 +1622,7 @@ async function boot() {
   setKart();
   applySettings();
   applyUiLang();
-  if (!set().track) set().track = set().uiLang === 'en' ? 'en' : 'ar';
+  set().track = set().uiLang === 'en' ? 'en' : 'ar'; // one language for menus and track
   if (set().track === 'en') mapTab = 'enletter';
   Voice.init(set().voiceName);
   Purchase.onChange = () => { if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); };

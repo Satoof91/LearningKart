@@ -117,7 +117,7 @@ Total: about 5–6 days, before any new mode. Each new mode then only adds a chi
 - **One more screen.** Moving from map to hub adds one tap before a child reaches the last level they played. Mitigation: Play on the title could open the last world directly, with the hub one 🏠 tap away (owner decision).
 
 ## Owner decisions (19 Nov 2026) and what was built
-1. **Separate languages.** The title's EN/ع button sets the interface language; the learning track follows it, but the hub's أ ب ت | ABC switch can pick the other track (English menus with Arabic letters, or the reverse). Stored as `settings.track`.
+1. **One language switch** (changed 19 Nov 2026 after the owner tested it): the title's EN/ع button and the hub's أ ب ت | ABC switch both set the interface language and the learning track together. The first build kept them separate, and switching the hub to ABC left the menus in Arabic.
 2. **Play opens the hub.**
 3. **Cards speak the world's name:** yes, in the next voice batch (one Arabic and one English clip per world, checked like the other clips). Not built yet.
 4. **Garage is a full card.**

@@ -74,10 +74,11 @@ svg{display:block}
 /* narrow phones: the buttons on the edge must stay on screen, the logo gives way first */
 /* ---------- home (hub): one big picture card per world, over the live zoo ---------- */
 #hub .brand{margin-inline-end:auto}
-#cards{position:absolute;left:0;right:0;top:var(--hh);bottom:0;display:flex;gap:clamp(10px,2vw,32px);padding:clamp(14px,3vh,30px) calc(14px + var(--sr)) calc(4vh + var(--sb)) calc(14px + var(--sl))}
-.wcard{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:clamp(7px,1.5vh,16px) clamp(7px,1.5vh,16px) 0;border-radius:clamp(18px,4.5vh,40px);background:linear-gradient(var(--c1),var(--c2));box-shadow:0 clamp(5px,1.2vh,10px) 0 var(--c3),0 1.6vh 2.4vh rgba(0,0,0,.25);transition:transform .1s}
+/* the cards keep a card shape and sit in the middle; the zoo shows around them */
+#cards{position:absolute;left:0;right:0;top:var(--hh);bottom:0;display:flex;justify-content:center;align-items:center;gap:clamp(10px,2.2vw,36px);padding:clamp(14px,3vh,30px) calc(14px + var(--sr)) calc(4vh + var(--sb)) calc(14px + var(--sl))}
+.wcard{position:relative;flex:0 0 auto;width:min(calc(min(58vh,480px) * .64),20vw);height:min(58vh,480px);display:flex;flex-direction:column;padding:clamp(7px,1.5vh,16px) clamp(7px,1.5vh,16px) 0;border-radius:clamp(18px,4.5vh,40px);background:linear-gradient(var(--c1),var(--c2));box-shadow:0 clamp(5px,1.2vh,10px) 0 var(--c3),0 1.6vh 2.4vh rgba(0,0,0,.25);transition:transform .1s}
 .wcard:active{transform:translateY(4px) scale(.98)}
-.wcard.w-garage{flex:.72}
+.wcard.w-garage{width:min(calc(min(58vh,480px) * .5),16vw)}
 .wcard.w-letter{--c1:#ff8fab;--c2:#ff4d6d;--c3:#a3153a}
 .wcard.w-word{--c1:#b79bff;--c2:#8a5cf6;--c3:#5b37b8}
 .wcard.w-number{--c1:#ffc078;--c2:#ff922b;--c3:#c2410c}
@@ -97,7 +98,7 @@ svg{display:block}
 .wcard .stb{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));inset-inline-end:clamp(10px,2.4vh,24px);display:flex;align-items:center;gap:.2em;background:#fff;color:var(--ink);font-weight:800;font-size:clamp(14px,4vh,30px);padding:.05em .55em .1em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15);direction:ltr}
 .wcard .stb svg{width:1em;height:1em}
 /* NEW tag on a hub card and a dot on a chip: a mode the child has not opened yet */
-.wcard .newtag{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));left:50%;transform:translateX(-50%);background:var(--yel);color:var(--ink);font-weight:800;font-size:clamp(13px,3.6vh,28px);padding:.05em .55em .12em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.wcard .newtag{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));left:clamp(8px,2vh,22px);background:var(--yel);color:var(--ink);font-weight:800;font-size:clamp(13px,3.6vh,28px);padding:.05em .55em .12em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .chip{position:relative}
 .chip .dot{position:absolute;top:-4px;inset-inline-end:-4px;width:clamp(12px,2.6vh,20px);height:clamp(12px,2.6vh,20px);border-radius:50%;background:var(--pink);border:3px solid #fff}
 /* ---------- mailbox mode: hear a word, post its parcel in the box of the first letter ---------- */
@@ -173,6 +174,12 @@ svg{display:block}
 #adeq .op{font-weight:800;font-size:clamp(34px,11vh,100px);color:var(--org);text-shadow:0 3px 0 #fff;font-family:LKFont,"Trebuchet MS",sans-serif}
 #adeq .q{min-width:clamp(70px,18vh,170px);align-self:stretch;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(40px,13vh,120px);color:var(--pink);background:#fff;border-radius:clamp(14px,3vh,28px);border:4px dashed var(--pink);padding-top:.08em}
 #adeq .q.done{border-style:solid;background:#fff3bf;color:var(--ink)}
+/* a right answer: the answer box bounces, a praise word pops up, stars burst out */
+#adeq .q.win{animation:pop .5s}
+#adcheer{position:absolute;left:50%;top:calc(var(--st) + max(70px,14vh) + clamp(70px,24vh,220px));transform:translateX(-50%);font-weight:800;font-size:clamp(30px,10vh,84px);color:var(--purple);text-shadow:0 4px 0 #fff,0 0 18px #fff;opacity:0;pointer-events:none;z-index:4;white-space:nowrap}
+#adcheer.show{animation:praise 2s forwards}
+.burst{position:fixed;z-index:12;pointer-events:none;font-size:clamp(18px,5vh,40px);font-style:normal;transform:translate(-50%,-50%);animation:burst 1s ease-out forwards}
+@keyframes burst{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6);opacity:0}}
 #adhelp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(3vh + var(--sb) + clamp(64px,19vh,170px) + 1.4vh);font-weight:800;font-size:clamp(13px,3.2vh,24px);color:var(--ink);background:rgba(255,255,255,.8);padding:.15em .8em .25em;border-radius:999px;white-space:nowrap}
 #adans{position:absolute;left:0;right:0;bottom:calc(3vh + var(--sb));display:flex;justify-content:center;gap:clamp(18px,6vw,90px)}
 #adans button{width:clamp(64px,19vh,170px);height:clamp(64px,19vh,170px);border-radius:50%;background:linear-gradient(#fff,#ffe8cc);border:5px solid var(--org);box-shadow:0 6px 0 #c2410c;font-weight:800;font-size:clamp(34px,11vh,96px);color:var(--ink);line-height:1;padding-top:.1em}
@@ -396,6 +403,7 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <button id="adguide" class="bhelp" data-aria="help" aria-label="help">?</button>
   <div id="adeq"></div>
   <div id="adhelp"></div>
+  <div id="adcheer"></div>
   <div id="adans"></div>
 </div>
 

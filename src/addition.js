@@ -78,9 +78,3 @@ export function mathLevel(op, i) {
   }
   return out;
 }
-// what a level's circle on the road shows: a typical question of that level
-const SAMPLES = {
-  add: [[1, 1], [3, 1], [2, 2], [2, 3], [4, 2], [3, 4], [5, 3], [6, 3], [5, 5], [3, 0]],
-  sub: [[3, 1], [5, 1], [5, 2], [4, 3], [6, 2], [7, 4], [8, 3], [9, 5], [10, 4], [3, 3]]
-};
-export const mathSample = (op, i) => SAMPLES[op][i];

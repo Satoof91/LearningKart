@@ -146,11 +146,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.screenshot({ path: OUT + '/22-ui-en-map.png' });
   const ui = await p.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, chip: document.querySelector('#chips .chip.on .cl').textContent, saved: window.__lk.Store.data.settings.uiLang, track: window.__lk.Store.data.settings.track }));
   console.log('english ui', JSON.stringify(ui), ui.dir === 'ltr' && ui.track === 'en' && ui.chip === 'Letter race' ? 'OK' : 'EN UI WRONG');
-  // English menus, Arabic letters: the hub's track switch only changes what the worlds teach
+  // the hub's أ ب ت switch changes everything back to Arabic: menus (rtl) and the letters taught
   await p.click('#mhome', { force: true }); await wait(600); await p.click('#trackpill [data-track=ar]', { force: true }); await wait(300);
   await p.click('.wcard[data-world=letter]', { force: true }); await wait(800);
-  const mixed = await p.evaluate(() => ({ dir: document.documentElement.dir, chips: document.querySelectorAll('#chips .chip').length, glyph: document.querySelector('#world .node .glyph, #world .node .badge').textContent }));
-  console.log('en menus + ar track', JSON.stringify(mixed), mixed.dir === 'ltr' && mixed.chips === 3 && /[\u0600-\u06ff]/.test(mixed.glyph) ? 'OK' : 'TRACK SWITCH WRONG');
+  const back = await p.evaluate(() => ({ dir: document.documentElement.dir, ui: window.__lk.Store.data.settings.uiLang, chip: document.querySelector('#chips .chip.on .cl').textContent, glyph: document.querySelector('#world .node .glyph, #world .node .badge').textContent }));
+  console.log('hub switch -> ar', JSON.stringify(back), back.dir === 'rtl' && back.ui === 'ar' && back.chip === 'سباق الحروف' && /[؀-ۿ]/.test(back.glyph) ? 'OK' : 'LANG SWITCH WRONG');
   await p.evaluate(() => window.__lk.startLevel('letter', 1, 'ar')); await wait(1500); await p.screenshot({ path: OUT + '/23-ui-en-intro.png' });
   await p.click('#pausebtn', { force: true }); await wait(400); await p.screenshot({ path: OUT + '/24-ui-en-pause.png' });
   await p.evaluate(() => { window.__lk.toMap(); window.__lk.openGate(); }); await wait(400); await p.screenshot({ path: OUT + '/25-ui-en-gate.png' });
