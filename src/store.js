@@ -19,6 +19,8 @@ const DEFAULT = () => ({
   harakat: Array(28).fill(0), hmiss: Array(28).fill(0),
   // mailbox mode («أول حرف»): stars per letter level, per language
   mailbox: Array(28).fill(0), enMailbox: Array(26).fill(0),
+  // addition mode: stars per level, per language
+  add: Array(10).fill(0), enAdd: Array(10).fill(0),
   // game modes the child has opened (a new mode shows a NEW tag until then)
   seen: [],
   settings: { sfx: true, music: true, voice: true, haptics: true, hint: true, tilt: false, flip: false, speed: 'normal', voiceName: '', voiceRate: 'normal', uiLang: 'ar' }
@@ -33,6 +35,7 @@ function sanitize(d) {
   out.words = arr(d.words, WORDS.length, 3); out.enWords = arr(d.enWords, EN_WORDS.length, 3);
   out.harakat = arr(d.harakat, 28, 3); out.hmiss = arr(d.hmiss, 28, 999);
   out.mailbox = arr(d.mailbox, 28, 3); out.enMailbox = arr(d.enMailbox, 26, 3);
+  out.add = arr(d.add, 10, 3); out.enAdd = arr(d.enAdd, 10, 3);
   out.seen = Array.isArray(d.seen) ? d.seen.filter(x => typeof x === 'string').slice(0, 50) : [];
   out.enLetters = arr(d.enLetters, 26, 3); out.enNumbers = arr(d.enNumbers, 11, 3); out.enMiss = arr(d.enMiss, 26, 999);
   out.totalStars = int(d.totalStars, 0, 1e7, 0); out.kart = int(d.kart, 0, 7, 1);
@@ -60,7 +63,7 @@ function keepInUse(d) {
   for (const k of BUY_KINDS) { const it = GARAGE[k].find(x => x.id === use[k]); if (it && it.cost && !d.owned[k].includes(it.id)) d.owned[k].push(it.id); }
 }
 const sum = a => a.reduce((x, y) => x + y, 0);
-const learnStarsOf = d => sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox);
+const learnStarsOf = d => sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox) + sum(d.add) + sum(d.enAdd);
 export const Store = {
   data: DEFAULT(),
   async load() {
@@ -98,6 +101,7 @@ export const Store = {
     if (kind === 'word') return lang === 'en' ? d.enWords : d.words;
     if (kind === 'haraka') return d.harakat;
     if (kind === 'mailbox') return lang === 'en' ? d.enMailbox : d.mailbox;
+    if (kind === 'add') return lang === 'en' ? d.enAdd : d.add;
     return lang === 'en' ? (kind === 'letter' ? d.enLetters : d.enNumbers) : (kind === 'letter' ? d.letters : d.numbers);
   },
   missArr(lang = 'ar') { return lang === 'en' ? this.data.enMiss : this.data.miss; },

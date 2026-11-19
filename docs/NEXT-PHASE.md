@@ -16,7 +16,7 @@ Source: the Nawa Kids web shop (shop.nawa-kids.com), checked on 17 Nov 2026. It 
 | 8 | Child's name shown on screen (no spoken name) | Personal touch | 2 | 4 | 1–1.5 |
 | 9 | Word factory (مصنع الكلمات): blending بَ ← بَا ← بَاب | Mostly overlaps word mode and harakat mode | 3 | 2 | 5 + risky voice work |
 | 10 | Train/tower 1–20 | Same skill as idea 3 | 3 | 2 | 6–8 (later, as a look for idea 3) |
-| new | **Math operations (owner's direction, 19 Nov):** addition first (apples: 2 + 1 = ?), later subtraction | Adding and taking away small numbers | 5 | 3 | to estimate; builds on the counting and bus station work |
+| new | ✅ addition built 19 Nov · **Math operations (owner's direction, 19 Nov):** addition first (apples: 2 + 1 = ?), later subtraction | Adding and taking away small numbers | 5 | 3 | to estimate; builds on the counting and bus station work |
 
 ## Rules every new mode follows
 - **No racing.** Each mode is a calm 2D board over the paused 3D zoo, built from the DOM or a canvas. The pictures come from the existing `thumb(id)` renders of the animals and objects.
@@ -63,3 +63,11 @@ Source: the Nawa Kids web shop (shop.nawa-kids.com), checked on 17 Nov 2026. It 
 - The child hears the word, taps the right box, and hears the first-sound chain («بَ، بَ، بَطَّة» / "B is for bear."). A wrong box says «هَذَا حَرْفُ …» / "That is the letter …" and repeats the word; after 2 wrong picks the right box pulses.
 - No new recordings: every spoken line is an existing clip, and the playtest checks this. The instruction is on screen only, for parents. A spoken instruction can come with the next voice batch.
 - Code: `src/mailbox.js` (levels), the board in `src/main.js` (`startMail`, `mailTap`), progress in `Store.data.mailbox` / `enMailbox`.
+
+## Addition mode as built (19 Nov 2026)
+- In the Numbers world as the ➕ chip. 10 levels per language (adding 1, adding 2, then sums up to 5, 6, 7, 8, 9 and 10, and a last level with adding zero). 5 sums per level. Levels 1–5 are free.
+- Two groups of apples with their digits, «٢ + ١ = ؟», and three answers (the sum and two near misses).
+- Voice, from recorded number clips only: the two numbers, a wrong pick names the picked number, and a right answer counts every apple aloud («وَاحِد، اثْنَان، ثَلَاثَة»). After 2 wrong picks the right answer pulses.
+- No recorded «زائد / يساوي» ("plus / equals") exists, so the signs are only shown. If the owner wants them spoken, record them in the next voice batch with the one chosen voice.
+- Code: `src/addition.js` (levels and sums), the board in `src/main.js` (`startAdd`, `addTap`), progress in `Store.data.add` / `enAdd`. The mailbox and addition share the end card (`boardEnd`).
+- Next for math: subtraction (➖) can reuse this board, with apples taken away.

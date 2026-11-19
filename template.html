@@ -102,12 +102,12 @@ svg{display:block}
 .chip .dot{position:absolute;top:-4px;inset-inline-end:-4px;width:clamp(12px,2.6vh,20px);height:clamp(12px,2.6vh,20px);border-radius:50%;background:var(--pink);border:3px solid #fff}
 /* ---------- mailbox mode: hear a word, post its parcel in the box of the first letter ---------- */
 #mail{background:linear-gradient(rgba(200,239,255,.55),rgba(200,239,255,.15) 40%,rgba(143,220,108,.25))}
-#mlback{position:absolute;top:calc(10px + var(--st));inset-inline-start:calc(12px + var(--sl));width:clamp(52px,13vh,96px);height:clamp(52px,13vh,96px);z-index:2}
-#mlback svg{width:55%;height:55%}
-#mlprog{position:absolute;top:calc(14px + var(--st));left:50%;transform:translateX(-50%);display:flex;gap:clamp(6px,1.4vh,14px);direction:ltr}
-#mlprog i{width:clamp(14px,3.4vh,30px);height:clamp(14px,3.4vh,30px);border-radius:50%;background:rgba(255,255,255,.6);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
-#mlprog i.on{background:var(--yel)}
-#mlprog i.now{background:#fff;outline:3px solid var(--pink)}
+#mlback,.bback{position:absolute;top:calc(10px + var(--st));inset-inline-start:calc(12px + var(--sl));width:clamp(52px,13vh,96px);height:clamp(52px,13vh,96px);z-index:2}
+#mlback svg,.bback svg{width:55%;height:55%}
+#mlprog,.bprog{position:absolute;top:calc(14px + var(--st));left:50%;transform:translateX(-50%);display:flex;gap:clamp(6px,1.4vh,14px);direction:ltr}
+#mlprog i,.bprog i{width:clamp(14px,3.4vh,30px);height:clamp(14px,3.4vh,30px);border-radius:50%;background:rgba(255,255,255,.6);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+#mlprog i.on,.bprog i.on{background:var(--yel)}
+#mlprog i.now,.bprog i.now{background:#fff;outline:3px solid var(--pink)}
 #mlparcel{position:absolute;left:50%;top:calc(var(--st) + max(46px,12vh));width:clamp(110px,30vh,290px);height:clamp(110px,30vh,290px);margin-left:calc(clamp(110px,30vh,290px)/-2);border-radius:clamp(14px,3vh,26px);
   background:linear-gradient(135deg,#f2c98a,#d9a35c);box-shadow:0 7px 0 #a8743a,0 12px 18px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;transition:transform .55s cubic-bezier(.5,-.2,.6,1),opacity .55s;z-index:3}
 #mlparcel::before,#mlparcel::after{content:'';position:absolute;background:rgba(160,82,45,.45)}
@@ -134,16 +134,39 @@ svg{display:block}
 .mbox.hint .bd{animation:pulse 1s infinite}
 .mbox.ok .pl{background:#fff3bf}
 #mlhelp{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + max(46px,12vh) + clamp(110px,30vh,290px) + 14px);font-weight:800;font-size:clamp(13px,3.2vh,24px);color:var(--ink);background:rgba(255,255,255,.8);padding:.15em .8em .25em;border-radius:999px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-#mlend{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,27,107,.25);z-index:5}
-#mlend .card{background:rgba(255,255,255,.96);border-radius:36px;padding:3vh 4vh;display:flex;flex-direction:column;align-items:center;gap:1.6vh;min-width:min(60vw,420px);animation:zoomIn .35s}
-#mlend .st{display:flex;gap:1vh;direction:ltr}
-#mlend .st svg{width:clamp(44px,13vh,96px);height:clamp(44px,13vh,96px);opacity:.25;transition:opacity .2s,transform .2s}
-#mlend .st svg.on{opacity:1;transform:scale(1.1)}
-#mlend .pr{font-weight:800;font-size:clamp(24px,8vh,56px);color:var(--purple)}
-#mlend .gift{font-weight:800;color:var(--purple);font-size:clamp(14px,3.6vh,22px);text-align:center}
-#mlend .row{display:flex;gap:2vh}
-#mlend .row .cbtn{width:clamp(52px,13vh,88px);height:clamp(52px,13vh,88px);padding:0}
-#mlend .row svg{width:55%;height:55%}
+/* end card of the board modes (mailbox, addition) */
+#bend{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,27,107,.25);z-index:12}
+#bend.hidden{display:none}
+#bend .card{background:rgba(255,255,255,.96);border-radius:36px;padding:3vh 4vh;display:flex;flex-direction:column;align-items:center;gap:1.6vh;min-width:min(60vw,420px);animation:zoomIn .35s}
+#bend .st{display:flex;gap:1vh;direction:ltr}
+#bend .st svg{width:clamp(44px,13vh,96px);height:clamp(44px,13vh,96px);opacity:.25;transition:opacity .2s,transform .2s}
+#bend .st svg.on{opacity:1;transform:scale(1.1)}
+#bend .pr{font-weight:800;font-size:clamp(24px,8vh,56px);color:var(--purple)}
+#bend .gift{font-weight:800;color:var(--purple);font-size:clamp(14px,3.6vh,22px);text-align:center}
+#bend .row{display:flex;gap:2vh}
+#bend .row .cbtn{width:clamp(52px,13vh,88px);height:clamp(52px,13vh,88px);padding:0}
+#bend .row svg{width:55%;height:55%}
+/* ---------- addition mode: «٢ + ١ = ؟» with apples, pick the answer ---------- */
+#add{background:linear-gradient(rgba(255,244,214,.6),rgba(255,244,214,.25) 50%,rgba(143,220,108,.2))}
+#adeq{position:absolute;left:0;right:0;top:calc(var(--st) + max(52px,13vh));display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.2vw,30px)}
+#adeq .grp{display:flex;flex-direction:column;align-items:center;gap:.6vh;background:rgba(255,255,255,.9);border-radius:clamp(14px,3vh,28px);padding:clamp(6px,1.4vh,14px) clamp(8px,1.8vh,18px);box-shadow:0 5px 0 rgba(0,0,0,.12);min-width:clamp(70px,20vh,190px);transition:transform .2s}
+#adeq .grp.say{transform:scale(1.08);box-shadow:0 5px 0 var(--org)}
+#adeq .ap{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(1px,.5vh,6px);direction:ltr}
+#adeq .ap span{font-size:clamp(20px,6.4vh,58px);line-height:1.1;transition:transform .15s,filter .15s}
+#adeq .ap span.lit{transform:scale(1.35);filter:drop-shadow(0 0 6px #ffd60a)}
+#adeq .dg{font-weight:800;font-size:clamp(30px,10vh,90px);line-height:1;color:var(--ink);padding-top:.08em}
+#adeq .dg.en{font-family:LKFont,"Trebuchet MS",sans-serif;padding-top:0}
+#adeq .op{font-weight:800;font-size:clamp(34px,11vh,100px);color:var(--org);text-shadow:0 3px 0 #fff;font-family:LKFont,"Trebuchet MS",sans-serif}
+#adeq .q{min-width:clamp(70px,18vh,170px);align-self:stretch;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(40px,13vh,120px);color:var(--pink);background:#fff;border-radius:clamp(14px,3vh,28px);border:4px dashed var(--pink);padding-top:.08em}
+#adeq .q.done{border-style:solid;background:#fff3bf;color:var(--ink)}
+#adhelp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(3vh + var(--sb) + clamp(64px,19vh,170px) + 1.4vh);font-weight:800;font-size:clamp(13px,3.2vh,24px);color:var(--ink);background:rgba(255,255,255,.8);padding:.15em .8em .25em;border-radius:999px;white-space:nowrap}
+#adans{position:absolute;left:0;right:0;bottom:calc(3vh + var(--sb));display:flex;justify-content:center;gap:clamp(18px,6vw,90px)}
+#adans button{width:clamp(64px,19vh,170px);height:clamp(64px,19vh,170px);border-radius:50%;background:linear-gradient(#fff,#ffe8cc);border:5px solid var(--org);box-shadow:0 6px 0 #c2410c;font-weight:800;font-size:clamp(34px,11vh,96px);color:var(--ink);line-height:1;padding-top:.1em}
+#adans button.en{font-family:LKFont,"Trebuchet MS",sans-serif;padding-top:0}
+#adans button:active{transform:translateY(4px);box-shadow:0 2px 0 #c2410c}
+#adans button.shake{animation:shake .4s}
+#adans button.hint{animation:pulse 1s infinite}
+#adans button.ok{background:#d3f9d8;border-color:#2f9e44;box-shadow:0 6px 0 #2b8a3e}
 /* learning language: which track the worlds show (the interface language is the title's button) */
 .trackpill{display:flex;border-radius:999px;background:#fff;padding:4px;box-shadow:0 4px 0 rgba(43,27,107,.25);direction:ltr}
 .trackpill button{font-weight:800;font-size:clamp(16px,4.6vh,32px);height:clamp(40px,10vh,76px);min-width:clamp(56px,14vh,110px);padding:0 .5em;border-radius:999px;color:var(--purple)}
@@ -157,7 +180,7 @@ svg{display:block}
 /* English interface: left-to-right details */
 [dir=ltr] .tg::after{right:auto;left:3px;transition:left .2s}
 [dir=ltr] .tg.on::after{left:29px}
-[dir=ltr] #play svg,[dir=ltr] #cnext svg,[dir=ltr] #mlnext svg{transform:scaleX(-1)} /* "forward" points right in English */
+[dir=ltr] #play svg,[dir=ltr] #cnext svg,[dir=ltr] #bnext svg{transform:scaleX(-1)} /* "forward" points right in English */
 .coins{display:flex;align-items:center;gap:6px;font-weight:800;font-size:clamp(18px,5vh,30px);background:rgba(43,27,107,.55);padding:.05em .7em .15em;border-radius:999px}
 .coins svg{width:1em;height:1em}
 #gear{position:relative;width:clamp(40px,9vh,56px);height:clamp(40px,9vh,56px);border-radius:50%;background:rgba(43,27,107,.55);padding:0}
@@ -350,11 +373,20 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <button id="mlparcel"><img alt=""><span class="spk">🔊</span></button>
   <div id="mlhelp"></div>
   <div id="mlboxes"></div>
-  <div id="mlend" class="hidden"><div class="card">
-    <div class="st"></div><div class="pr"></div><div class="gift"></div>
-    <div class="row"><button id="mlhome" class="cbtn blue round" data-icon="home" data-aria="map" aria-label="map"></button><button id="mlagain" class="cbtn blue round" data-icon="replay" data-aria="again" aria-label="again"></button><button id="mlnext" class="cbtn green round" data-icon="next" data-aria="next" aria-label="next"></button></div>
-  </div></div>
 </div>
+
+<div id="add" class="screen hidden">
+  <button id="adback" class="cbtn blue round bback" data-icon="home" data-aria="map" aria-label="map"></button>
+  <div id="adprog" class="bprog"></div>
+  <div id="adeq"></div>
+  <div id="adhelp"></div>
+  <div id="adans"></div>
+</div>
+
+<div id="bend" class="hidden"><div class="card">
+  <div class="st"></div><div class="pr"></div><div class="gift"></div>
+  <div class="row"><button id="bhome" class="cbtn blue round" data-icon="home" data-aria="map" aria-label="map"></button><button id="bagain" class="cbtn blue round" data-icon="replay" data-aria="again" aria-label="again"></button><button id="bnext" class="cbtn green round" data-icon="next" data-aria="next" aria-label="next"></button></div>
+</div></div>
 
 <div id="map" class="screen hidden">
   <header>

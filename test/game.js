@@ -174,6 +174,22 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('mailbox', JSON.stringify(mail), mail.stars === 2 && mail.errs === 1 && !mail.unrecorded.length ? 'OK' : 'MAILBOX WRONG');
   await p.evaluate(() => window.__lk.onBack()); await wait(500);
   console.log('mailbox back ->', await p.evaluate(() => window.__lk.S.mode + ' / ' + document.querySelector('#chips .chip.on .cl').textContent));
+  // addition («الجمع»): one wrong answer, then the sums; the voice counts the apples with recorded number clips
+  await p.evaluate(() => { const L = window.__lk; window.__said.length = 0; L.Store.data.add.fill(0); L.toMap('add'); });
+  await wait(600); await p.screenshot({ path: OUT + '/42-add-road.png' });
+  const addChips = await p.evaluate(() => [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(','));
+  await p.evaluate(() => window.__lk.startLevel('add', 0, 'ar'));
+  await p.waitForFunction(() => !window.__lk.add.busy, null, { timeout: 30000 }); await p.screenshot({ path: OUT + '/43-add.png' });
+  await p.evaluate(() => { const P = window.__lk.add.list[0]; window.__lk.addTap(P.choices.find(n => n !== P.sum)); });
+  for (let i = 0; i < 6; i++) {
+    await p.waitForFunction(() => { const A = window.__lk.add; return A.done || !A.busy; }, null, { timeout: 60000 });
+    const s = await p.evaluate(() => { const A = window.__lk.add; return A.done ? -1 : A.list[A.round].sum; });
+    if (s < 0) break;
+    await p.evaluate(s => window.__lk.addTap(s), s);
+  }
+  await p.waitForFunction(() => window.__lk.add.done, null, { timeout: 60000 }); await wait(1500); await p.screenshot({ path: OUT + '/44-add-end.png' });
+  const add = await p.evaluate(() => { const L = window.__lk; return { stars: L.Store.data.add[0], errs: L.add.errs, unrecorded: window.__said.filter(t => !L.Voice.hasClip(t)) }; });
+  console.log('addition', JSON.stringify(add), 'chips', addChips, add.stars === 2 && add.errs === 1 && !add.unrecorded.length && addChips.includes(',') ? 'OK' : 'ADDITION WRONG');
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();
