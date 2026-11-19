@@ -1,12 +1,12 @@
 // Arabic speech.
-// 1) Recorded clips (assets/voice/<id>.mp3, bundled at build time) are used first: same quality on every device.
+// 1) Recorded clips (assets/voice/<id>.mp3, copied to www/voice/ at build time) are used first: same quality on every device.
 // 2) Otherwise the device's Arabic text-to-speech: native plugin in the app, Web Speech API in a browser.
 //    We never fall back to a non-Arabic voice (it would read Arabic letters wrongly).
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { isNative } from './platform.js';
 import { voiceLines } from './data.js';
 
-// filled by build.js: { "<id>": "data:audio/mpeg;base64,..." }
+// filled by build.js: { "<id>": "voice/<id>.mp3" }
 const CLIPS = (typeof window !== 'undefined' && window.LK_CLIPS) || {};
 const BY_TEXT = new Map();
 for (const l of voiceLines()) if (CLIPS[l.id]) BY_TEXT.set(l.text, CLIPS[l.id]);

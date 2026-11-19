@@ -1,0 +1,58 @@
+# Next phase: ideas from Nawa Kids (evaluated 17 Nov 2026)
+
+Source: the Nawa Kids web shop (shop.nawa-kids.com), checked on 17 Nov 2026. It sells 9 separate web games for ages 3–7, at about 5.75 each as one-time purchases, each licensed to a single device. Three agents evaluated the ideas against this codebase. No code has been changed yet.
+
+## Ranked ideas
+
+| # | Idea (Nawa game) | What the child learns | Value | Ease | Dev days |
+|---|---|---|---|---|---|
+| 1 | **Mailbox: first letter** (أول حرف): drag a parcel showing an animal to the mailbox with its first letter | Hearing the first sound of a word, before reading | 4 | 5 | 3–4 |
+| 2 | **Parent practice list**: the parent picks the letters or numbers to practise, with a "weakest 5" button that reads the miss counts already saved | Focused review | 4 | 3 | 3–4 |
+| 3 | **Penguin line** (ترتيب البطاريق): put shuffled penguins in number order within a chosen range | Number order | 4 | 4 | 4–5 |
+| 4 | **Bus station** (محطة الباصات): board the zoo animals, count them, then pick the bus number | Linking a count to the written number (number levels test nothing today) | 5 | 3 | 6–8 |
+| 5 | **Write the letters** (اكتب الحروف): trace a letter with a finger; the game checks the body and the dots | Writing the letters and placing the dots | 5 | 3 | 6–8 + voice |
+| 6 | **Madd with the microphone** (سباق المد): say «بَ» short, then «بَا» long; a camel's bridge stretches while the child holds the sound | Short and long vowels (the game only measures length) | 4 | 2 | 2-day test, then 8–12 |
+| 7 | Numbers 11–20 (in the ordering games only) | Larger numbers | 3 | 3 | 2–3 + 40 clips |
+| 8 | Child's name shown on screen (no spoken name) | Personal touch | 2 | 4 | 1–1.5 |
+| 9 | Word factory (مصنع الكلمات): blending بَ ← بَا ← بَاب | Mostly overlaps word mode and harakat mode | 3 | 2 | 5 + risky voice work |
+| 10 | Train/tower 1–20 | Same skill as idea 3 | 3 | 2 | 6–8 (later, as a look for idea 3) |
+| new | **Math operations (owner's direction, 19 Nov):** addition first (apples: 2 + 1 = ?), later subtraction | Adding and taking away small numbers | 5 | 3 | to estimate; builds on the counting and bus station work |
+
+## Rules every new mode follows
+- **No racing.** Each mode is a calm 2D board over the paused 3D zoo, built from the DOM or a canvas. The pictures come from the existing `thumb(id)` renders of the animals and objects.
+- **Tap, then tap:** tap a tile, then the slot. Dragging is a bonus. This suits 3-year-olds.
+- **One Arabic voice and one English voice.** Every new Arabic clip is checked by speech recognition and stays behind a flag until the owner has listened to it.
+- **Stars feed the garage:** each new mode adds its own save arrays in `src/store.js` and adds them to `learnStarsOf`.
+- **Free and paid:** the first 3–5 levels of each mode are free and the rest unlock with `full_game`. Update `Purchase.isFree`, otherwise a new mode is free automatically.
+
+## Prerequisites (before adding modes)
+1. ✅ **Move the voice clips out of `index.html`** (done 19 Nov 2026). `build.js` now copies the clips to `www/voice/` and the game loads them by file name. `index.html` went from 9 MB to 0.9 MB, and all 617 clips load. New modes can add audio again.
+2. **Make room for the modes.** The map already has 7 tabs, so new modes cannot be more tabs. Options:
+   - a **zoo hub**: the kart drives to stations (Race, Mailbox, Numbers world, Garage), which keeps the kart and zoo identity;
+   - a **Numbers world** tab with chips (🍎 apples, 🐧 penguins, 🚌 bus), like the word-pack chips.
+
+   Estimate: 3–5 days.
+3. **Merge each animal into one mesh** before the bus shows up to 10 animals at once (about 40 draw calls per animal today).
+
+## Pricing
+- Keep the single `full_game` purchase. The paywall already promises «وكل ما يُضاف لاحقاً» (everything added later), so separate purchases would break that promise to current buyers.
+- After the new modes ship, consider raising the price to $2.99–3.99. Existing owners keep what they bought.
+- The message against Nawa: one purchase covers everything, on all your devices.
+
+## Microphone (idea 6): store and privacy notes
+- **No speech-to-text.** The app only measures loudness and length on the device with Web Audio.
+- **"Data Not Collected" stays true,** because the audio never leaves the device.
+- **Changes the microphone needs:**
+  - a new microphone paragraph in the privacy policy (EN and AR);
+  - `NSMicrophoneUsageDescription` on iOS;
+  - `RECORD_AUDIO` on Android;
+  - a parent-gated "Speaking game" switch.
+- **Ship only if** a 2-day test on a real iPhone and a cheap Android phone, with children, sorts short from long at least 85% of the time.
+
+## Suggested order
+1. **Prerequisites:** clips out of `index.html`, and the mode picker or hub.
+2. **Mailbox (first letter) and the parent practice list.** These need almost no new audio. Add the name on screen as a small extra.
+3. **Numbers world:** penguin line first (it builds the tile module), then the bus station, then addition and the other operations, then the 11–20 voice set. The social posts already say operations are coming.
+4. **Write the letters.**
+5. **Madd with the microphone,** only if the test passes. Ship it with the price change and the privacy update.
+6. **Later or never:** word factory (blends would need human recordings) and train/tower.
