@@ -6,7 +6,7 @@ Source: the Nawa Kids web shop (shop.nawa-kids.com), checked on 17 Nov 2026. It 
 
 | # | Idea (Nawa game) | What the child learns | Value | Ease | Dev days |
 |---|---|---|---|---|---|
-| 1 | **Mailbox: first letter** (أول حرف): drag a parcel showing an animal to the mailbox with its first letter | Hearing the first sound of a word, before reading | 4 | 5 | 3–4 |
+| 1 | ✅ **Mailbox: first letter** (أول حرف, built 19 Nov 2026): drag a parcel showing an animal to the mailbox with its first letter | Hearing the first sound of a word, before reading | 4 | 5 | 3–4 |
 | 2 | **Parent practice list**: the parent picks the letters or numbers to practise, with a "weakest 5" button that reads the miss counts already saved | Focused review | 4 | 3 | 3–4 |
 | 3 | **Penguin line** (ترتيب البطاريق): put shuffled penguins in number order within a chosen range | Number order | 4 | 4 | 4–5 |
 | 4 | **Bus station** (محطة الباصات): board the zoo animals, count them, then pick the bus number | Linking a count to the written number (number levels test nothing today) | 5 | 3 | 6–8 |
@@ -51,8 +51,15 @@ Source: the Nawa Kids web shop (shop.nawa-kids.com), checked on 17 Nov 2026. It 
 
 ## Suggested order
 1. **Prerequisites:** clips out of `index.html`, and the mode picker or hub.
-2. **Mailbox (first letter) and the parent practice list.** These need almost no new audio. Add the name on screen as a small extra.
+2. **Mailbox (first letter, ✅ built) and the parent practice list.** These need almost no new audio. Add the name on screen as a small extra.
 3. **Numbers world:** penguin line first (it builds the tile module), then the bus station, then addition and the other operations, then the 11–20 voice set. The social posts already say operations are coming.
 4. **Write the letters.**
 5. **Madd with the microphone,** only if the test passes. Ship it with the price change and the privacy update.
 6. **Later or never:** word factory (blends would need human recordings) and train/tower.
+
+## Mailbox mode as built (19 Nov 2026)
+- One level per letter: 28 Arabic, 25 English (X is skipped because its animal, the ox, starts with O). Levels 1–5 in each language are free.
+- Each level: 3 mailboxes (the level's letter plus 2 from the easy-first distractor ladder) and 3–4 parcels with pictures of letter animals and word-mode words. The first parcel is always the level's letter.
+- The child hears the word, taps the right box, and hears the first-sound chain («بَ، بَ، بَطَّة» / "B is for bear."). A wrong box says «هَذَا حَرْفُ …» / "That is the letter …" and repeats the word; after 2 wrong picks the right box pulses.
+- No new recordings: every spoken line is an existing clip, and the playtest checks this. The instruction is on screen only, for parents. A spoken instruction can come with the next voice batch.
+- Code: `src/mailbox.js` (levels), the board in `src/main.js` (`startMail`, `mailTap`), progress in `Store.data.mailbox` / `enMailbox`.

@@ -17,6 +17,10 @@ const DEFAULT = () => ({
   words: Array(WORDS.length).fill(0), enWords: Array(EN_WORDS.length).fill(0),
   // harakat mode (Arabic): stars per letter with fatha/kasra/damma, and its own mistake counts
   harakat: Array(28).fill(0), hmiss: Array(28).fill(0),
+  // mailbox mode («أول حرف»): stars per letter level, per language
+  mailbox: Array(28).fill(0), enMailbox: Array(26).fill(0),
+  // game modes the child has opened (a new mode shows a NEW tag until then)
+  seen: [],
   settings: { sfx: true, music: true, voice: true, haptics: true, hint: true, tilt: false, flip: false, speed: 'normal', voiceName: '', voiceRate: 'normal', uiLang: 'ar' }
 });
 const int = (v, lo, hi, dflt) => { const x = Math.round(Number(v)); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : dflt; };
@@ -28,6 +32,8 @@ function sanitize(d) {
   out.letters = arr(d.letters, 28, 3); out.numbers = arr(d.numbers, 11, 3); out.miss = arr(d.miss, 28, 999);
   out.words = arr(d.words, WORDS.length, 3); out.enWords = arr(d.enWords, EN_WORDS.length, 3);
   out.harakat = arr(d.harakat, 28, 3); out.hmiss = arr(d.hmiss, 28, 999);
+  out.mailbox = arr(d.mailbox, 28, 3); out.enMailbox = arr(d.enMailbox, 26, 3);
+  out.seen = Array.isArray(d.seen) ? d.seen.filter(x => typeof x === 'string').slice(0, 50) : [];
   out.enLetters = arr(d.enLetters, 26, 3); out.enNumbers = arr(d.enNumbers, 11, 3); out.enMiss = arr(d.enMiss, 26, 999);
   out.totalStars = int(d.totalStars, 0, 1e7, 0); out.kart = int(d.kart, 0, 7, 1);
   const lk = (d.look && typeof d.look === 'object') ? d.look : {}, L = DEFAULT_LOOK();
@@ -54,7 +60,7 @@ function keepInUse(d) {
   for (const k of BUY_KINDS) { const it = GARAGE[k].find(x => x.id === use[k]); if (it && it.cost && !d.owned[k].includes(it.id)) d.owned[k].push(it.id); }
 }
 const sum = a => a.reduce((x, y) => x + y, 0);
-const learnStarsOf = d => sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat);
+const learnStarsOf = d => sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox);
 export const Store = {
   data: DEFAULT(),
   async load() {
@@ -91,6 +97,7 @@ export const Store = {
     const d = this.data;
     if (kind === 'word') return lang === 'en' ? d.enWords : d.words;
     if (kind === 'haraka') return d.harakat;
+    if (kind === 'mailbox') return lang === 'en' ? d.enMailbox : d.mailbox;
     return lang === 'en' ? (kind === 'letter' ? d.enLetters : d.enNumbers) : (kind === 'letter' ? d.letters : d.numbers);
   },
   missArr(lang = 'ar') { return lang === 'en' ? this.data.enMiss : this.data.miss; },

@@ -17,7 +17,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 export const Voice = {
   enabled: true, available: null, rate: 0.9, pitch: 1.05, token: 0, busy: false,
-  clipCount: BY_TEXT.size, preferred: '', onStart: null, onEnd: null, _audio: null,
+  clipCount: BY_TEXT.size, hasClip: t => BY_TEXT.has(t), preferred: '', onStart: null, onEnd: null, _audio: null,
   async init(preferredName) {
     this.preferred = preferredName || '';
     try {

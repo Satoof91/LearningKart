@@ -150,7 +150,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.click('#mhome', { force: true }); await wait(600); await p.click('#trackpill [data-track=ar]', { force: true }); await wait(300);
   await p.click('.wcard[data-world=letter]', { force: true }); await wait(800);
   const mixed = await p.evaluate(() => ({ dir: document.documentElement.dir, chips: document.querySelectorAll('#chips .chip').length, glyph: document.querySelector('#world .node .glyph, #world .node .badge').textContent }));
-  console.log('en menus + ar track', JSON.stringify(mixed), mixed.dir === 'ltr' && mixed.chips === 2 && /[\u0600-\u06ff]/.test(mixed.glyph) ? 'OK' : 'TRACK SWITCH WRONG');
+  console.log('en menus + ar track', JSON.stringify(mixed), mixed.dir === 'ltr' && mixed.chips === 3 && /[\u0600-\u06ff]/.test(mixed.glyph) ? 'OK' : 'TRACK SWITCH WRONG');
   await p.evaluate(() => window.__lk.startLevel('letter', 1, 'ar')); await wait(1500); await p.screenshot({ path: OUT + '/23-ui-en-intro.png' });
   await p.click('#pausebtn', { force: true }); await wait(400); await p.screenshot({ path: OUT + '/24-ui-en-pause.png' });
   await p.evaluate(() => { window.__lk.toMap(); window.__lk.openGate(); }); await wait(400); await p.screenshot({ path: OUT + '/25-ui-en-gate.png' });
@@ -158,6 +158,22 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluate(() => { document.getElementById('settings').classList.add('hidden'); window.__lk.toTitle(); }); await wait(1500); await p.screenshot({ path: OUT + '/27-ui-en-title.png' });
   await p.click('#tlang', { force: true }); await wait(300);
   console.log('back to arabic', await p.evaluate(() => document.documentElement.dir));
+  // mailbox («أول حرف»): one wrong pick, then the right boxes; every line it speaks must be a recorded clip
+  await p.evaluate(() => { const L = window.__lk, said = []; const o = L.Voice.say.bind(L.Voice); L.Voice.say = (t, x) => { said.push(...[t].flat(2)); return o(t, x); }; window.__said = said; L.Store.data.mailbox.fill(0); L.startLevel('mailbox', 1, 'ar'); });
+  await wait(1200); await p.screenshot({ path: OUT + '/40-mailbox.png' });
+  await p.evaluate(() => { const M = window.__lk.mail; window.__lk.mailTap([0, 1, 2].find(k => k !== M.parcels[0].box)); });
+  for (let i = 0; i < 6; i++) {
+    await wait(700);
+    const k = await p.evaluate(() => { const M = window.__lk.mail; return M.done ? -1 : M.parcels[M.round].box; });
+    if (k < 0) break;
+    await p.evaluate(k => window.__lk.mailTap(k), k);
+    await p.waitForFunction(() => { const M = window.__lk.mail; return M.done || !M.busy; }, null, { timeout: 30000 });
+  }
+  await wait(1500); await p.screenshot({ path: OUT + '/41-mailbox-end.png' });
+  const mail = await p.evaluate(() => { const L = window.__lk; return { stars: L.Store.data.mailbox[1], errs: L.mail.errs, unrecorded: window.__said.filter(t => !L.Voice.hasClip(t)) }; });
+  console.log('mailbox', JSON.stringify(mail), mail.stars === 2 && mail.errs === 1 && !mail.unrecorded.length ? 'OK' : 'MAILBOX WRONG');
+  await p.evaluate(() => window.__lk.onBack()); await wait(500);
+  console.log('mailbox back ->', await p.evaluate(() => window.__lk.S.mode + ' / ' + document.querySelector('#chips .chip.on .cl').textContent));
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();

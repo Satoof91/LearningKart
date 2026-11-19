@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
 import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED } from './data.js';
+import { mailLevel, mailPlayable } from './mailbox.js';
 import { UI } from './i18n.js';
 // current language track (Arabic or English): letters, numbers, spoken lines, praise, digits
 let TR = TRACKS.ar;
@@ -189,7 +190,7 @@ function disposeOwned(obj) {
 }
 
 // ---------- level setup ----------
-const cur = () => (S.kind === 'letter' || S.kind === 'haraka' ? TR.letters[S.index] : S.kind === 'word' ? TR.words[S.index] : TR.numbers[S.index]);
+const cur = () => (S.kind === 'letter' || S.kind === 'haraka' || S.kind === 'mailbox' ? TR.letters[S.index] : S.kind === 'word' ? TR.words[S.index] : TR.numbers[S.index]);
 // harakat mode: 6 syllables of one letter (fatha, kasra, damma, then the three again in a shuffled order)
 const isHaraka = () => S.kind === 'haraka';
 const sylAt = (k = 0) => SYLLABLES[S.index][S.seq[Math.min(S.seq.length - 1, S.collected + k)]];
@@ -227,6 +228,7 @@ function startLevel(kind, index, lang) {
   if (lang) TR = TRACKS[lang];
   if (kind === 'haraka') TR = TRACKS.ar; // the harakat are an Arabic-only mode
   S.lang = TR.lang;
+  if (kind === 'mailbox') return mailPlayable(TR.lang, index) ? startMail(index) : toMap((TR.lang === 'en' ? 'en' : '') + 'mailbox');
   S.kind = kind; S.index = index; S.paused = false;
   const C = cur();
   populateZoo(kind === 'letter' ? index : -1);
@@ -777,7 +779,7 @@ canvas.addEventListener('pointerdown', e => {
 
 // ---------- screens ----------
 function showScreen(name) {
-  for (const id of ['title', 'hub', 'map', 'hud']) $(id).classList.toggle('hidden', id !== name);
+  for (const id of ['title', 'hub', 'map', 'hud', 'mail']) $(id).classList.toggle('hidden', id !== name);
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
 }
@@ -791,15 +793,19 @@ let mapTab = 'letter', wordPack = 'zoo';
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
 // worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
 const WORLDS = ['letter', 'word', 'number'];
-const worldOf = kind => (kind === 'haraka' ? 'letter' : kind);
+const worldOf = kind => (kind === 'haraka' || kind === 'mailbox' ? 'letter' : kind);
 const lastMode = { letter: 'letter', number: 'number' };
+// modes added after the first release: a NEW tag (hub card) and a dot (chip) until the child opens them once.
+// Only for children who already played: on a first start everything is new anyway.
+const NEW_MODES = ['mailbox'];
+const isNewMode = m => NEW_MODES.includes(m) && !Store.data.seen.includes(m) && Store.learnStars() > 0;
 function worldModes(world, lang) {
-  if (world === 'letter') return ['letter', ...(lang === 'ar' && HARAKA_ENABLED ? ['haraka'] : [])];
+  if (world === 'letter') return ['letter', ...(lang === 'ar' && HARAKA_ENABLED ? ['haraka'] : []), 'mailbox'];
   if (world === 'number') return ['number'];
   return ['word'];
 }
 function toMap(tab) {
-  const fromLevel = ['intro', 'drive', 'arrive', 'celebrate'].includes(S.mode);
+  const fromLevel = ['intro', 'drive', 'arrive', 'celebrate', 'mail'].includes(S.mode);
   if (!tab && fromLevel && S.lang) { mapTab = (S.lang === 'en' ? 'en' : '') + S.kind; if (S.kind === 'word') wordPack = cur().pack || 'zoo'; }
   clearLevel(); Voice.stop(); Sound.engineHum(0, false);
   if (tab) mapTab = tab;
@@ -844,7 +850,8 @@ function renderHub() {
   const cards = $('cards'); cards.innerHTML = '';
   for (const w of [...WORLDS, 'garage']) {
     const b = document.createElement('button'); b.className = 'wcard w-' + w; b.dataset.world = w;
-    b.innerHTML = `<div class="win">${art[w]()}</div><div class="name">${u.worlds[w]}</div>` + (w !== 'garage' ? `<div class="stb">${ICON.star}${stars(w)}</div>` : '');
+    b.innerHTML = `<div class="win">${art[w]()}</div><div class="name">${u.worlds[w]}</div>` + (w !== 'garage' ? `<div class="stb">${ICON.star}${stars(w)}</div>` : '')
+      + (w !== 'garage' && worldModes(w, lang).some(isNewMode) ? `<div class="newtag">${u.isNew}</div>` : '');
     b.setAttribute('aria-label', u.worlds[w]);
     b.addEventListener('click', () => { Sound.init(); haptic('tick'); if (w === 'garage') openGarage('hub'); else { Sound.click(); openWorld(w); } });
     cards.appendChild(b);
@@ -876,13 +883,14 @@ function thumb(id) {
 function renderMap() {
   $('totstars').textContent = Store.data.totalStars;
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
-  const list = tKind === 'letter' || tKind === 'haraka' ? track.letters : tKind === 'word' ? track.words : track.numbers;
+  const list = tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
   const chips = $('chips'), world = worldOf(tKind); chips.innerHTML = '';
-  const chip = (icon, label, on, onTap, glyph) => {
+  if (isNewMode(tKind)) { Store.data.seen.push(tKind); Store.save(); }
+  const chip = (icon, label, on, onTap, glyph, dot) => {
     const b = document.createElement('button'); b.className = `chip w-${world}` + (on ? ' on' : '');
-    b.innerHTML = `<span class="ci${glyph ? ' gl' : ''}">${icon}</span><span class="cl">${label}</span>`;
+    b.innerHTML = `<span class="ci${glyph ? ' gl' : ''}">${icon}</span><span class="cl">${label}</span>` + (dot ? '<i class="dot"></i>' : '');
     b.addEventListener('click', () => { Sound.click(); haptic('tick'); onTap(); });
     chips.appendChild(b); return b;
   };
@@ -892,11 +900,11 @@ function renderMap() {
     const got = ids.filter(i => arr[i] > 0).length;
     chip(PACK_ICON[pk], `${ui().packs[pk]}<small>${paid ? '🔒' : `${got}/${ids.length}`}</small>`, pk === wordPack, () => { wordPack = pk; renderMap(); });
   } else for (const m of worldModes(world, tLang)) {
-    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : '🍎';
-    chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m !== 'number');
+    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : '🍎';
+    chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m === 'letter' || m === 'haraka', isNewMode(m));
   }
   requestAnimationFrame(() => { const on = chips.querySelector('.on'); if (on && chips.scrollWidth > chips.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
-  const idx = list.map((_, i) => i).filter(i => tKind !== 'word' || list[i].pack === wordPack);
+  const idx = list.map((_, i) => i).filter(i => (tKind !== 'word' || list[i].pack === wordPack) && (tKind !== 'mailbox' || mailPlayable(tLang, i)));
   const wEl = $('world'), path = $('path');
   const H = path.clientHeight || innerHeight * 0.85;
   const gap = Math.max(118, H * 0.42), pad = gap * 0.9;
@@ -928,10 +936,10 @@ function renderMap() {
     const el = document.createElement('div');
     // a word opens like any level (the first of each pack is free, then after the one before), or early once all its letters are learned
     const lp = Store.prog('letter', tLang);
-    const unlocked = tKind === 'word' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0 || item.parts.every(ch => lp[track.letters.findIndex(x => x.ch === ch)] > 0)) : Store.unlocked(tKind, i, tLang);
+    const unlocked = tKind === 'mailbox' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0) : tKind === 'word' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0 || item.parts.every(ch => lp[track.letters.findIndex(x => x.ch === ch)] > 0)) : Store.unlocked(tKind, i, tLang);
     const paid = !Purchase.canPlay(tKind, i);
     const done = arr[i] > 0 && !paid;
-    const glyph = tKind === 'letter' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
+    const glyph = tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
     el.className = 'node ' + (done ? 'done' : unlocked && !paid ? 'current' : 'locked') + (paid ? ' paid' : '');
     if (tKind === 'word' || tKind === 'haraka') el.classList.add('wordnode');
     el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
@@ -959,6 +967,97 @@ function renderMap() {
   const focus = currentEl || wEl.querySelectorAll('.node')[Math.min(doneUntil, idx.length - 1)];
   requestAnimationFrame(() => { if (focus) path.scrollLeft = parseFloat(focus.style.left) - path.clientWidth / 2; });
 }
+
+// ---------- mailbox mode («أول حرف»): hear a word, post its parcel in the box of its first letter ----------
+// A calm 2D board over the circling zoo. Every spoken line is an existing clip: the word itself, the
+// first-sound chain («بَ، بَ، بَطَّة» / «B is for bear.») and «هَذَا حَرْفُ …» / «That is the letter …».
+let M = null;
+function startMail(index) {
+  clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
+  S.kind = 'mailbox'; S.index = index; S.paused = false;
+  S.mode = 'mail'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
+  M = { ...mailLevel(TR.lang, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false };
+  $('mlend').classList.add('hidden');
+  $('mlhelp').textContent = ui().mailHint; $('mlhelp').dir = ui().dir;
+  const boxes = $('mlboxes'); boxes.innerHTML = '';
+  M.boxes.forEach((L, k) => {
+    const b = document.createElement('button'); b.className = 'mbox m' + k; b.dataset.k = k;
+    b.innerHTML = `<div class="bd"><div class="sl"></div><div class="pl${TR.lang === 'en' ? ' en' : ''}">${L.ch}</div><div class="fl"></div></div><div class="po"></div>`;
+    b.setAttribute('aria-label', L.ch);
+    b.addEventListener('click', () => mailTap(k));
+    boxes.appendChild(b);
+  });
+  showScreen('mail');
+  Sound.startMusic();
+  mailRound();
+}
+function mailRound() {
+  const P = M.parcels[M.round];
+  $('mlprog').innerHTML = M.parcels.map((_, i) => `<i class="${i < M.round ? 'on' : i === M.round ? 'now' : ''}"></i>`).join('');
+  const pc = $('mlparcel'); pc.style.transition = 'none'; pc.style.transform = ''; pc.classList.remove('fly', 'enter');
+  pc.querySelector('img').src = thumb(P.animal); void pc.offsetWidth; pc.style.transition = ''; pc.classList.add('enter');
+  document.querySelectorAll('.mbox').forEach(b => b.classList.remove('hint', 'ok', 'got'));
+  M.wrongNow = 0; M.busy = false;
+  Voice.say(P.say);
+  // a child who does not know what to do yet: show the right box after a while (first parcel of the first level)
+  clearTimeout(M.idleT);
+  if (S.index === 0 && M.round === 0) M.idleT = setTimeout(() => { if (S.mode === 'mail' && !M.busy) mailHint(); }, 7000);
+}
+function mailHint() { const b = document.querySelector(`.mbox[data-k="${M.parcels[M.round].box}"]`); if (b) b.classList.add('hint'); }
+async function mailTap(k) {
+  if (!M || M.busy || M.done || S.mode !== 'mail') return;
+  Sound.init(); clearTimeout(M.idleT);
+  const P = M.parcels[M.round], box = document.querySelector(`.mbox[data-k="${k}"]`);
+  if (k !== P.box) {
+    M.errs++; M.wrongNow++; Sound.wrong(); haptic('tick');
+    Store.addMiss(TR.letters.indexOf(M.boxes[P.box]), TR.lang); Store.save();
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    // name the letter that was picked, then the word again
+    Voice.say([TR.lines.wrong(M.boxes[k]), P.say]);
+    if (M.wrongNow >= 2) { if (M.wrongNow === 2) M.assisted++; mailHint(); }
+    return;
+  }
+  M.busy = true; Sound.collect(M.round); haptic('tick');
+  // the parcel flies into the slot, the flag goes up
+  const pc = $('mlparcel'), a = pc.getBoundingClientRect(), r = box.querySelector('.sl').getBoundingClientRect();
+  pc.style.transform = `translate(${r.left + r.width / 2 - (a.left + a.width / 2)}px, ${r.top + r.height / 2 - (a.top + a.height / 2)}px) scale(.18)`;
+  pc.classList.add('fly'); box.classList.add('ok', 'got'); box.classList.remove('hint');
+  const said = Voice.say(P.sound, { gap: 350 });
+  await Promise.all([said, new Promise(res => setTimeout(res, 1300))]);
+  if (S.mode !== 'mail') return;
+  M.round++;
+  if (M.round < M.parcels.length) mailRound(); else mailEnd();
+}
+function mailEnd() {
+  M.done = true;
+  $('mlprog').innerHTML = M.parcels.map(() => '<i class="on"></i>').join('');
+  let stars = M.errs <= 0 ? 3 : M.errs <= 2 ? 2 : 1;
+  if (M.assisted > 0) stars = Math.min(stars, M.assisted > 1 ? 1 : 2);
+  Store.complete('mailbox', S.index, stars, TR.lang);
+  const before = Store.data.totalStars;
+  Store.data.totalStars += stars; Store.save();
+  const gifts = newlyAffordable(before, Store.data.totalStars, Store.data.owned);
+  const card = $('mlend');
+  const st = card.querySelector('.st'); st.innerHTML = [0, 1, 2].map(() => ICON.star).join('');
+  [...st.children].forEach((el, i) => { if (i < stars) setTimeout(() => { el.classList.add('on'); Sound.star(); }, 400 + i * 300); });
+  let pi = (Math.random() * TR.praise.length) | 0;
+  card.querySelector('.pr').textContent = TR.praiseShow[pi];
+  card.querySelector('.gift').textContent = gifts.length ? `🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}` : '';
+  card.dir = ui().dir;
+  card.classList.remove('hidden');
+  Sound.fanfare(); haptic('win');
+  Voice.say(TR.praise[pi]);
+}
+// the next mailbox level along the letters road (skips letters with no level, e.g. English X)
+function mailNext() {
+  for (let i = S.index + 1; i < TR.letters.length; i++) if (mailPlayable(TR.lang, i)) return i;
+  return -1;
+}
+$('mlparcel').addEventListener('click', () => { if (M && !M.done && !M.busy) { Sound.init(); Voice.say(M.parcels[M.round].say); } });
+$('mlback').addEventListener('click', () => { Sound.click(); toMap(); });
+$('mlhome').addEventListener('click', () => { Sound.click(); toMap(); });
+$('mlagain').addEventListener('click', () => { Sound.click(); startLevel('mailbox', S.index, TR.lang); });
+$('mlnext').addEventListener('click', () => { Sound.click(); const n = mailNext(); if (n >= 0) startLevel('mailbox', n, TR.lang); else toMap(); });
 
 // ---------- title + garage ----------
 // the kart as the child customised it (body, colour, hat, skin tone, animal co-pilot)
@@ -1115,7 +1214,7 @@ function onBack() {
   if (!$('settings').classList.contains('hidden')) { $('settings').classList.add('hidden'); if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); return; }
   if (['drive', 'intro', 'arrive'].includes(S.mode)) { if (!S.paused) setPaused(true); return; }
   if (!$('paywall').classList.contains('hidden')) { closePaywall(); return; }
-  if (S.mode === 'celebrate') { toMap(); return; }
+  if (S.mode === 'celebrate' || S.mode === 'mail') { toMap(); return; }
   if (S.mode === 'garage') { closeGarage(); return; }
   if (S.mode === 'map') { toHub(); return; }
   if (S.mode === 'hub') { toTitle(); return; }
@@ -1155,7 +1254,8 @@ function openGate(onPass = openSettings) {
 function openPaywall(fromSettings) {
   const u = ui(), full = Purchase.isFull();
   $('pwtitle').textContent = full ? u.pwOwned : u.pwTitle;
-  $('pwbody').textContent = u.pwBody(TRACKS.ar.words.length + TRACKS.en.words.length - 2 * FREE_WORDS, HARAKA_ENABLED ? TRACKS.ar.letters.length - FREE_WORDS : 0);
+  const mailPaid = ['ar', 'en'].reduce((n, l) => n + TRACKS[l].letters.filter((_, i) => i >= FREE_WORDS && mailPlayable(l, i)).length, 0);
+  $('pwbody').textContent = u.pwBody(TRACKS.ar.words.length + TRACKS.en.words.length - 2 * FREE_WORDS, HARAKA_ENABLED ? TRACKS.ar.letters.length - FREE_WORDS : 0, mailPaid);
   $('pwfree').textContent = u.pwFree; $('pwparents').textContent = '🔒 ' + u.pwParents;
   $('pwbuy').textContent = u.pwBuy(Purchase.price); $('pwbuy').classList.toggle('hidden', full);
   $('pwrestore').textContent = u.pwRestore; $('pwrestore').classList.toggle('hidden', full);
@@ -1268,9 +1368,9 @@ function frame(now) {
   if (S.mode === 'map' || S.mode === 'boot') return; // the map is plain HTML: no 3D work, saves battery
   if (S.paused) { renderer.render(scene, camera); return; }
   S.t += dt; S.modeT += dt;
-  const C = S.mode !== 'title' && S.mode !== 'hub' ? cur() : null;
+  const C = S.mode !== 'title' && S.mode !== 'hub' && S.mode !== 'mail' ? cur() : null;
 
-  if (S.mode === 'title' || S.mode === 'hub') {
+  if (S.mode === 'title' || S.mode === 'hub' || S.mode === 'mail') {
     const c = T.pos(30, 0), a = S.t * 0.12;
     camera.position.set(c.x + Math.sin(a) * 46, 18 + Math.sin(S.t * 0.3) * 3, c.z + Math.cos(a) * 46);
     camera.lookAt(c.x, 4, c.z); camPos.copy(camera.position); camLook.set(c.x, 4, c.z);
@@ -1370,6 +1470,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, get mail() { return M; }, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();
