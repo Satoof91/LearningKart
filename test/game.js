@@ -203,6 +203,26 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.waitForFunction(() => window.__lk.add.done, null, { timeout: 60000 }); await wait(1200);
   const sub = await p.evaluate(() => { const L = window.__lk; return { stars: L.Store.data.sub[0], addKept: L.Store.data.add[0], errs: L.add.errs, unrecorded: window.__said.filter(t => !L.Voice.hasClip(t)), chips: (L.toMap('sub'), [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(',')) }; });
   console.log('subtraction', JSON.stringify(sub), sub.stars === 2 && sub.errs === 1 && sub.addKept === 2 && !sub.unrecorded.length && sub.chips.split(',').length === 3 ? 'OK' : 'SUBTRACTION WRONG');
+  // vowel games: English houses / swap / choir, Arabic caterpillar / train / baskets. One wrong tap, then the right
+  // answers (every singer in the choir); every spoken line must be a recorded clip
+  for (const kind of ['houses', 'swap', 'choir', 'madd', 'train', 'baskets']) {
+    const lang = ['houses', 'swap', 'choir'].includes(kind) ? 'en' : 'ar';
+    await p.evaluate(([kind, lang]) => { const L = window.__lk; window.__said.length = 0; L.Store.data.seen.push('guide:' + kind); L.Store.data[kind].fill(0); L.startLevel(kind, 1, lang); }, [kind, lang]);
+    await p.waitForFunction(() => window.__lk.vg && !window.__lk.vg.busy, null, { timeout: 30000 });
+    if (kind === 'swap' || kind === 'madd') await p.screenshot({ path: `${OUT}/46-${kind}.png` });
+    await p.evaluate(() => { const G = window.__lk.vg, a = window.__lk.vowelAnswer(), r = G.lv.rounds[0]; const w = [...document.querySelectorAll('#vgpick [data-k], #vgstage .vsinger')].find(e => e !== a && !(r.need && r.need.includes(+e.dataset.k))); w.click(); });
+    for (let i = 0; i < 40; i++) {
+      await p.waitForFunction(() => { const G = window.__lk.vg; return G.done || !G.busy; }, null, { timeout: 60000 });
+      if (await p.evaluate(() => { const G = window.__lk.vg; if (G.done) return true; window.__lk.vowelAnswer().click(); return false; })) break;
+      await wait(120);
+    }
+    const v = await p.evaluate(kind => { const L = window.__lk; return { stars: L.Store.data[kind][1], errs: L.vg.errs, unrecorded: [...new Set(window.__said.filter(t => !L.Voice.hasClip(t)))] }; }, kind);
+    console.log(kind, JSON.stringify(v), v.stars === 2 && v.errs === 1 && !v.unrecorded.length ? 'OK' : 'VOWEL GAME WRONG');
+    await p.evaluate(() => document.getElementById('bend').classList.add('hidden'));
+  }
+  // the vowel chips: English and Arabic letter worlds
+  const vchips = await p.evaluate(() => { const L = window.__lk, c = () => [...document.querySelectorAll('#chips .chip .cl')].length; L.toMap('enletter'); const en = c(); L.toMap('letter'); return { en, ar: c() }; });
+  console.log('vowel chips', JSON.stringify(vchips), vchips.en === 5 && vchips.ar >= 5 ? 'OK' : 'CHIPS WRONG');
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();

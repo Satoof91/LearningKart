@@ -5,11 +5,12 @@
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { isNative } from './platform.js';
 import { voiceLines } from './data.js';
+import { vowelVoiceLines } from './vowels.js';
 
 // filled by build.js: { "<id>": "voice/<id>.mp3" }
 const CLIPS = (typeof window !== 'undefined' && window.LK_CLIPS) || {};
 const BY_TEXT = new Map();
-for (const l of voiceLines()) if (CLIPS[l.id]) BY_TEXT.set(l.text, CLIPS[l.id]);
+for (const l of [...voiceLines(), ...vowelVoiceLines()]) if (!BY_TEXT.has(l.text) && CLIPS[l.id]) BY_TEXT.set(l.text, CLIPS[l.id]);
 
 let webVoices = [], webVoice = null, nativeVoices = [], nativeVoiceIdx = -1;
 const QUALITY = v => (/natural|neural|online|premium|enhanced|siri/i.test(v.name) ? 10 : 0) + (/^ar[-_]SA/i.test(v.lang) ? 3 : 0) + (/google|microsoft/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);

@@ -183,6 +183,10 @@ export const HARAKA_ENABLED = true;
 //           tools/voice-qa/math_questions.py, which must use the same texts as mathQuestion()).
 //   English: number + "plus/minus" + number + "equals" from single clips (en-US-JennyNeural, the English game voice).
 export const MATH_SIGNS_SPOKEN = true;
+// Madd games (الدودة المطاطة، قطار المد): their 30 long syllables («بَا بُو بِي») are the approved short clips with
+// the vowel stretched (tools/voice-qa/madd_stretch.py; all 30 pass the length and vowel checks). On for the owner's
+// listening test (20 Nov 2026); false hides both games if the long sounds are not approved.
+export const MADD_ENABLED = true;
 const AR_SAY = ['صِفْر', 'وَاحِد', 'اثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة', 'عَشَرَة'];
 export const mathQuestion = (op, a, b) => `${AR_SAY[a]}، ${op === 'sub' ? 'نَاقِصْ' : 'زَائِدْ'}، ${AR_SAY[b]}، يُسَاوِي؟`;
 // every question the addition and subtraction levels can ask (see src/addition.js)

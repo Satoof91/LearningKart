@@ -1,0 +1,58 @@
+[
+ {
+  "id": "en-vword-cap",
+  "text": "cap",
+  "rate": "+0%",
+  "heard": "Cap.",
+  "ok": true
+ },
+ {
+  "id": "en-vword-bag",
+  "text": "bag",
+  "rate": "+0%",
+  "heard": "Bag",
+  "ok": true
+ },
+ {
+  "id": "en-vword-pan",
+  "text": "pan",
+  "rate": "+0%",
+  "heard": "Pan.",
+  "ok": true
+ },
+ {
+  "id": "en-vword-pen",
+  "text": "pen",
+  "rate": "+0%",
+  "heard": "Pen",
+  "ok": true
+ },
+ {
+  "id": "en-vword-pin",
+  "text": "pin",
+  "rate": "-10%",
+  "heard": "PIN",
+  "ok": true
+ },
+ {
+  "id": "en-vword-fish",
+  "text": "fish",
+  "rate": "+0%",
+  "heard": "Fish",
+  "ok": true
+ },
+ {
+  "id": "en-vowel-find",
+  "text": "Find the singers!",
+  "rate": "+0%",
+  "heard": "Find the Singers.",
+  "ok": true
+ },
+ {
+  "id": "en-vowel-chant",
+  "text": "A, E, I, O, U!",
+  "rate": "+0%",
+  "heard": "A-E-I-O-U",
+  "ok": true
+ }
+]

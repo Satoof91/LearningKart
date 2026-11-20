@@ -40,7 +40,11 @@ Title (logo, Play, Garage)            unchanged
    │    بَ  harakat                     = today's "الحركات" (AR only, behind HARAKA_ENABLED)
    │    📮 mailbox / first letter      new                          📮 Mailbox
    │    ✏️ write the letters           new                          ✏️ Write
-   │    🎤 madd with the microphone    later, AR only, parent switch
+   │    🐛 الدودة المطاطة (madd)        built 20 Nov 2026, AR only    🏠 Vowel houses   built 20 Nov 2026
+   │    🚂 قطار المد (madd train)       built 20 Nov 2026, AR only    🔁 Fix the word   built 20 Nov 2026
+   │    🧺 سلال المد (madd baskets)     built 20 Nov 2026, AR only    🎵 Singing vowels built 20 Nov 2026
+   │       (the caterpillar and train are behind MADD_ENABLED until the owner approves the stretched long syllables)
+   │    🎤 madd with the microphone    later, AR only, parent switch (a bonus on the caterpillar)
    ├─ Words world                     chips = the 5 word packs (🦁 🏠 🛒 🌊 🌤️), same as today
    │                                  AR = today's "كلمات", EN = today's "Words"
    ├─ Numbers world

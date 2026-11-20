@@ -17,6 +17,7 @@ Source: the Nawa Kids web shop (shop.nawa-kids.com), checked on 17 Nov 2026. It 
 | 9 | Word factory (مصنع الكلمات): blending بَ ← بَا ← بَاب | Mostly overlaps word mode and harakat mode | 3 | 2 | 5 + risky voice work |
 | 10 | Train/tower 1–20 | Same skill as idea 3 | 3 | 2 | 6–8 (later, as a look for idea 3) |
 | new | ✅ addition built 19 Nov · **Math operations (owner's direction, 19 Nov):** addition first (apples: 2 + 1 = ?), later subtraction | Adding and taking away small numbers | 5 | 3 | to estimate; builds on the counting and bus station work |
+| new | ✅ **Vowel games (owner, 20 Nov 2026: all three ideas per language)**: English short vowels — Vowel houses (jam → cat), Fix the word (N _ T, a wrong vowel that makes a real word turns the picture: nut → net), Singing vowels (find A E I O U); Arabic madd — الدودة المطاطة (hear «بُو» or «بُ», the caterpillar is as long as its sound), قطار المد (hook ا / و / ي or no wagon), سلال المد (sort real words by their madd letter). Code: `src/vowels.js` (levels), `src/vgames.js` (one board). Long syllables: approved short clips with the vowel stretched (`tools/voice-qa/madd_stretch.py`); new English words and lines: `tools/voice-qa/vowel_en.py` | Short and long vowels | 5 | 3 | built |
 
 ## Rules every new mode follows
 - **No racing.** Each mode is a calm 2D board over the paused 3D zoo, built from the DOM or a canvas. The pictures come from the existing `thumb(id)` renders of the animals and objects.

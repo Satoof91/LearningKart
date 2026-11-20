@@ -1,7 +1,9 @@
 // LearningKart — Arabic letters & numbers zoo kart game for ages 3-6.
 import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
-import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
+import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
+import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
+import { initVowelGames, startVowel, vowelState, vowelAnswer } from './vgames.js';
 import { STREET, ORCHARD, bgUrl } from './boardbg.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
 import { mathLevel, mathLevels } from './addition.js';
@@ -228,6 +230,7 @@ function clearLevel() {
 }
 function startLevel(kind, index, lang) {
   if (kind === 'haraka' && !HARAKA_ENABLED) return toMap('letter');
+  if ((kind === 'madd' || kind === 'train') && !MADD_ENABLED) return toMap('letter');
   // paid words lead to the parents' unlock screen instead (never straight into a store dialog)
   if (!Purchase.canPlay(kind, index)) { if (S.mode !== 'map') toMap(); openPaywall(); return; }
   clearLevel();
@@ -236,6 +239,7 @@ function startLevel(kind, index, lang) {
   S.lang = TR.lang;
   if (kind === 'mailbox') return mailPlayable(TR.lang, index) ? startMail(index) : toMap((TR.lang === 'en' ? 'en' : '') + 'mailbox');
   if (kind === 'add' || kind === 'sub') return startAdd(kind, index);
+  if (isVowel(kind)) { TR = TRACKS[VOWEL_LANG[kind]]; S.lang = TR.lang; return startVowel(kind, index); }
   S.kind = kind; S.index = index; S.paused = false;
   const C = cur();
   populateZoo(kind === 'letter' ? index : -1);
@@ -786,7 +790,7 @@ canvas.addEventListener('pointerdown', e => {
 
 // ---------- screens ----------
 function showScreen(name) {
-  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add']) $(id).classList.toggle('hidden', id !== name);
+  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg']) $(id).classList.toggle('hidden', id !== name);
   $('bend').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
@@ -801,20 +805,26 @@ let mapTab = 'letter', wordPack = 'zoo';
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
 // worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
 const WORLDS = ['letter', 'word', 'number'];
-const worldOf = kind => (kind === 'haraka' || kind === 'mailbox' ? 'letter' : kind === 'add' || kind === 'sub' ? 'number' : kind);
+const worldOf = kind => (kind === 'haraka' || kind === 'mailbox' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' ? 'number' : kind);
+// the 2D board screens (no 3D drawn behind them): mailbox, math, and the vowel games
+const BOARD_SCREENS = ['mail', 'add', 'vg'];
+// board modes with a fixed road of numbered levels
+const isVowel = kind => VOWEL_KINDS.includes(kind);
+const isNumbered = kind => isMath(kind) || isVowel(kind);
 const isMath = kind => kind === 'add' || kind === 'sub';
 const lastMode = { letter: 'letter', number: 'number' };
 // modes added after the first release: a NEW tag (hub card) and a dot (chip) until the child opens them once.
 // Only for children who already played: on a first start everything is new anyway.
-const NEW_MODES = ['mailbox', 'add', 'sub'];
+const NEW_MODES = ['mailbox', 'add', 'sub', ...VOWEL_KINDS];
 const isNewMode = m => NEW_MODES.includes(m) && !Store.data.seen.includes(m) && Store.learnStars() > 0;
 function worldModes(world, lang) {
-  if (world === 'letter') return ['letter', ...(lang === 'ar' && HARAKA_ENABLED ? ['haraka'] : []), 'mailbox'];
+  // the vowel games: English short vowels; Arabic madd (the caterpillar and train use the stretched clips, behind MADD_ENABLED)
+  if (world === 'letter') return lang === 'en' ? ['letter', 'mailbox', 'houses', 'swap', 'choir'] : ['letter', ...(HARAKA_ENABLED ? ['haraka'] : []), 'mailbox', ...(MADD_ENABLED ? ['madd', 'train'] : []), 'baskets'];
   if (world === 'number') return ['number', 'add', 'sub'];
   return ['word'];
 }
 function toMap(tab) {
-  const fromLevel = ['intro', 'drive', 'arrive', 'celebrate', 'mail', 'add'].includes(S.mode);
+  const fromLevel = ['intro', 'drive', 'arrive', 'celebrate', ...BOARD_SCREENS].includes(S.mode);
   if (!tab && fromLevel && S.lang) { mapTab = (S.lang === 'en' ? 'en' : '') + S.kind; if (S.kind === 'word') wordPack = cur().pack || 'zoo'; }
   clearLevel(); Voice.stop(); Sound.engineHum(0, false);
   if (tab) mapTab = tab;
@@ -892,7 +902,7 @@ function thumb(id) {
 function renderMap() {
   $('totstars').textContent = Store.data.totalStars;
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
-  const list = isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
+  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
   const chips = $('chips'), world = worldOf(tKind); chips.innerHTML = '';
@@ -909,7 +919,7 @@ function renderMap() {
     const got = ids.filter(i => arr[i] > 0).length;
     chip(PACK_ICON[pk], `${ui().packs[pk]}<small>${paid ? '🔒' : `${got}/${ids.length}`}</small>`, pk === wordPack, () => { wordPack = pk; renderMap(); });
   } else for (const m of worldModes(world, tLang)) {
-    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : m === 'add' ? '➕' : m === 'sub' ? '➖' : '🍎';
+    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : m === 'add' ? '➕' : m === 'sub' ? '➖' : MODE_ICON[m] || '🍎';
     chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m === 'letter' || m === 'haraka', isNewMode(m));
   }
   requestAnimationFrame(() => { const on = chips.querySelector('.on'); if (on && chips.scrollWidth > chips.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
@@ -949,16 +959,16 @@ function renderMap() {
     const paid = !Purchase.canPlay(tKind, i);
     const done = arr[i] > 0 && !paid;
     // math levels show their number: each level asks different sums, so a sample sum on the circle looked wrong (owner)
-    const glyph = isMath(tKind) ? track.digits(i + 1) : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
+    const glyph = isNumbered(tKind) ? track.digits(i + 1) : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
     el.className = 'node ' + (done ? 'done' : unlocked && !paid ? 'current' : 'locked') + (paid ? ' paid' : '');
     if (tKind === 'word' || tKind === 'haraka') el.classList.add('wordnode');
     el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
     if (done) {
       const img = document.createElement('img'); img.alt = ''; el.appendChild(img);
       // numbers have no animal: show the glyph (thumb(undefined) used to throw and leave the tile blank)
-      if (tKind !== 'number' && !isMath(tKind)) setTimeout(() => { img.src = thumb(item.animal); }, 10 + j * 25);
+      if (tKind !== 'number' && !isNumbered(tKind)) setTimeout(() => { img.src = thumb(item.animal); }, 10 + j * 25);
       else { img.remove(); el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' ? ' word' : ''}">${glyph}</span>`); }
-      if (!isMath(tKind)) el.insertAdjacentHTML('beforeend', `<span class="badge">${tKind === 'haraka' ? item.ch : glyph}</span>`);
+      if (!isNumbered(tKind)) el.insertAdjacentHTML('beforeend', `<span class="badge">${tKind === 'haraka' ? item.ch : glyph}</span>`);
       el.insertAdjacentHTML('beforeend', `<div class="stars">${[0, 1, 2].map(k => (k < arr[i] ? ICON.star : ICON.starOff)).join('')}</div>`);
     } else {
       el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' ? ' word' : ''}">${glyph}</span>`);
@@ -1077,6 +1087,7 @@ function boardEnd(errs, assisted) {
 // the next level of a board mode (the mailbox skips letters with no level, e.g. English X)
 function boardNext() {
   if (isMath(S.kind)) return S.index + 1 < mathLevels(S.kind).length ? S.index + 1 : -1;
+  if (isVowel(S.kind)) return S.index + 1 < VOWEL_LEVELS ? S.index + 1 : -1;
   for (let i = S.index + 1; i < TR.letters.length; i++) if (mailPlayable(TR.lang, i)) return i;
   return -1;
 }
@@ -1194,11 +1205,13 @@ async function addTap(n) {
 }
 $('adback').addEventListener('click', () => { Sound.click(); toMap(); });
 // a right answer: praise word + star burst around the answer box, and a recorded praise line (never twice in a row)
-function addCheer(box) {
+function addCheer(box) { return boardCheer(box, 'adcheer', A); }
+// shared by the board games: `st` keeps the last praise so the same one never comes twice in a row
+function boardCheer(box, cheerId, st) {
   let i = (Math.random() * TR.praise.length) | 0;
-  if (i === A.lastPraise) i = (i + 1) % TR.praise.length;
-  A.lastPraise = i;
-  const el = $('adcheer'); el.textContent = TR.praiseShow[i]; el.dir = TR.lang === 'ar' ? 'rtl' : 'ltr';
+  if (i === st.lastPraise) i = (i + 1) % TR.praise.length;
+  st.lastPraise = i;
+  const el = $(cheerId); el.textContent = TR.praiseShow[i]; el.dir = TR.lang === 'ar' ? 'rtl' : 'ltr';
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   for (let k = 0; k < 12; k++) {
@@ -1228,6 +1241,18 @@ function guideOff() { guideRun++; $('ghand').classList.add('hidden'); }
 function guideDone(mode) { guideOff(); const k = 'guide:' + mode; if (!Store.data.seen.includes(k)) { Store.data.seen.push(k); Store.save(); } }
 $('mail').style.backgroundImage = bgUrl(STREET);
 $('add').style.backgroundImage = bgUrl(ORCHARD);
+$('vg').style.setProperty('--street', bgUrl(STREET)); $('vg').style.setProperty('--orchard', bgUrl(ORCHARD));
+// the vowel games (src/vgames.js) get the board helpers from here
+const MODE_ICON = { houses: '🏠', swap: '🔁', choir: '🎵', madd: '🐛', train: '🚂', baskets: '🧺' };
+function prepBoard(kind, index, mode) {
+  clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
+  S.kind = kind; S.index = index; S.paused = false;
+  S.mode = mode; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
+}
+initVowelGames({
+  S, TR: () => TR, ui, thumb, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap,
+  guide: { handTo, setHelp, start: guideStart, run: () => guideRun, done: guideDone }
+});
 
 // ---------- title + garage ----------
 // the kart as the child customised it (body, colour, hat, skin tone, animal co-pilot)
@@ -1384,7 +1409,7 @@ function onBack() {
   if (!$('settings').classList.contains('hidden')) { $('settings').classList.add('hidden'); if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); return; }
   if (['drive', 'intro', 'arrive'].includes(S.mode)) { if (!S.paused) setPaused(true); return; }
   if (!$('paywall').classList.contains('hidden')) { closePaywall(); return; }
-  if (S.mode === 'celebrate' || S.mode === 'mail' || S.mode === 'add') { toMap(); return; }
+  if (S.mode === 'celebrate' || BOARD_SCREENS.includes(S.mode)) { toMap(); return; }
   if (S.mode === 'garage') { closeGarage(); return; }
   if (S.mode === 'map') { toHub(); return; }
   if (S.mode === 'hub') { toTitle(); return; }
@@ -1424,7 +1449,8 @@ function openGate(onPass = openSettings) {
 function openPaywall(fromSettings) {
   const u = ui(), full = Purchase.isFull();
   $('pwtitle').textContent = full ? u.pwOwned : u.pwTitle;
-  const mailPaid = ['ar', 'en'].reduce((n, l) => n + TRACKS[l].letters.filter((_, i) => i >= FREE_WORDS && mailPlayable(l, i)).length + mathLevels('add').length + mathLevels('sub').length - 2 * FREE_WORDS, 0);
+  const mailPaid = ['ar', 'en'].reduce((n, l) => n + TRACKS[l].letters.filter((_, i) => i >= FREE_WORDS && mailPlayable(l, i)).length + mathLevels('add').length + mathLevels('sub').length - 2 * FREE_WORDS, 0)
+    + VOWEL_KINDS.filter(k => MADD_ENABLED || (k !== 'madd' && k !== 'train')).length * (VOWEL_LEVELS - FREE_WORDS);
   $('pwbody').textContent = u.pwBody(TRACKS.ar.words.length + TRACKS.en.words.length - 2 * FREE_WORDS, HARAKA_ENABLED ? TRACKS.ar.letters.length - FREE_WORDS : 0, mailPaid);
   $('pwfree').textContent = u.pwFree; $('pwparents').textContent = '🔒 ' + u.pwParents;
   $('pwbuy').textContent = u.pwBuy(Purchase.price); $('pwbuy').classList.toggle('hidden', full);
@@ -1535,12 +1561,12 @@ function frame(now) {
   const rawDt = (now - last) / 1000;
   let dt = Math.min(0.05, rawDt) * (S.timeScale || 1); last = now;
   if (!S.paused) adaptQuality(Math.min(rawDt, 0.5));
-  if (['map', 'boot', 'mail', 'add'].includes(S.mode)) return; // plain HTML screens: no 3D work, saves battery
+  if (['map', 'boot', ...BOARD_SCREENS].includes(S.mode)) return; // plain HTML screens: no 3D work, saves battery
   if (S.paused) { renderer.render(scene, camera); return; }
   S.t += dt; S.modeT += dt;
-  const C = !['title', 'hub', 'mail', 'add'].includes(S.mode) ? cur() : null;
+  const C = !['title', 'hub', ...BOARD_SCREENS].includes(S.mode) ? cur() : null;
 
-  if (['title', 'hub', 'mail', 'add'].includes(S.mode)) {
+  if (['title', 'hub', ...BOARD_SCREENS].includes(S.mode)) {
     const c = T.pos(30, 0), a = S.t * 0.12;
     camera.position.set(c.x + Math.sin(a) * 46, 18 + Math.sin(S.t * 0.3) * 3, c.z + Math.cos(a) * 46);
     camera.lookAt(c.x, 4, c.z); camPos.copy(camera.position); camLook.set(c.x, 4, c.z);
@@ -1640,6 +1666,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, vowelAnswer, startVowel, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

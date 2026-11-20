@@ -1,0 +1,662 @@
+[
+ {
+  "id": "madd-02-fa",
+  "h": "fa",
+  "ch": "بَ",
+  "src": "letter-02-snd",
+  "k": 3.5,
+  "short": {
+   "f1": 794,
+   "f2": 1602,
+   "dur": 0.491,
+   "voiced": 0.255
+  },
+  "long": {
+   "f1": 792,
+   "f2": 1608,
+   "dur": 0.876,
+   "voiced": 0.635
+  },
+  "formant_dist": 0.005,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-02-ki",
+  "h": "ki",
+  "ch": "بِ",
+  "src": "haraka-02-ki",
+  "k": 3.5,
+  "short": {
+   "f1": 386,
+   "f2": 2586,
+   "dur": 0.478,
+   "voiced": 0.28
+  },
+  "long": {
+   "f1": 376,
+   "f2": 2772,
+   "dur": 0.9,
+   "voiced": 0.71
+  },
+  "formant_dist": 0.074,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-02-da",
+  "h": "da",
+  "ch": "بُ",
+  "src": "haraka-02-da",
+  "k": 3.84,
+  "short": {
+   "f1": 456,
+   "f2": 934,
+   "dur": 0.66,
+   "voiced": 0.185
+  },
+  "long": {
+   "f1": 449,
+   "f2": 929,
+   "dur": 0.978,
+   "voiced": 0.505
+  },
+  "formant_dist": 0.016,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-24-fa",
+  "h": "fa",
+  "ch": "مَ",
+  "src": "letter-24-snd",
+  "k": 3.61,
+  "short": {
+   "f1": 755,
+   "f2": 1633,
+   "dur": 0.408,
+   "voiced": 0.195
+  },
+  "long": {
+   "f1": 761,
+   "f2": 1666,
+   "dur": 0.715,
+   "voiced": 0.5
+  },
+  "formant_dist": 0.022,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-24-ki",
+  "h": "ki",
+  "ch": "مِ",
+  "src": "haraka-24-ki",
+  "k": 3.37,
+  "short": {
+   "f1": 395,
+   "f2": 1967,
+   "dur": 0.473,
+   "voiced": 0.31
+  },
+  "long": {
+   "f1": 447,
+   "f2": 2032,
+   "dur": 0.916,
+   "voiced": 0.75
+  },
+  "formant_dist": 0.128,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-24-da",
+  "h": "da",
+  "ch": "مُ",
+  "src": "word-13-onset",
+  "k": 3.5,
+  "short": {
+   "f1": 484,
+   "f2": 882,
+   "dur": 0.68,
+   "voiced": 0.285
+  },
+  "long": {
+   "f1": 505,
+   "f2": 826,
+   "dur": 1.11,
+   "voiced": 0.715
+  },
+  "formant_dist": 0.078,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-25-fa",
+  "h": "fa",
+  "ch": "نَ",
+  "src": "letter-25-snd",
+  "k": 3.5,
+  "short": {
+   "f1": 702,
+   "f2": 1798,
+   "dur": 0.432,
+   "voiced": 0.26
+  },
+  "long": {
+   "f1": 732,
+   "f2": 1804,
+   "dur": 0.825,
+   "voiced": 0.65
+  },
+  "formant_dist": 0.042,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-25-ki",
+  "h": "ki",
+  "ch": "نِ",
+  "src": "haraka-25-ki",
+  "k": 3.5,
+  "short": {
+   "f1": 399,
+   "f2": 2751,
+   "dur": 0.418,
+   "voiced": 0.205
+  },
+  "long": {
+   "f1": 421,
+   "f2": 2748,
+   "dur": 0.728,
+   "voiced": 0.51
+  },
+  "formant_dist": 0.054,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-25-da",
+  "h": "da",
+  "ch": "نُ",
+  "src": "haraka-25-da",
+  "k": 3.5,
+  "short": {
+   "f1": 554,
+   "f2": 1169,
+   "dur": 0.402,
+   "voiced": 0.205
+  },
+  "long": {
+   "f1": 568,
+   "f2": 1207,
+   "dur": 0.712,
+   "voiced": 0.51
+  },
+  "formant_dist": 0.041,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-23-fa",
+  "h": "fa",
+  "ch": "لَ",
+  "src": "letter-23-snd",
+  "k": 3.5,
+  "short": {
+   "f1": 786,
+   "f2": 1668,
+   "dur": 0.64,
+   "voiced": 0.265
+  },
+  "long": {
+   "f1": 793,
+   "f2": 1672,
+   "dur": 1.04,
+   "voiced": 0.655
+  },
+  "formant_dist": 0.009,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-23-ki",
+  "h": "ki",
+  "ch": "لِ",
+  "src": "haraka-23-ki",
+  "k": 3.5,
+  "short": {
+   "f1": 435,
+   "f2": 2278,
+   "dur": 0.416,
+   "voiced": 0.23
+  },
+  "long": {
+   "f1": 471,
+   "f2": 2288,
+   "dur": 0.763,
+   "voiced": 0.57
+  },
+  "formant_dist": 0.08,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-23-da",
+  "h": "da",
+  "ch": "لُ",
+  "src": "haraka-23-da",
+  "k": 3.5,
+  "short": {
+   "f1": 447,
+   "f2": 1069,
+   "dur": 0.455,
+   "voiced": 0.245
+  },
+  "long": {
+   "f1": 462,
+   "f2": 1000,
+   "dur": 0.825,
+   "voiced": 0.615
+  },
+  "formant_dist": 0.074,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-10-fa",
+  "h": "fa",
+  "ch": "رَ",
+  "src": "letter-10-snd",
+  "k": 3.43,
+  "short": {
+   "f1": 748,
+   "f2": 1122,
+   "dur": 0.73,
+   "voiced": 0.305
+  },
+  "long": {
+   "f1": 750,
+   "f2": 1070,
+   "dur": 1.178,
+   "voiced": 0.75
+  },
+  "formant_dist": 0.048,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-10-ki",
+  "h": "ki",
+  "ch": "رِ",
+  "src": "haraka-10-ki",
+  "k": 3.5,
+  "short": {
+   "f1": 432,
+   "f2": 2400,
+   "dur": 0.7,
+   "voiced": 0.27
+  },
+  "long": {
+   "f1": 464,
+   "f2": 2395,
+   "dur": 1.107,
+   "voiced": 0.69
+  },
+  "formant_dist": 0.071,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-10-da",
+  "h": "da",
+  "ch": "رُ",
+  "src": "haraka-10-da",
+  "k": 3.5,
+  "short": {
+   "f1": 468,
+   "f2": 1043,
+   "dur": 0.64,
+   "voiced": 0.255
+  },
+  "long": {
+   "f1": 467,
+   "f2": 995,
+   "dur": 1.025,
+   "voiced": 0.64
+  },
+  "formant_dist": 0.047,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-12-fa",
+  "h": "fa",
+  "ch": "سَ",
+  "src": "word-11-onset",
+  "k": 11.24,
+  "short": {
+   "f1": 810,
+   "f2": 1705,
+   "dur": 0.76,
+   "voiced": 0.07
+  },
+  "long": {
+   "f1": 800,
+   "f2": 1695,
+   "dur": 1.202,
+   "voiced": 0.505
+  },
+  "formant_dist": 0.014,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-12-ki",
+  "h": "ki",
+  "ch": "سِ",
+  "src": "haraka-12-ki",
+  "k": 4.38,
+  "short": {
+   "f1": 380,
+   "f2": 2173,
+   "dur": 0.68,
+   "voiced": 0.165
+  },
+  "long": {
+   "f1": 388,
+   "f2": 2875,
+   "dur": 1.018,
+   "voiced": 0.5
+  },
+  "formant_dist": 0.281,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-12-da",
+  "h": "da",
+  "ch": "سُ",
+  "src": "letter-12-snd",
+  "k": 5.08,
+  "short": {
+   "f1": 445,
+   "f2": 877,
+   "dur": 0.472,
+   "voiced": 0.145
+  },
+  "long": {
+   "f1": 441,
+   "f2": 865,
+   "dur": 0.831,
+   "voiced": 0.5
+  },
+  "formant_dist": 0.016,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-20-fa",
+  "h": "fa",
+  "ch": "فَ",
+  "src": "haraka-20-fa",
+  "k": 4.24,
+  "short": {
+   "f1": 776,
+   "f2": 1634,
+   "dur": 0.371,
+   "voiced": 0.17
+  },
+  "long": {
+   "f1": 778,
+   "f2": 1629,
+   "dur": 0.704,
+   "voiced": 0.5
+  },
+  "formant_dist": 0.004,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-20-ki",
+  "h": "ki",
+  "ch": "فِ",
+  "src": "letter-20-snd",
+  "k": 3.5,
+  "short": {
+   "f1": 396,
+   "f2": 2795,
+   "dur": 0.507,
+   "voiced": 0.245
+  },
+  "long": {
+   "f1": 396,
+   "f2": 2805,
+   "dur": 0.877,
+   "voiced": 0.605
+  },
+  "formant_dist": 0.004,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-20-da",
+  "h": "da",
+  "ch": "فُ",
+  "src": "haraka-20-da",
+  "k": 3.5,
+  "short": {
+   "f1": 496,
+   "f2": 893,
+   "dur": 0.48,
+   "voiced": 0.24
+  },
+  "long": {
+   "f1": 496,
+   "f2": 852,
+   "dur": 0.842,
+   "voiced": 0.605
+  },
+  "formant_dist": 0.047,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-08-fa",
+  "h": "fa",
+  "ch": "دَ",
+  "src": "haraka-08-fa",
+  "k": 5.08,
+  "short": {
+   "f1": 802,
+   "f2": 1378,
+   "dur": 0.61,
+   "voiced": 0.145
+  },
+  "long": {
+   "f1": 801,
+   "f2": 1375,
+   "dur": 0.969,
+   "voiced": 0.495
+  },
+  "formant_dist": 0.003,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-08-ki",
+  "h": "ki",
+  "ch": "دِ",
+  "src": "haraka-08-ki",
+  "k": 3.5,
+  "short": {
+   "f1": 413,
+   "f2": 2784,
+   "dur": 0.479,
+   "voiced": 0.25
+  },
+  "long": {
+   "f1": 409,
+   "f2": 2778,
+   "dur": 0.856,
+   "voiced": 0.625
+  },
+  "formant_dist": 0.01,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-08-da",
+  "h": "da",
+  "ch": "دُ",
+  "src": "letter-08-snd",
+  "k": 4.71,
+  "short": {
+   "f1": 516,
+   "f2": 887,
+   "dur": 0.316,
+   "voiced": 0.155
+  },
+  "long": {
+   "f1": 507,
+   "f2": 885,
+   "dur": 0.665,
+   "voiced": 0.505
+  },
+  "formant_dist": 0.018,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-03-fa",
+  "h": "fa",
+  "ch": "تَ",
+  "src": "word-18-onset",
+  "k": 5.74,
+  "short": {
+   "f1": 802,
+   "f2": 1750,
+   "dur": 0.52,
+   "voiced": 0.13
+  },
+  "long": {
+   "f1": 797,
+   "f2": 1743,
+   "dur": 0.895,
+   "voiced": 0.5
+  },
+  "formant_dist": 0.007,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-03-ki",
+  "h": "ki",
+  "ch": "تِ",
+  "src": "letter-03-snd",
+  "k": 5.29,
+  "short": {
+   "f1": 416,
+   "f2": 2577,
+   "dur": 0.368,
+   "voiced": 0.14
+  },
+  "long": {
+   "f1": 403,
+   "f2": 2583,
+   "dur": 0.732,
+   "voiced": 0.505
+  },
+  "formant_dist": 0.032,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-03-da",
+  "h": "da",
+  "ch": "تُ",
+  "src": "haraka-03-da",
+  "k": 3.5,
+  "short": {
+   "f1": 434,
+   "f2": 899,
+   "dur": 0.651,
+   "voiced": 0.23
+  },
+  "long": {
+   "f1": 431,
+   "f2": 884,
+   "dur": 0.999,
+   "voiced": 0.57
+  },
+  "formant_dist": 0.018,
+  "heard": "u",
+  "ok": true
+ },
+ {
+  "id": "madd-05-fa",
+  "h": "fa",
+  "ch": "جَ",
+  "src": "letter-05-snd",
+  "k": 5.51,
+  "short": {
+   "f1": 748,
+   "f2": 1732,
+   "dur": 0.442,
+   "voiced": 0.135
+  },
+  "long": {
+   "f1": 752,
+   "f2": 1727,
+   "dur": 0.812,
+   "voiced": 0.5
+  },
+  "formant_dist": 0.006,
+  "heard": "a",
+  "ok": true
+ },
+ {
+  "id": "madd-05-ki",
+  "h": "ki",
+  "ch": "جِ",
+  "src": "haraka-05-ki",
+  "k": 3.72,
+  "short": {
+   "f1": 371,
+   "f2": 2242,
+   "dur": 0.486,
+   "voiced": 0.19
+  },
+  "long": {
+   "f1": 373,
+   "f2": 2041,
+   "dur": 0.799,
+   "voiced": 0.5
+  },
+  "formant_dist": 0.094,
+  "heard": "i",
+  "ok": true
+ },
+ {
+  "id": "madd-05-da",
+  "h": "da",
+  "ch": "جُ",
+  "src": "haraka-05-da",
+  "k": 3.96,
+  "short": {
+   "f1": 478,
+   "f2": 1023,
+   "dur": 0.515,
+   "voiced": 0.18
+  },
+  "long": {
+   "f1": 481,
+   "f2": 994,
+   "dur": 0.838,
+   "voiced": 0.5
+  },
+  "formant_dist": 0.029,
+  "heard": "u",
+  "ok": true
+ }
+]
