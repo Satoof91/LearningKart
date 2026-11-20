@@ -41,7 +41,9 @@ export const morphOf = (W, v) => enWord(W.say.slice(0, W.at) + v + W.say.slice(W
 // the house mascots: the animals that "sing" each vowel
 export const MASCOT = { a: 'cat', e: 'hen', i: 'pig', o: 'dog', u: 'bug' };
 export const VOWELS = ['a', 'e', 'i', 'o', 'u'];
-export const VOWEL_LINES = { find: 'Find the singers!', chant: 'A, E, I, O, U!' };
+export const VOWEL_LINES = { find: 'Find the singers!', chant: 'A, E, I, O, U!', intro: 'These are the vowels. They are the singers!', inside: 'Every word has a singer inside!' };
+// the madd intro (Arabic, ar-QA-AmalNeural like the math questions; tools/voice-qa/vowel_intro_ar.py)
+export const MADD_LINES = { short: 'هَذَا صَوْتٌ قَصِير', alef: 'الأَلِفُ تَمُدُّ الصَّوْت', waw: 'الوَاوُ تَمُدُّ الصَّوْت', yaa: 'اليَاءُ تَمُدُّ الصَّوْت', letters: 'هَذِهِ حُرُوفُ المَدِّ: أَلِف، وَاو، يَاء' };
 
 // Vowel houses: which houses stand, and from level 4 the vowel letter under each mascot
 const HOUSES = [['a', 'o'], ['i', 'u'], ['a', 'o', 'u'], ['e', 'i', 'o'], ['a', 'e', 'u'], ['a', 'i', 'o', 'u'], ['a', 'e', 'i', 'o', 'u'], ['a', 'e', 'i', 'o', 'u'], ['a', 'e', 'i', 'o', 'u'], ['a', 'e', 'i', 'o', 'u']];
@@ -193,6 +195,7 @@ export function vowelVoiceLines() {
   return [
     ...maddLines().map(s => ({ id: s.id, text: s.text, note: `مد طويل ${s.ch} (المقطع القصير ممدوداً)` })),
     ...EN_NEW_WORDS.map(w => ({ id: `en-vword-${w}`, text: w, note: `word ${w.toUpperCase()}`, lang: 'en' })),
-    ...Object.entries(VOWEL_LINES).map(([k, t]) => ({ id: `en-vowel-${k}`, text: t, note: 'vowel games', lang: 'en' }))
+    ...Object.entries(VOWEL_LINES).map(([k, t]) => ({ id: `en-vowel-${k}`, text: t, note: 'vowel games', lang: 'en' })),
+    ...Object.entries(MADD_LINES).map(([k, t]) => ({ id: `madd-intro-${k}`, text: t, note: 'شرح المد (المقدمة)' }))
   ];
 }

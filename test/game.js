@@ -205,6 +205,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('subtraction', JSON.stringify(sub), sub.stars === 2 && sub.errs === 1 && sub.addKept === 2 && !sub.unrecorded.length && sub.chips.split(',').length === 3 ? 'OK' : 'SUBTRACTION WRONG');
   // vowel games: English houses / swap / choir, Arabic caterpillar / train / baskets. One wrong tap, then the right
   // answers (every singer in the choir); every spoken line must be a recorded clip
+  // the short lesson before the first vowel game of a language: it starts on its own, skip ends it, the game follows
+  for (const [kind, lang] of [['houses', 'en'], ['madd', 'ar']]) {
+    await p.evaluate(([kind, lang]) => { const L = window.__lk; L.Store.data.seen.push('guide:' + kind); L.startLevel(kind, 0, lang); }, [kind, lang]);
+    await wait(2500); await p.screenshot({ path: `${OUT}/47-lesson-${lang}.png` });
+    const on = await p.evaluate(() => window.__lk.introState().on);
+    await p.click('#vgiskip', { force: true });
+    await p.waitForFunction(() => !window.__lk.introState().on && !window.__lk.vg.busy, null, { timeout: 30000 });
+    const ls = await p.evaluate(lang => ({ seen: window.__lk.Store.data.seen.includes('intro:vowels-' + lang), answers: document.querySelectorAll('#vgpick [data-k]').length }), lang);
+    console.log('lesson', lang, on, JSON.stringify(ls), on && ls.seen && ls.answers > 0 ? 'OK' : 'LESSON WRONG');
+  }
   for (const kind of ['houses', 'swap', 'choir', 'madd', 'train', 'baskets']) {
     const lang = ['houses', 'swap', 'choir'].includes(kind) ? 'en' : 'ar';
     await p.evaluate(([kind, lang]) => { const L = window.__lk; window.__said.length = 0; L.Store.data.seen.push('guide:' + kind); L.Store.data[kind].fill(0); L.startLevel(kind, 1, lang); }, [kind, lang]);

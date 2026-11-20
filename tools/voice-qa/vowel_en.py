@@ -8,7 +8,8 @@ from faster_whisper import WhisperModel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'assets', 'voice')
-LINES = [(f'en-vword-{w}', w) for w in ['cap', 'bag', 'pan', 'pen', 'pin', 'fish']] + [('en-vowel-find', 'Find the singers!'), ('en-vowel-chant', 'A, E, I, O, U!')]
+LINES = [(f'en-vword-{w}', w) for w in ['cap', 'bag', 'pan', 'pen', 'pin', 'fish']] + [('en-vowel-find', 'Find the singers!'), ('en-vowel-chant', 'A, E, I, O, U!'),
+         ('en-vowel-intro', 'These are the vowels. They are the singers!'), ('en-vowel-inside', 'Every word has a singer inside!')]
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
 def norm(s): return re.sub(r'[^a-z ]', ' ', s.lower()).split()
 def ok(id, text, heard):
@@ -23,7 +24,10 @@ async def gen(t, rate, path):
 def main():
     model = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=4)
     pad = np.zeros(8000, np.float32); rep = []
+    import sys
+    only = set(sys.argv[1].split(',')) if len(sys.argv) > 1 else None
     for id, t in LINES:
+        if only and id not in only: continue
         path = os.path.join(OUT, id + '.mp3'); row = {'id': id, 'text': t}
         for rate in ['+0%', '-10%', '+5%']:
             asyncio.run(gen(t, rate, path))
@@ -32,6 +36,8 @@ def main():
             row.update(rate=rate, heard=heard, ok=ok(id, t, heard))
             if row['ok']: break
         rep.append(row); print(id, row['rate'], 'OK ' if row['ok'] else 'BAD', repr(heard), flush=True)
-    json.dump(rep, open(os.path.join(HERE, 'vowel-en.json'), 'w', encoding='utf-8'), indent=1)
+    rp = os.path.join(HERE, 'vowel-en.json')
+    if only and os.path.exists(rp): done = {r['id']: r for r in rep}; rep = [done.pop(r['id'], r) for r in json.load(open(rp, encoding='utf-8'))] + list(done.values())
+    json.dump(rep, open(rp, 'w', encoding='utf-8'), indent=1)
     print(sum(r['ok'] for r in rep), '/', len(rep), 'passed')
 if __name__ == '__main__': main()

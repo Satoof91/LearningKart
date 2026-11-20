@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
 import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
 import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
-import { initVowelGames, startVowel, vowelState, vowelAnswer } from './vgames.js';
+import { initVowelGames, startVowel, vowelState, vowelAnswer, introState } from './vgames.js';
 import { STREET, ORCHARD, bgUrl } from './boardbg.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
 import { mathLevel, mathLevels } from './addition.js';
@@ -1251,7 +1251,7 @@ function prepBoard(kind, index, mode) {
 }
 initVowelGames({
   S, TR: () => TR, ui, thumb, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap,
-  guide: { handTo, setHelp, start: guideStart, run: () => guideRun, done: guideDone }
+  guide: { handTo, setHelp, start: guideStart, run: () => guideRun, done: guideDone, off: guideOff }
 });
 
 // ---------- title + garage ----------
@@ -1666,6 +1666,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, vowelAnswer, startVowel, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

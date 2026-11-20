@@ -54,5 +54,19 @@
   "rate": "+0%",
   "heard": "A-E-I-O-U",
   "ok": true
+ },
+ {
+  "id": "en-vowel-intro",
+  "text": "These are the vowels. They are the singers!",
+  "rate": "+0%",
+  "heard": "These are the vowels. They are the singers.",
+  "ok": true
+ },
+ {
+  "id": "en-vowel-inside",
+  "text": "Every word has a singer inside!",
+  "rate": "+0%",
+  "heard": "Every word has a singer inside.",
+  "ok": true
  }
 ]
