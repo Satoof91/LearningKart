@@ -5191,6 +5191,26 @@
     "lang": "en"
   },
   {
+    "id": "mul-ar-2-0",
+    "text": "اثْنَان، ضَرْب، صِفْر، يُسَاوِي؟",
+    "note": "سؤال ضرب"
+  },
+  {
+    "id": "mul-ar-3-0",
+    "text": "ثَلَاثَة، ضَرْب، صِفْر، يُسَاوِي؟",
+    "note": "سؤال ضرب"
+  },
+  {
+    "id": "mul-ar-4-0",
+    "text": "أَرْبَعَة، ضَرْب، صِفْر، يُسَاوِي؟",
+    "note": "سؤال ضرب"
+  },
+  {
+    "id": "mul-ar-5-0",
+    "text": "خَمْسَة، ضَرْب، صِفْر، يُسَاوِي؟",
+    "note": "سؤال ضرب"
+  },
+  {
     "id": "mul-ar-1-1",
     "text": "وَاحِد، ضَرْب، وَاحِد، يُسَاوِي؟",
     "note": "سؤال ضرب"
@@ -5717,6 +5737,66 @@
     "note": "الضرب"
   },
   {
+    "id": "mul-line-ar-t2",
+    "text": "الضَّرْبُ فِي اثْنَيْن: العَدَدُ وَتَوْأَمُه.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t10",
+    "text": "الضَّرْبُ فِي عَشَرَة: نَضَعُ صِفْرًا بَعْدَ العَدَد.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t5",
+    "text": "الضَّرْبُ فِي خَمْسَة: نِصْفُ الضَّرْبِ فِي عَشَرَة.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t1",
+    "text": "سَلَّةٌ وَاحِدَة: هُوَ العَدَدُ نَفْسُه.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t0",
+    "text": "السِّلَالُ الفَارِغَةُ لَيْسَ فِيهَا شَيْء. الضَّرْبُ فِي صِفْرٍ يُسَاوِي صِفْرًا.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t3",
+    "text": "الضَّرْبُ فِي ثَلَاثَة: نُضَاعِفُ العَدَد، ثُمَّ نَزِيدُ مَجْمُوعَة.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t4",
+    "text": "الضَّرْبُ فِي أَرْبَعَة: نُضَاعِفُ العَدَد، ثُمَّ نُضَاعِفُهُ مَرَّةً أُخْرَى.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t9",
+    "text": "الضَّرْبُ فِي تِسْعَة: عَشْرُ مَجْمُوعَات، ثُمَّ نَحْذِفُ مَجْمُوعَة.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t6",
+    "text": "الضَّرْبُ فِي سِتَّة: خَمْسُ مَجْمُوعَات، وَمَجْمُوعَةٌ أُخْرَى.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t7",
+    "text": "الضَّرْبُ فِي سَبْعَة: خَمْسُ مَجْمُوعَات، وَمَجْمُوعَتَانِ.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-t8",
+    "text": "الضَّرْبُ فِي ثَمَانِيَة: نُضَاعِف، ثُمَّ نُضَاعِف، ثُمَّ نُضَاعِف.",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-miss",
+    "text": "مَا العَدَدُ النَّاقِص؟",
+    "note": "الضرب"
+  },
+  {
     "id": "mul-line-en-all",
     "text": "How many apples are there in all?",
     "note": "multiplication",
@@ -5737,6 +5817,78 @@
   {
     "id": "mul-line-en-turn",
     "text": "Turn the garden. It is still the same!",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t2",
+    "text": "Times two is a double: the number and its twin.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t10",
+    "text": "Times ten: just put a zero behind the number.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t5",
+    "text": "Times five is half of times ten.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t1",
+    "text": "One basket: it is just the number itself.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t0",
+    "text": "Empty baskets hold nothing. Times zero is always zero.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t3",
+    "text": "Times three: double it, then add one more group.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t4",
+    "text": "Times four: double it, then double again.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t9",
+    "text": "Times nine: take ten groups, then take one group away.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t6",
+    "text": "Times six: five groups, and one more group.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t7",
+    "text": "Times seven: five groups, and two more groups.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-t8",
+    "text": "Times eight: double, double, and double again.",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-miss",
+    "text": "Which number is missing?",
     "note": "multiplication",
     "lang": "en"
   }

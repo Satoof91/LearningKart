@@ -1273,6 +1273,34 @@
   "ok": true
  },
  {
+  "id": "mul-ar-2-0",
+  "text": "اثْنَان، ضَرْب، صِفْر، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب صفر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-0",
+  "text": "ثَلَاثَة، ضَرْب، صِفْر، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب صفر يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-0",
+  "text": "أَرْبَعَة، ضَرْب، صِفْر، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "4 ضرب 0 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-0",
+  "text": "خَمْسَة، ضَرْب، صِفْر، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "خمسة ضرب صفر يسوي",
+  "ok": true
+ },
+ {
   "id": "mul-ar-1-1",
   "text": "وَاحِد، ضَرْب، وَاحِد، يُسَاوِي؟",
   "rate": "-15%",
@@ -2008,6 +2036,90 @@
   "ok": true
  },
  {
+  "id": "mul-line-ar-t2",
+  "text": "الضَّرْبُ فِي اثْنَيْن: العَدَدُ وَتَوْأَمُه.",
+  "rate": "-15%",
+  "heard": "الضرب في اثنين العدد وتوأمه",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t10",
+  "text": "الضَّرْبُ فِي عَشَرَة: نَضَعُ صِفْرًا بَعْدَ العَدَد.",
+  "rate": "-15%",
+  "heard": "الضرب في عشر نضع صفرا بعد العدد",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t5",
+  "text": "الضَّرْبُ فِي خَمْسَة: نِصْفُ الضَّرْبِ فِي عَشَرَة.",
+  "rate": "-15%",
+  "heard": "الضرب في 5، نصف الضرب في 10",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t1",
+  "text": "سَلَّةٌ وَاحِدَة: هُوَ العَدَدُ نَفْسُه.",
+  "rate": "-15%",
+  "heard": "سلة واحد هو العدد نفسه",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t0",
+  "text": "السِّلَالُ الفَارِغَةُ لَيْسَ فِيهَا شَيْء. الضَّرْبُ فِي صِفْرٍ يُسَاوِي صِفْرًا.",
+  "rate": "-15%",
+  "heard": "السلال الفارغة ليس فيها شيء الضرب في صفر يساوي صفرا",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t3",
+  "text": "الضَّرْبُ فِي ثَلَاثَة: نُضَاعِفُ العَدَد، ثُمَّ نَزِيدُ مَجْمُوعَة.",
+  "rate": "-15%",
+  "heard": "الضرب في ثلاث نضاعف العدد ثم نزيد مجموعة",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t4",
+  "text": "الضَّرْبُ فِي أَرْبَعَة: نُضَاعِفُ العَدَد، ثُمَّ نُضَاعِفُهُ مَرَّةً أُخْرَى.",
+  "rate": "-15%",
+  "heard": "الضرب في أربعة نضاعف العدد ثم نضاعفه مرة أخرى",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t9",
+  "text": "الضَّرْبُ فِي تِسْعَة: عَشْرُ مَجْمُوعَات، ثُمَّ نَحْذِفُ مَجْمُوعَة.",
+  "rate": "-15%",
+  "heard": "الضرب في 9، 10 مجموعات، ثم نحذف مجموعة.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t6",
+  "text": "الضَّرْبُ فِي سِتَّة: خَمْسُ مَجْمُوعَات، وَمَجْمُوعَةٌ أُخْرَى.",
+  "rate": "-15%",
+  "heard": "الضرب في ستة خمس مجموعات ومجموعة أخرى",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t7",
+  "text": "الضَّرْبُ فِي سَبْعَة: خَمْسُ مَجْمُوعَات، وَمَجْمُوعَتَانِ.",
+  "rate": "-15%",
+  "heard": "الضرب في سبع خمس مجموعات ومجموعتان",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-t8",
+  "text": "الضَّرْبُ فِي ثَمَانِيَة: نُضَاعِف، ثُمَّ نُضَاعِف، ثُمَّ نُضَاعِف.",
+  "rate": "-15%",
+  "heard": "الضرب في ثماني نضاعف ثم نضاعف ثم نضاع",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-miss",
+  "text": "مَا العَدَدُ النَّاقِص؟",
+  "rate": "-15%",
+  "heard": "ما العدد الناقص",
+  "ok": true
+ },
+ {
   "id": "mul-line-en-all",
   "text": "How many apples are there in all?",
   "rate": "+0%",
@@ -2033,6 +2145,90 @@
   "text": "Turn the garden. It is still the same!",
   "rate": "+0%",
   "heard": "Turn the garden. It is still the same.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t2",
+  "text": "Times two is a double: the number and its twin.",
+  "rate": "+0%",
+  "heard": "Times two is a double, the number and its twin.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t10",
+  "text": "Times ten: just put a zero behind the number.",
+  "rate": "+0%",
+  "heard": "times 10, just put a zero behind the number.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t5",
+  "text": "Times five is half of times ten.",
+  "rate": "+0%",
+  "heard": "Times 5 is half of times 10.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t1",
+  "text": "One basket: it is just the number itself.",
+  "rate": "+0%",
+  "heard": "One basket, it is just the number itself.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t0",
+  "text": "Empty baskets hold nothing. Times zero is always zero.",
+  "rate": "+0%",
+  "heard": "Empty baskets hold nothing. Time zero is always zero.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t3",
+  "text": "Times three: double it, then add one more group.",
+  "rate": "+0%",
+  "heard": "times three, double it, then add one more group.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t4",
+  "text": "Times four: double it, then double again.",
+  "rate": "+0%",
+  "heard": "Times 4, double it, then double again.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t9",
+  "text": "Times nine: take ten groups, then take one group away.",
+  "rate": "+0%",
+  "heard": "times 9, take 10 groups, then take one group away.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t6",
+  "text": "Times six: five groups, and one more group.",
+  "rate": "+0%",
+  "heard": "Times six, five groups, and one more group.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t7",
+  "text": "Times seven: five groups, and two more groups.",
+  "rate": "+0%",
+  "heard": "Times 7, 5 groups, and 2 more groups.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-t8",
+  "text": "Times eight: double, double, and double again.",
+  "rate": "+0%",
+  "heard": "Times 8, double, double, and double again.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-miss",
+  "text": "Which number is missing?",
+  "rate": "+0%",
+  "heard": "Which number is missing?",
   "ok": true
  }
 ]

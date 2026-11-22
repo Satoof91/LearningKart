@@ -4,8 +4,11 @@
 //   - a right answer is always counted group by group, with the running total said aloud («٢، ٤، ٦»): skip counting
 //   - after two wrong taps the picture is counted aloud and the answer pulses (the level then gives fewer stars)
 //   - a question that was missed comes back once at the end of the level
+//   - the table levels (8-18) open with a short lesson of the table's trick (once; ⏭ skips it, 📖 plays it again), and
+//     their picture fades: shown, then faded, then numbers only (💡 brings it back). The picture is worked out with
+//     the trick, written step by step next to it («٤ + ٤ = ٨», then «٨ + ٤ = ١٢»)
 // a × b always reads «a groups of b»: a baskets of b apples, a jumps of b, a rows of b.
-import { mulLevel, MUL_LINES, MUL_WORDS, ROAD_JUMPS, mulQuestion, numSay } from './mult.js';
+import { mulLevel, mulTrick, MUL_LINES, MUL_WORDS, ROAD_JUMPS, mulQuestion, numSay } from './mult.js';
 import { MATH_WORDS } from './data.js';
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
@@ -24,23 +27,26 @@ const say = n => numSay(lang(), n);
 // the help line is interface text: its numbers follow the interface language, not the track
 const UD = n => (X.ui().dir === 'rtl' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n));
 // the apple size: as big as the screen allows for `across` apples side by side and `rows` apples high (at most `vh`)
-const fit = (vh, across, rows) => Math.max(14, Math.min(innerHeight * vh / 100, innerWidth * 0.8 / across, innerHeight * 0.36 / rows)) + 'px';
+const fit = (vh, across, rows, min = 14) => Math.max(min, Math.min(innerHeight * vh / 100, innerWidth * 0.8 / across, innerHeight * 0.36 / rows)) + 'px';
 const QM = () => (lang() === 'ar' ? '؟' : '?');
 const ansEl = () => q(`#mgans [data-n="${R().ans}"]`);
 const group = k => q(`.mgp[data-g="${k}"]`);
 const clearLit = () => document.querySelectorAll('#mg .lit').forEach(e => e.classList.remove('lit'));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// the written fact «٣ × ٤ = ؟» (or with its answer)
+// the written fact «٣ × ٤ = ؟» (or with its answer), and the one with a number missing «٣ × ؟ = ١٢»
 const fact = (a, b, ans) => `<span class="n" id="mgA">${D(a)}</span><span class="op" id="mgX">×</span><span class="n" id="mgB">${D(b)}</span><span class="op" id="mgE">=</span>`
   + `<span class="q${ans != null ? ' done' : ''}" id="mgQ">${ans != null ? D(ans) : QM()}</span>`;
+const factMiss = (a, total) => `<span class="n" id="mgA">${D(a)}</span><span class="op" id="mgX">×</span><span class="q" id="mgQ">${QM()}</span><span class="op" id="mgE">=</span><span class="n" id="mgT">${D(total)}</span>`;
+// one piece of a written step: a number, a sign, or a number with the zero that ×10 puts behind it
+const tok = t => (typeof t === 'string' ? `<i>${t}</i>` : t.z != null ? `<b>${D(t.z)}<em>${D(0)}</em></b>` : `<b>${D(t)}</b>`);
 
-// ---------- the three pictures: how a groups of b look, and what lights up when group k is counted ----------
+// ---------- the pictures: how a groups of b look, and what lights up when group (or step) k is counted ----------
 const GAMES = {
   baskets: {
     render(a, b) {
-      const cols = b <= 3 ? b : b === 4 ? 2 : 3;
-      $('mgstage').innerHTML = `<div class="mbks enter" style="font-size:${fit(9, a * (cols + 1.3), Math.ceil(b / cols) * 1.15)}">${Array.from({ length: a }, (_, i) => `<div class="mbk mgp" data-g="${i}"><div class="in" style="--c:${cols}">${'<span>🍎</span>'.repeat(b)}</div><b class="tot"></b></div>`).join('')}</div>`;
+      const cols = b <= 3 ? Math.max(b, 1) : b === 4 ? 2 : 3;
+      $('mgstage').innerHTML = `<div class="mbks enter" style="font-size:${fit(9, a * (cols + 1.3), Math.max(1, Math.ceil(b / cols)) * 1.15)}">${Array.from({ length: a }, (_, i) => `<div class="mbk mgp" data-g="${i}"><div class="in" style="--c:${cols}">${'<span>🍎</span>'.repeat(b)}</div><b class="tot"></b></div>`).join('')}</div>`;
     },
     step(k, a, b) { const el = group(k - 1); clearLit(); el.classList.add('lit', 'on'); el.querySelector('.tot').textContent = D(k * b); },
     spot: k => group(k - 1)
@@ -83,6 +89,33 @@ const GAMES = {
       setTimeout(() => { clearLit(); t.classList.remove('hid'); t.classList.add('lit'); }, 450);
     },
     spot: (k, a, b) => q(`.tk[data-n="${k * b}"] b`)
+  },
+  // a table fact with its trick: the groups (rows up to five, columns beyond) in the colours of the trick's parts, and
+  // next to them the steps of the trick, written one by one as they are said
+  table: {
+    render(a, b, r) {
+      const tr = G.trick = mulTrick(a, b, r && r.miss), n = tr.groups, cols = n > 5;
+      const edges = tr.plain ? [] : tr.steps.map(s => s.lit).filter(e => e && e < n), part = i => edges.filter(e => e <= i).length;
+      $('mgstage').innerHTML = `<div class="mtab${r && r.pic === 'fade' && !G.picOn ? ' faded' : ''}"><div class="mgd enter${cols ? ' cols' : ''}" style="font-size:${fit(8, (cols ? n : b) * 1.3 + 5, (cols ? b : n) * 1.25, 9)}">`
+        + Array.from({ length: n }, (_, i) => `<div class="mgr mgp p${part(i) % 3}${i && part(i) !== part(i - 1) ? ' gap' : ''}" data-g="${i}">${'<span>🍎</span>'.repeat(b)}</div>`).join('')
+        + `</div><div class="mtr">${tr.plain ? '<div class="st"></div>' : tr.steps.map(s => `<div class="st">${s.tok.map(tok).join('')}</div>`).join('')}</div></div>`;
+    },
+    steps: () => G.trick.steps.length,
+    sayOf: k => G.trick.steps[k - 1].say,
+    ms: () => (G.trick.plain ? 800 : 1300),
+    step(k) {
+      const s = G.trick.steps[k - 1], rows = [...document.querySelectorAll('#mg .mgr')], chips = document.querySelectorAll('#mg .mtr .st');
+      clearLit();
+      if (k === 1) { rows.forEach(e => e.classList.remove('on', 'gone')); chips.forEach(c => c.classList.remove('on', 'now')); }
+      if (s.keep) rows.forEach((e, i) => e.classList.add(i < s.keep ? 'lit' : 'gone'));
+      else if (s.lit) rows.forEach((e, i) => { if (i < s.lit && !e.classList.contains('on')) e.classList.add('on', 'lit'); });
+      else rows.forEach(e => e.classList.add('lit'));
+      // counting a plain garden keeps one chip with the running total; a trick writes a new line per step
+      const chip = chips[G.trick.plain ? 0 : k - 1];
+      if (G.trick.plain) chip.innerHTML = s.tok.map(tok).join('');
+      chips.forEach(c => c.classList.remove('now')); chip.classList.add('on', 'now');
+    },
+    spot: () => q('.mgd')
   }
 };
 
@@ -91,38 +124,59 @@ export function initMulGames(helpers) {
   $('mgback').addEventListener('click', () => { Sound.click(); X.toMap(); });
   $('mgguide').addEventListener('click', () => { if (!G || G.busy || G.done) return; Sound.init(); Sound.click(); G.guide = true; guide(); });
   $('mgans').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) tap(+b.dataset.n, b); });
+  // 💡 brings the picture back (the trick is not played: that is what two wrong taps do)
+  $('mgpic').addEventListener('click', () => { if (!G || G.busy || G.done) return; Sound.init(); Sound.click(); showPic(); });
+  // ⏭ ends the lesson, 📖 plays it again
+  $('mgskip').addEventListener('click', () => { if (!G || !G.inLesson) return; Sound.click(); G.les++; Voice.stop(); });
+  $('mgbook').addEventListener('click', () => { if (!G || G.busy || G.done || !G.lv.demo) return; Sound.init(); Sound.click(); const run = G.run; lesson(run).then(on => { if (on) round(); }); });
   addEventListener('resize', () => { if (G && !G.done && X.S.mode === 'mg' && G.lv.game === 'jumps') GAMES.jumps.layout(); });
 }
 
 export function startMul(index) {
   X.prepBoard('mul', index, 'mg');
   const lv = mulLevel(index);
-  G = { lv, round: 0, errs: 0, assisted: 0, wrongNow: 0, extra: 0, busy: false, done: false, guide: !Store.data.seen.includes('guide:mul-' + lv.game), run: (G ? G.run : 0) + 1, lastPraise: -1, view: null, at: 0 };
+  G = { index, lv, round: 0, errs: 0, assisted: 0, wrongNow: 0, extra: 0, streak: 0, busy: false, done: false, guide: !Store.data.seen.includes('guide:mul-' + lv.game), run: (G ? G.run : 0) + 1, les: 0, inLesson: false, picOn: true, lastPraise: -1, view: null, trick: null, at: 0 };
   const mg = $('mg'), rtl = lang() === 'ar';
-  mg.dataset.game = lv.game; mg.classList.toggle('en', !rtl);
+  mg.dataset.game = lv.game; mg.classList.toggle('en', !rtl); mg.classList.remove('lesson', 'nopic'); mg.classList.toggle('four', !!lv.four);
+  $('mgbook').classList.toggle('hidden', !lv.demo); $('mgstreak').className = '';
   $('mgeq').dir = $('mgstage').dir = rtl ? 'rtl' : 'ltr'; $('mghelp').dir = X.ui().dir;
   X.showScreen('mg');
   Sound.startMusic();
-  round();
+  const run = G.run;
+  // a table level starts with the lesson of its trick (once)
+  if (lv.demo && !Store.data.seen.includes(lessonKey())) lesson(run).then(on => { if (on) round(); });
+  else round();
 }
 export const mulState = () => G;
 export const mulAnswer = () => ansEl(); // the test hook taps the right answer
 
-const help = () => { const { a, b } = G.view; X.guide.setHelp('mghelp', X.ui().mhint[G.lv.game](UD(a), UD(b)), false); };
-function show(a, b, r) { G.view = { a, b }; GAMES[G.lv.game].render(a, b, r); help(); }
+const hintOf = () => { const r = R(), { a, b } = G.view, h = X.ui().mhint; return !G.inLesson && r && r.miss ? h.miss(UD(a), UD(r.total)) : h[G.lv.game](UD(a), UD(b)); };
+const help = () => X.guide.setHelp('mghelp', hintOf(), false);
+// draw a groups of b (a table level without its picture only remembers them)
+function show(a, b, r, draw = true) {
+  G.view = { a, b };
+  if (draw) GAMES[G.lv.game].render(a, b, r); else $('mgstage').innerHTML = '';
+  $('mg').classList.toggle('nopic', !G.inLesson && G.lv.game === 'table' && !G.picOn);
+  help();
+}
+// the picture of a table level comes back, at full strength
+function showPic() { if (G.picOn) return; G.picOn = true; const r = R(); show(r.g, r.s, r); }
 
 async function round() {
   const r = R(), run = G.run, lv = G.lv, L = MUL_LINES[lang()];
   $('mgprog').innerHTML = lv.rounds.map((_, i) => `<i class="${i < G.round ? 'on' : i === G.round ? 'now' : ''}"></i>`).join('');
   G.wrongNow = 0; G.busy = true; r.counted = false;
-  show(r.g, r.s, r);
+  G.picOn = lv.game !== 'table' || r.pic === 'show';
+  show(r.g, r.s, r, lv.game !== 'table' || r.pic !== 'hide');
   const eq = $('mgeq'); eq.className = '';
   // levels 1-2 have no written sum yet (only «؟ 🍎»); level 3 writes the adding that will fold into ×
-  if (lv.game === 'baskets' && !lv.fold) eq.innerHTML = `<span class="q" id="mgQ">${QM()}</span><span class="ic">🍎</span>`;
+  if (lv.game === 'baskets' && !lv.fold && !lv.ones) eq.innerHTML = `<span class="q" id="mgQ">${QM()}</span><span class="ic">🍎</span>`;
   else if (lv.fold) eq.innerHTML = `<span class="adds">${Array(r.g).fill(`<span class="n">${D(r.s)}</span>`).join('<span class="op">+</span>')}</span><span class="op">=</span><span class="q" id="mgQ">${QM()}</span>`;
+  else if (r.miss) eq.innerHTML = factMiss(r.g, r.total);
   else eq.innerHTML = fact(r.g, r.s, lv.turn && r.type === 'ask' ? r.ans : null);
   $('mgans').innerHTML = r.choices.map(n => `<button data-n="${n}">${D(n)}</button>`).join('');
-  if (lv.game === 'baskets') await Voice.say(L.all);
+  if (lv.game === 'baskets' && !lv.ones) await Voice.say(L.all);
+  else if (r.miss) await Voice.say(L.miss);
   else if (lv.turn && r.type === 'ask') {
     // a fact the child has just met, then the garden turns: the same apples, so what is the turned fact?
     await sayFact(r.g, r.s, run, r.ans); if (!live(run)) return;
@@ -141,7 +195,7 @@ async function round() {
 
 // «three times four equals» (and the answer when it is known), each part lighting up while it is said
 async function sayFact(a, b, run, ans) {
-  const els = ['mgA', 'mgX', 'mgB', 'mgE'].map($), line = mulQuestion(a, b);
+  const els = [$('mgA'), $('mgX'), $('mgB') || $('mgQ'), $('mgE')], line = mulQuestion(a, b);
   const flash = async (el, ms, said) => { el.classList.add('say'); await Promise.all([said, X.sleep(ms)]); el.classList.remove('say'); };
   if (lang() === 'ar' && Voice.hasClip(line)) {
     // Arabic: one natural sentence «ثَلَاثَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟»
@@ -154,18 +208,18 @@ async function sayFact(a, b, run, ans) {
     const parts = [[els[0], say(a)], ...(en ? [[els[1], MUL_WORDS.en.times]] : []), [els[2], say(b)], ...(en ? [[els[3], MATH_WORDS.en.equals]] : [])];
     for (const [el, t] of parts) { if (!live(run)) return; await flash(el, el.classList.contains('op') ? 200 : 380, Voice.say(t)); }
   }
-  if (ans != null && live(run)) await flash($('mgQ'), 500, Voice.say(say(ans)));
+  if (ans != null && live(run)) await flash($('mgT') || $('mgQ'), 500, Voice.say(say(ans)));
 }
 
-// count the picture group by group, saying the running total: «٤، ٨، ١٢»
-async function count(run) {
-  const { a, b } = G.view, game = GAMES[G.lv.game];
-  for (let k = 1; k <= a; k++) {
-    if (!live(run)) return false;
+// count the picture group by group, saying the running total: «٤، ٨، ١٢» (a table picture: step by step of its trick)
+async function count(run, ok = () => live(run)) {
+  const { a, b } = G.view, game = GAMES[G.lv.game], n = game.steps ? game.steps() : a, ms = game.ms ? game.ms() : 750;
+  for (let k = 1; k <= n; k++) {
+    if (!ok()) return false;
     game.step(k, a, b); Sound.count(k - 1);
-    await Promise.all([Voice.say(say(k * b)), X.sleep(750)]);
+    await Promise.all([Voice.say(say(game.sayOf ? game.sayOf(k) : k * b)), X.sleep(ms)]);
   }
-  return live(run);
+  return ok();
 }
 
 // the garden turns a quarter: a rows of b become b rows of a, and the written fact turns with it
@@ -181,16 +235,46 @@ async function turn(run, line) {
   await X.sleep(400);
 }
 
+// ---------- the lesson of a table: its trick said once, then shown on one small fact ----------
+const lessonKey = () => 'lesson:mul-' + (G.index + 1);
+async function lesson(run) {
+  const lv = G.lv, mg = $('mg'), my = ++G.les, ok = () => live(run) && my === G.les, L = MUL_LINES[lang()];
+  G.busy = true; G.inLesson = true; X.guide.off(); mg.classList.add('lesson');
+  $('mgprog').innerHTML = ''; $('mgans').innerHTML = '';
+  for (const [a, b, key] of lv.demo) {
+    if (!ok()) break;
+    G.picOn = true; show(a, b, {});
+    const eq = $('mgeq'); eq.className = ''; eq.innerHTML = fact(a, b, null);
+    await Voice.say(L[key || 't' + a]); if (!ok()) break;
+    await X.sleep(300);
+    if (!await count(run, ok)) break;
+    clearLit(); $('mgQ').textContent = D(a * b); $('mgQ').classList.add('done');
+    await sayFact(a, b, run, a * b); if (!ok()) break;
+    await X.sleep(900);
+  }
+  if (!live(run)) return false;
+  G.inLesson = false; mg.classList.remove('lesson');
+  if (!Store.data.seen.includes(lessonKey())) { Store.data.seen.push(lessonKey()); Store.save(); }
+  return true;
+}
+
 // the guide: the hand goes over the groups one by one (count them), then keeps tapping the right answer
 async function guide() {
   const t = X.ui().mguide[G.lv.game], game = GAMES[G.lv.game], { a, b } = G.view, my = X.guide.start('mghelp', t[0]);
   if (game.reveal) game.reveal(false);
-  for (let k = 1; k <= a; k++) {
-    X.guide.handTo(game.spot(k, a, b)); await X.sleep(900);
+  for (let k = 1; k <= (game.steps ? (G.picOn ? 1 : 0) : a); k++) {
+    X.guide.handTo(game.spot(k, a, b)); await X.sleep(game.steps ? 1600 : 900);
     if (my !== X.guide.run() || !G || G.done || X.S.mode !== 'mg') return;
   }
   X.guide.setHelp('mghelp', t[1], true);
   X.guide.handTo(ansEl());
+}
+
+// answers in a row (the hero level): the flame grows with the streak
+function streak(n) {
+  G.streak = n; const el = $('mgstreak');
+  el.textContent = n >= 2 ? '🔥' + UD(n) : ''; el.className = n >= 2 ? 'on' : '';
+  if (n >= 2) { void el.offsetWidth; el.classList.add('pop'); }
 }
 
 async function tap(n, el) {
@@ -201,10 +285,12 @@ async function tap(n, el) {
     shake(el); Sound.wrong(); X.haptic('tick');
     if (G.guide) return; // the guided round costs nothing
     G.errs++; G.wrongNow++; r.missed = true;
+    if (lv.hero) streak(0);
     if (G.wrongNow === 2) {
       // two wrong taps: the picture is counted aloud, then the answer pulses
       G.assisted++; G.busy = true;
       if (GAMES[lv.game].reveal) GAMES[lv.game].reveal();
+      if (lv.game === 'table') showPic();
       await Voice.say(say(n)); if (!live(run)) return;
       await X.sleep(250);
       if (!await count(run)) return;
@@ -217,9 +303,14 @@ async function tap(n, el) {
   }
   if (G.guide) { G.guide = false; X.guide.done('mul-' + lv.game); help(); }
   G.busy = true; el.classList.add('ok'); el.classList.remove('hint'); Sound.collect(G.round); X.haptic('tick');
-  if (!r.counted && !await count(run)) return;
+  if (lv.hero && !r.missed) streak(G.streak + 1);
+  // a picture on screen is counted (a faded one comes back first); numbers only: the answer is just said
+  const seen = lv.game !== 'table' || G.picOn || r.pic === 'fade';
+  if (!r.counted && seen) { if (lv.game === 'table') showPic(); if (!await count(run)) return; }
   clearLit();
   $('mgQ').textContent = D(r.ans); $('mgQ').classList.add('done');
+  if (r.miss) { await sayFact(r.g, r.s, run, r.total); if (!live(run)) return; }
+  else if (!r.counted && !seen) { $('mgQ').classList.add('say'); await Promise.all([Voice.say(say(r.ans)), X.sleep(500)]); if (!live(run)) return; $('mgQ').classList.remove('say'); }
   if (lv.fold) {
     // «٢ + ٢ + ٢» folds into «٣ × ٢»: times is the same number added again and again
     await X.sleep(500); if (!live(run)) return;
@@ -236,8 +327,8 @@ async function tap(n, el) {
   // celebrate and leave the result on screen for 2 s before the next question (owner)
   await Promise.all([X.boardCheer($('mgQ'), 'mgcheer', G), X.sleep(2000)]);
   if (!live(run)) return;
-  // a missed question comes back once, at the end (at most two per level)
-  if (r.missed && !r.redo && G.extra < 2) { G.extra++; lv.rounds.push({ ...r, redo: true, missed: false, choices: shuffle([...r.choices]) }); }
+  // a missed question comes back once, at the end (at most two per level), without its picture
+  if (r.missed && !r.redo && G.extra < 2) { G.extra++; lv.rounds.push({ ...r, redo: true, missed: false, ...(r.pic ? { pic: 'hide' } : {}), choices: shuffle([...r.choices]) }); }
   G.round++;
   if (G.round < lv.rounds.length) round();
   else { G.done = true; $('mgprog').innerHTML = lv.rounds.map(() => '<i class="on"></i>').join(''); X.boardEnd(G.errs, G.assisted); }

@@ -18,7 +18,7 @@ REPORT = os.path.join(HERE, 'mult-voice.json')
 MINE = re.compile(r'^(num-(ar|en)-\d+|mul-ar-\d+-\d+|en-math-times|mul-line-(ar|en)-\w+)$')
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
 
-WORDS = {1: ['واحد', '1'], 2: ['اثنان', 'اثنين', 'إثنان', '2'], 3: ['ثلاثة', 'سلاسة', 'ثلاث', '3'], 4: ['أربعة', 'اربعة', 'أربع', '4'],
+WORDS = {0: ['صفر', '0'], 1: ['واحد', '1'], 2: ['اثنان', 'اثنين', 'إثنان', '2'], 3: ['ثلاثة', 'سلاسة', 'ثلاث', '3'], 4: ['أربعة', 'اربعة', 'أربع', '4'],
          5: ['خمسة', 'خمس', '5'], 6: ['ستة', 'ست', '6'], 7: ['سبعة', 'سبع', '7'], 8: ['ثمانية', 'ثماني', '8'], 9: ['تسعة', 'تسع', '9'], 10: ['عشرة', 'عشر', '10']}
 EAST = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 def ar_norm(s):
@@ -53,8 +53,13 @@ def ok(id, text, heard):
         return difflib.SequenceMatcher(None, loose(heard), loose(text)).ratio() >= 0.9
     m = re.match(r'^mul-ar-(\d+)-(\d+)$', id)
     if m: return ok_question(int(m.group(1)), int(m.group(2)), heard)
-    if id.startswith('mul-line-ar-'): return difflib.SequenceMatcher(None, ar_norm(heard), ar_norm(text)).ratio() >= 0.85
-    return en_norm(heard) == en_norm(text)
+    # a sentence: Whisper may write its numbers as digits («Times 5 is half of times 10»)
+    if id.startswith('mul-line-ar-'):
+        words = lambda x: re.sub(r'\d+', lambda d: ar_norm(WORDS[int(d.group(0))][0]) if int(d.group(0)) in WORDS else d.group(0), ar_norm(x))
+        return difflib.SequenceMatcher(None, words(heard), words(text)).ratio() >= 0.85
+    EN = 'zero one two three four five six seven eight nine ten'.split()
+    words = lambda x: ' '.join(EN[int(w)] if w.isdigit() and int(w) <= 10 else w for w in en_norm(x))
+    return words(heard) == words(text) or (id.startswith('mul-line-en-') and difflib.SequenceMatcher(None, words(heard), words(text)).ratio() >= 0.95)
 
 def load(f): return np.frombuffer(subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', '16000', '-']), np.int16).astype(np.float32) / 32768
 async def gen(t, voice, rate, path):

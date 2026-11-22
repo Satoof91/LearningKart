@@ -233,26 +233,29 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // the vowel chips: English and Arabic letter worlds
   const vchips = await p.evaluate(() => { const L = window.__lk, c = () => [...document.querySelectorAll('#chips .chip .cl')].length; L.toMap('enletter'); const en = c(); L.toMap('letter'); return { en, ar: c() }; });
   console.log('vowel chips', JSON.stringify(vchips), vchips.en === 5 && vchips.ar >= 5 ? 'OK' : 'CHIPS WRONG');
-  // multiplication («الضرب»): the seven «what times means» levels in Arabic, two in English. One wrong tap, then the
-  // right answers; the missed question comes back once (6 rounds); every spoken line must be a recorded clip
-  for (const [i, lang] of [[0, 'ar'], [1, 'ar'], [2, 'ar'], [3, 'ar'], [4, 'ar'], [5, 'ar'], [6, 'ar'], [2, 'en'], [4, 'en']]) {
-    await p.evaluate(([i, lang]) => { const L = window.__lk; window.__said.length = 0; L.Store.data.seen.push('guide:mul-baskets', 'guide:mul-jumps', 'guide:mul-garden'); L.Store.data.full = true; L.Store.prog('mul', lang).fill(0); L.startLevel('mul', i, lang); }, [i, lang]);
-    await p.waitForFunction(() => window.__lk.mg && !window.__lk.mg.busy, null, { timeout: 60000 });
+  // multiplication («الضرب»): the twenty levels in Arabic, some in English (a table level plays its lesson first).
+  // One wrong tap, then the right answers; the missed question comes back once (6 rounds, 9 in the hero level);
+  // every spoken line must be a recorded clip
+  for (const [i, lang] of [...Array.from({ length: 20 }, (_, i) => [i, 'ar']), [2, 'en'], [4, 'en'], [7, 'en'], [10, 'en'], [14, 'en'], [16, 'en'], [18, 'en'], [19, 'en']]) {
+    await p.evaluate(([i, lang]) => { const L = window.__lk; window.__said.length = 0; L.Store.data.seen = L.Store.data.seen.filter(k => !k.startsWith('lesson:mul')); L.Store.data.seen.push('guide:mul-baskets', 'guide:mul-jumps', 'guide:mul-garden', 'guide:mul-table'); L.Store.data.full = true; L.Store.prog('mul', lang).fill(0); L.startLevel('mul', i, lang); }, [i, lang]);
+    if (await p.evaluate(() => window.__lk.mg.inLesson)) { await wait(7000); await p.screenshot({ path: `${OUT}/49-mul-${lang}-${i + 1}-lesson.png` }); }
+    await p.waitForFunction(() => window.__lk.mg && !window.__lk.mg.busy, null, { timeout: 90000 });
     await p.screenshot({ path: `${OUT}/50-mul-${lang}-${i + 1}.png` });
     await p.evaluate(() => { const a = window.__lk.mulAnswer(); [...document.querySelectorAll('#mgans button')].find(e => e !== a).click(); });
     let rounds = 0;
     for (let k = 0; k < 12; k++) {
       await p.waitForFunction(() => { const G = window.__lk.mg; return G.done || !G.busy; }, null, { timeout: 90000 });
+      if (i > 6 && (k === 2 || k === 3)) await p.screenshot({ path: `${OUT}/52-mul-${lang}-${i + 1}-round${k + 1}.png` });
       if (await p.evaluate(() => { const G = window.__lk.mg; if (G.done) return true; window.__lk.mulAnswer().click(); return false; })) break;
       rounds++; await wait(k === 0 ? 2500 : 120);
       if (k === 0) await p.screenshot({ path: `${OUT}/51-mul-${lang}-${i + 1}-counted.png` });
     }
     const m = await p.evaluate(([i, lang]) => { const L = window.__lk; return { stars: L.Store.prog('mul', lang)[i], errs: L.mg.errs, unrecorded: [...new Set(window.__said.filter(t => !L.Voice.hasClip(t)))] }; }, [i, lang]);
-    console.log('mul', lang, i + 1, JSON.stringify(m), 'rounds', rounds, m.stars === 2 && m.errs === 1 && rounds === 6 && !m.unrecorded.length ? 'OK' : 'MULTIPLICATION WRONG');
+    console.log('mul', lang, i + 1, JSON.stringify(m), 'rounds', rounds, m.stars === 2 && m.errs === 1 && rounds === (i === 19 ? 9 : 6) && !m.unrecorded.length ? 'OK' : 'MULTIPLICATION WRONG');
     await p.evaluate(() => document.getElementById('bend').classList.add('hidden'));
   }
   const mchips = await p.evaluate(() => { const L = window.__lk; L.toMap('mul'); return { chips: [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(','), nodes: document.querySelectorAll('#world .node').length }; });
-  console.log('mul road', JSON.stringify(mchips), mchips.chips.split(',').length === 4 && mchips.nodes === 7 ? 'OK' : 'MUL ROAD WRONG');
+  console.log('mul road', JSON.stringify(mchips), mchips.chips.split(',').length === 4 && mchips.nodes === 20 ? 'OK' : 'MUL ROAD WRONG');
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();

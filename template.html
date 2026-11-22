@@ -239,6 +239,35 @@ svg{display:block}
 #mg .mgd.turn{transform:rotate(90deg)}
 #mg .mgd.turn span{transform:rotate(-90deg)}
 #mg .mgd.turn .tot{opacity:0}
+/* the table levels: the groups in the colours of the trick's parts, the written steps next to them */
+#mg .mtab{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3.4vw,46px)}
+#mg .mtab.faded .mgd{opacity:.3}
+#mg .mgd.cols{flex-direction:row}
+#mg .mgd.cols .mgr{flex-direction:column;padding:.15em 0}
+#mg .mtab .mgr{transition:background .2s,transform .2s,opacity .4s,filter .4s}
+#mg .mtab .mgr.p1{background:rgba(116,192,252,.4)}
+#mg .mtab .mgr.p2{background:rgba(255,168,212,.45)}
+#mg .mtab .mgr.gap{margin-top:.3em}
+#mg .mtab .cols .mgr.gap{margin-top:0;margin-inline-start:.3em}
+#mg .mtab .mgr.lit{background:var(--yel)}
+#mg .mtab .mgr.gone{opacity:.22;filter:grayscale(1);transform:scale(.92)}
+#mg .mtr{display:flex;flex-direction:column;gap:clamp(4px,1.4vh,12px);align-items:flex-start}
+#mg .mtr .st{display:flex;align-items:center;gap:.28em;font-weight:800;font-size:clamp(15px,5.2vh,44px);line-height:1.4;padding:0 .55em;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap;opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s cubic-bezier(.3,1.6,.6,1),background .2s}
+#mg .mtr .st.on{opacity:1;transform:none}
+#mg .mtr .st.now{background:var(--yel)}
+#mg .mtr .st i{font-style:normal;color:var(--org);font-family:LKFont,"Trebuchet MS",sans-serif}
+#mg .mtr .st b{font-weight:800}
+#mg .mtr .st em{font-style:normal;color:var(--pink)}
+#mgbook{inset-inline-end:calc(22px + var(--sr) + clamp(44px,11vh,80px));font-size:clamp(20px,5.4vh,40px)}
+#mgpic{inset-inline-end:calc(32px + var(--sr) + 2*clamp(44px,11vh,80px));font-size:clamp(20px,5.4vh,40px);background:var(--yel);display:none;animation:pulse 1.4s infinite}
+#mg.nopic #mgpic{display:block}
+#mg:not([data-game=table]) #mgpic,#mg.lesson #mgpic,#mg.lesson #mgguide,#mg.lesson #mgbook,#mg.lesson #mgans,#mgbook.hidden{display:none}
+#mgskip{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(3vh + var(--sb) + clamp(4px,3vh,30px));width:clamp(52px,13vh,110px);height:clamp(52px,13vh,110px);border-radius:50%;background:#fff;box-shadow:0 5px 0 rgba(43,27,107,.25);font-size:clamp(24px,6.4vh,50px);line-height:1;z-index:2}
+#mg.lesson #mgskip{display:block}
+#mgstreak{position:absolute;top:calc(var(--st) + max(46px,9vh) + 2.5vh);inset-inline-start:calc(14px + var(--sl,0px));font-weight:800;font-size:clamp(20px,6.4vh,54px);color:var(--org);text-shadow:0 3px 0 #fff;opacity:0;z-index:2;direction:ltr}
+#mgstreak.on{opacity:1}
+#mgstreak.pop{animation:pop .5s}
+#mg.four #mgans{gap:clamp(10px,3.6vw,54px)}
 /* kart jumps: skip counting along a numbered road */
 #mg .mroad{position:relative;width:min(94vw,175vh);height:100%;animation:mfade0 .3s}
 @keyframes mfade0{from{opacity:0}}
@@ -614,6 +643,10 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <button id="mgback" class="cbtn blue round bback" data-icon="home" data-aria="map" aria-label="map"></button>
   <div id="mgprog" class="bprog"></div>
   <button id="mgguide" class="bhelp" data-aria="help" aria-label="help">?</button>
+  <button id="mgbook" class="bhelp hidden" data-aria="lesson" aria-label="lesson">📖</button>
+  <button id="mgpic" class="bhelp" data-aria="picture" aria-label="picture">💡</button>
+  <button id="mgskip" data-aria="skip" aria-label="skip">⏭</button>
+  <div id="mgstreak"></div>
   <div id="mgeq"></div>
   <div id="mgstage"></div>
   <div id="mghelp"></div>

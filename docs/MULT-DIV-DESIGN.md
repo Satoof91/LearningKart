@@ -1,7 +1,7 @@
 # Multiplication and division: design
 
-Status: **approved 22 Nov 2026.** Built: multiplication stage A (levels 1-7), `src/mult.js` + `src/mgames.js`, behind
-`MUL_ENABLED`. Next: the owner plays stage A, then stages B and C.
+Status: **approved 22 Nov 2026.** Built: multiplication stages A, B and C (levels 1-20), `src/mult.js` +
+`src/mgames.js`, behind `MUL_ENABLED`. Next: the owner plays them, then division stage A.
 
 Goal: a child who can count and add to 10 ends up knowing every fact to 10 × 10 and its division, and
 understands why each one is true. Two new chips in the Numbers world: **Multiplication (الضرب)** with 20
@@ -137,3 +137,15 @@ switch until the owner has listened.
   stage B. Level 5 already hides the road signs from the third round.
 - A right answer is always counted group by group with the running total said aloud ("4, 8, 12").
 - A missed question comes back once at the end of the level (at most two extra rounds).
+
+## Notes from building stages B and C
+
+- One picture for all tables (`GAMES.table`): the groups of apples coloured by the parts of the trick, and next to them
+  the steps of the trick written one by one as they are said. Up to five groups are rows, more are columns.
+- x5 and x9 draw ten groups first and then grey out the ones that are not needed (half of them, or one).
+- Level 11 (x1 and x0) uses the baskets of stage A: one basket, baskets of one apple, empty baskets.
+- The lesson plays once per level (key `lesson:mul-<level>`); the skip button ends it, the book button replays it.
+- Without the picture a right answer is just said; the bulb brings the picture back, two wrong taps bring it back and
+  play the trick (fewer stars, as everywhere).
+- The missing number (level 19) uses the plain picture: the groups are counted until the total is reached.
+- The hero level has 8 questions, 4 answers and a flame that counts the answers in a row.
