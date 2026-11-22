@@ -22,10 +22,10 @@ def questions():
     return q
 
 # Whisper writes digits, and drops the final ة at a pause («سبع» for «سَبْعَة»): both count as heard
-WORDS = {0: ['صفر', '0'], 1: ['واحد', '1'], 2: ['اثنان', 'اثنين', 'إثنان', '2'], 3: ['ثلاثة', 'سلاسة', 'ثلاث', '3'], 4: ['أربعة', 'اربعة', '4'],
-         5: ['خمسة', '5'], 6: ['ستة', '6'], 7: ['سبعة', 'سبع', '7'], 8: ['ثمانية', 'ثماني', '8'], 9: ['تسعة', '9'], 10: ['عشرة', 'عشر', '10']}
+WORDS = {0: ['صفر', '0'], 1: ['واحد', '1'], 2: ['اثنان', 'اثنين', 'إثنان', '2'], 3: ['ثلاثة', 'ثلاثه', 'سلاسة', 'ثلاث', '3'], 4: ['أربعة', 'أربعه', 'اربعة', 'اربعه', 'أربع', '4'],
+         5: ['خمسة', 'خمسه', 'خمس', '5'], 6: ['ستة', 'سته', 'ست', '6'], 7: ['سبعة', 'سبعه', 'سبع', '7'], 8: ['ثمانية', 'ثمانيه', 'ثماني', '8'], 9: ['تسعة', 'تسعه', 'تسع', '9'], 10: ['عشرة', 'عشره', 'عشر', '10']}
 # «7-2»: Whisper writes the spoken «ناقص» as a minus sign between two numbers
-def strip(s): return re.sub(r'[ً-ْـ،؟?.,!]', ' ', re.sub(r'(\d)\s*-\s*(\d)', r' ناقص ', s))
+def strip(s): return re.sub(r'[ً-ْـ،؟?.,!]', ' ', re.sub(r'(\d)\s*-\s*(\d)', r'\1 ناقص \2', s))
 def heard_ok(op, a, b, heard):
     toks = strip(heard).split()
     def find(n, start):
@@ -38,6 +38,9 @@ def heard_ok(op, a, b, heard):
     e = next((m for m in range(max(k, 0), len(toks)) if re.match(r'^[وب]?ي[وُ]?س', toks[m])), -1)
     return i >= 0 and j > i and k > j and e > k
 
+# owner: six is said «سِتَّهْ» and three «ثَلَاثَهْ» (the ة silent, as at a pause), never «سِتَّت». The voice is given the
+# numbers three to ten with a ه; «سِتَّةَ عَشَر» keeps its ت
+def six(t): return re.sub('(ثَلَاثَ|أَرْبَعَ|خَمْسَ|سِتَّ|سَبْعَ|ثَمَانِيَ|تِسْعَ|عَشَرَ)ة(?![ً-ِ])', r'\1هْ', t)
 def load(f): return np.frombuffer(subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', '16000', '-']), np.int16).astype(np.float32) / 32768
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
 
@@ -55,10 +58,10 @@ def main(only=None):
         t, path = text(op, a, b), os.path.join(OUT, f'math-ar-{op}-{a}-{b}.mp3')
         row = {'id': f'math-ar-{op}-{a}-{b}', 'text': t}
         for rate in ['-15%', '-22%', '-8%']:
-            asyncio.run(gen(t, rate, path))
+            asyncio.run(gen(six(t), rate, path))
             segs, _ = model.transcribe(np.concatenate([pad, load(path), pad]), language='ar', beam_size=5)
             heard = ' '.join(s.text.strip() for s in segs)
-            row.update(rate=rate, heard=heard, ok=heard_ok(op, a, b, heard))
+            row.update(rate=rate, heard=heard, ok=heard_ok(op, a, b, heard), **({'spoken': six(t)} if six(t) != t else {}))
             if row['ok']: break
         report.append(row); print(row['id'], row['rate'], 'OK ' if row['ok'] else 'BAD', heard, flush=True)
     rp = os.path.join(HERE, 'math-questions.json')

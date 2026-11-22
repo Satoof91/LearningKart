@@ -4,6 +4,7 @@
 //   - a right answer is always counted group by group, with the running total said aloud («٢، ٤، ٦»): skip counting
 //   - after two wrong taps the picture is counted aloud and the answer pulses (the level then gives fewer stars)
 //   - a question that was missed comes back once at the end of the level
+//   - the kart levels open with a short lesson («٣ × ٢ means: jump by two, three times», then the kart shows it)
 //   - the table levels (8-18) open with a short lesson of the table's trick (once; ⏭ skips it, 📖 plays it again), and
 //     their picture fades: shown, then faded, then numbers only (💡 brings it back). The picture is worked out with
 //     the trick, written step by step next to it («٤ + ٤ = ٨», then «٨ + ٤ = ١٢»)
@@ -243,7 +244,7 @@ async function lesson(run) {
   $('mgprog').innerHTML = ''; $('mgans').innerHTML = '';
   for (const [a, b, key] of lv.demo) {
     if (!ok()) break;
-    G.picOn = true; show(a, b, {});
+    G.picOn = true; show(a, b, { arcs: true });
     const eq = $('mgeq'); eq.className = ''; eq.innerHTML = fact(a, b, null);
     await Voice.say(L[key || 't' + a]); if (!ok()) break;
     await X.sleep(300);

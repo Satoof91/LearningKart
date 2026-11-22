@@ -5732,6 +5732,16 @@
     "note": "الضرب"
   },
   {
+    "id": "mul-line-ar-j2",
+    "text": "ثَلَاثَة ضَرْب اثْنَيْن مَعْنَاهَا: نَقْفِزُ اثْنَيْنِ اثْنَيْن، ثَلَاثَ مَرَّات. شَاهِدِ السَّيَّارَة!",
+    "note": "الضرب"
+  },
+  {
+    "id": "mul-line-ar-j5",
+    "text": "اثْنَان ضَرْب خَمْسَة مَعْنَاهَا: نَقْفِزُ خَمْسَةً خَمْسَة، مَرَّتَيْن. شَاهِدِ السَّيَّارَة!",
+    "note": "الضرب"
+  },
+  {
     "id": "mul-line-ar-turn",
     "text": "نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّر!",
     "note": "الضرب"
@@ -5811,6 +5821,18 @@
   {
     "id": "mul-line-en-land",
     "text": "Where does the kart land?",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-j2",
+    "text": "Three times two means: we jump by two, three times. Watch the kart!",
+    "note": "multiplication",
+    "lang": "en"
+  },
+  {
+    "id": "mul-line-en-j5",
+    "text": "Two times five means: we jump by five, two times. Watch the kart!",
     "note": "multiplication",
     "lang": "en"
   },

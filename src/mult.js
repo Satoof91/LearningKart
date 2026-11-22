@@ -18,8 +18,8 @@ export const MUL_LEVELS = [
   { game: 'baskets', g: [2, 4], s: [1, 3], max: 10 },
   { game: 'baskets', g: [2, 5], s: [2, 5], max: 25 },
   { game: 'baskets', fold: true, g: [2, 4], s: [2, 5], max: 20 },
-  { game: 'jumps', g: [2, 6], sizes: [2] },                    // the first two rounds draw the jumps on the road
-  { game: 'jumps', g: [2, 5], sizes: [5, 10], hideFrom: 2 },   // from the third round the road signs are blank
+  { game: 'jumps', g: [2, 6], sizes: [2], demo: [[3, 2, 'j2']] },                    // the first two rounds draw the jumps on the road
+  { game: 'jumps', g: [2, 5], sizes: [5, 10], hideFrom: 2, demo: [[2, 5, 'j5']] },   // from the third round the road signs are blank
   { game: 'garden', g: [2, 4], s: [2, 5], max: 20 },
   { game: 'garden', turn: true, g: [2, 4], s: [2, 5], max: 20 },
   { game: 'table', t: 2, demo: [[2, 4]] },
@@ -138,13 +138,15 @@ export const numSay = (lang, n) => (n <= 10 ? (lang === 'en' ? EN_NUMBERS : NUMB
 export const mulQuestion = (a, b) => `${NUMBERS[a].say}، ضَرْب، ${NUMBERS[b].say}، يُسَاوِي؟`;
 export const MUL_WORDS = { en: { times: 'times' } };
 export const MUL_LINES = {
-  en: { all: 'How many apples are there in all?', times: 'The same number, again and again. That is times!', land: 'Where does the kart land?', turn: 'Turn the garden. It is still the same!',
+  en: { all: 'How many apples are there in all?', times: 'The same number, again and again. That is times!', land: 'Where does the kart land?',
+    j2: 'Three times two means: we jump by two, three times. Watch the kart!', j5: 'Two times five means: we jump by five, two times. Watch the kart!', turn: 'Turn the garden. It is still the same!',
     t2: 'Times two is a double: the number and its twin.', t10: 'Times ten: just put a zero behind the number.', t5: 'Times five is half of times ten.',
     t1: 'One basket: it is just the number itself.', t0: 'Empty baskets hold nothing. Times zero is always zero.',
     t3: 'Times three: double it, then add one more group.', t4: 'Times four: double it, then double again.',
     t9: 'Times nine: take ten groups, then take one group away.', t6: 'Times six: five groups, and one more group.',
     t7: 'Times seven: five groups, and two more groups.', t8: 'Times eight: double, double, and double again.', miss: 'Which number is missing?' },
-  ar: { all: 'كَمْ تُفَّاحَةً فِي السِّلَالِ كُلِّهَا؟', times: 'العَدَدُ نَفْسُهُ مَرَّةً بَعْدَ مَرَّة. هَذَا هُوَ الضَّرْب!', land: 'أَيْنَ تَقِفُ السَّيَّارَة؟', turn: 'نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّر!',
+  ar: { all: 'كَمْ تُفَّاحَةً فِي السِّلَالِ كُلِّهَا؟', times: 'العَدَدُ نَفْسُهُ مَرَّةً بَعْدَ مَرَّة. هَذَا هُوَ الضَّرْب!', land: 'أَيْنَ تَقِفُ السَّيَّارَة؟',
+    j2: 'ثَلَاثَة ضَرْب اثْنَيْن مَعْنَاهَا: نَقْفِزُ اثْنَيْنِ اثْنَيْن، ثَلَاثَ مَرَّات. شَاهِدِ السَّيَّارَة!', j5: 'اثْنَان ضَرْب خَمْسَة مَعْنَاهَا: نَقْفِزُ خَمْسَةً خَمْسَة، مَرَّتَيْن. شَاهِدِ السَّيَّارَة!', turn: 'نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّر!',
     t2: 'الضَّرْبُ فِي اثْنَيْن: العَدَدُ وَتَوْأَمُه.', t10: 'الضَّرْبُ فِي عَشَرَة: نَضَعُ صِفْرًا بَعْدَ العَدَد.', t5: 'الضَّرْبُ فِي خَمْسَة: نِصْفُ الضَّرْبِ فِي عَشَرَة.',
     t1: 'سَلَّةٌ وَاحِدَة: هُوَ العَدَدُ نَفْسُه.', t0: 'السِّلَالُ الفَارِغَةُ لَيْسَ فِيهَا شَيْء. الضَّرْبُ فِي صِفْرٍ يُسَاوِي صِفْرًا.',
     t3: 'الضَّرْبُ فِي ثَلَاثَة: نُضَاعِفُ العَدَد، ثُمَّ نَزِيدُ مَجْمُوعَة.', t4: 'الضَّرْبُ فِي أَرْبَعَة: نُضَاعِفُ العَدَد، ثُمَّ نُضَاعِفُهُ مَرَّةً أُخْرَى.',

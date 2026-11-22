@@ -18,8 +18,8 @@ REPORT = os.path.join(HERE, 'mult-voice.json')
 MINE = re.compile(r'^(num-(ar|en)-\d+|mul-ar-\d+-\d+|en-math-times|mul-line-(ar|en)-\w+)$')
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
 
-WORDS = {0: ['صفر', '0'], 1: ['واحد', '1'], 2: ['اثنان', 'اثنين', 'إثنان', '2'], 3: ['ثلاثة', 'سلاسة', 'ثلاث', '3'], 4: ['أربعة', 'اربعة', 'أربع', '4'],
-         5: ['خمسة', 'خمس', '5'], 6: ['ستة', 'ست', '6'], 7: ['سبعة', 'سبع', '7'], 8: ['ثمانية', 'ثماني', '8'], 9: ['تسعة', 'تسع', '9'], 10: ['عشرة', 'عشر', '10']}
+WORDS = {0: ['صفر', '0'], 1: ['واحد', '1'], 2: ['اثنان', 'اثنين', 'إثنان', '2'], 3: ['ثلاثة', 'ثلاثه', 'سلاسة', 'ثلاث', '3'], 4: ['أربعة', 'أربعه', 'اربعة', 'اربعه', 'أربع', '4'],
+         5: ['خمسة', 'خمسه', 'خمس', '5'], 6: ['ستة', 'سته', 'ست', '6'], 7: ['سبعة', 'سبعه', 'سبع', '7'], 8: ['ثمانية', 'ثمانيه', 'ثماني', '8'], 9: ['تسعة', 'تسعه', 'تسع', '9'], 10: ['عشرة', 'عشره', 'عشر', '10']}
 EAST = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 def ar_norm(s):
     s = re.sub(r'[ً-ْـ]', '', s.translate(EAST))
@@ -49,7 +49,7 @@ def ok(id, text, heard):
         h = ar_norm(heard)
         if h == n: return True
         # Whisper writes the everyday «عشرين» for «عشرون», drops the ة said at a pause, and writes «اثنى» for «اثنا»
-        loose = lambda x: re.sub(r'ه( |$)', r'', re.sub(r'ون( |$)', r'ين', ar_norm(x))).replace('اثني', 'اثنا').replace(' ', '')
+        loose = lambda x: re.sub(r'ه( |$)', r'', re.sub(r'ون( |$)', r'ين', ar_norm(x).replace('ستا ', 'سته '))).replace('اثني', 'اثنا').replace(' ', '')
         return difflib.SequenceMatcher(None, loose(heard), loose(text)).ratio() >= 0.9
     m = re.match(r'^mul-ar-(\d+)-(\d+)$', id)
     if m: return ok_question(int(m.group(1)), int(m.group(2)), heard)
@@ -61,6 +61,9 @@ def ok(id, text, heard):
     words = lambda x: ' '.join(EN[int(w)] if w.isdigit() and int(w) <= 10 else w for w in en_norm(x))
     return words(heard) == words(text) or (id.startswith('mul-line-en-') and difflib.SequenceMatcher(None, words(heard), words(text)).ratio() >= 0.95)
 
+# owner: six is said «سِتَّهْ» and three «ثَلَاثَهْ» (the ة silent, as at a pause), never «سِتَّت». The voice is given the
+# numbers three to ten with a ه; «سِتَّةَ عَشَر» keeps its ت
+def six(t): return re.sub('(ثَلَاثَ|أَرْبَعَ|خَمْسَ|سِتَّ|سَبْعَ|ثَمَانِيَ|تِسْعَ|عَشَرَ)ة(?![ً-ِ])', r'\1هْ', t)
 def load(f): return np.frombuffer(subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', '16000', '-']), np.int16).astype(np.float32) / 32768
 async def gen(t, voice, rate, path):
     raw = path + '.raw.mp3'
@@ -83,7 +86,8 @@ def main(only=None):
         rates = ['+0%', '-10%', '+5%'] if en else ['-15%', '-22%', '-8%']
         # what the voice is given may differ from the line: a full stop or a closing sukun makes it stop on the
         # last letter instead of adding «ـَ» («سِتُّونَ»)
-        spoken = [t] if en or not id.startswith('num-') else [t, t + '.', t + 'ْ', t + 'ْ.'] + (['مِائَة', 'مِئَهْ', 'مِيَة'] if t == 'مِئَة' else [])
+        s6 = t if en else six(t)
+        spoken = [s6] if en or not id.startswith('num-') else [s6, s6 + '.', s6 + 'ْ', s6 + 'ْ.'] + (['مِائَة', 'مِئَهْ', 'مِيَة'] if t == 'مِئَة' else [])
         tries = [(spoken[0], r) for r in rates[:1]] + [(x, rates[0]) for x in spoken[1:]] + [(spoken[0], r) for r in rates[1:]]
         for say, rate in tries:
             for attempt in range(3):  # the network may hiccup
@@ -95,7 +99,7 @@ def main(only=None):
             row.pop('spoken', None); row.update(rate=rate, heard=heard, ok=ok(id, t, heard), **({'spoken': say} if say != t else {}))
             if row['ok']: break
         else:  # none passed: keep the plain clip at the usual rate for the listening check
-            asyncio.run(gen(t, voice, rates[0], path)); row.update(rate=rates[0]); row.pop('spoken', None)
+            asyncio.run(gen(s6, voice, rates[0], path)); row.update(rate=rates[0]); row.pop('spoken', None); row.update({'spoken': s6} if s6 != t else {})
         rep[id] = row; print(id, row['rate'], 'OK ' if row['ok'] else 'BAD', heard, flush=True)
         if n % 10 == 0: save()
     save()
