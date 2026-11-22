@@ -1,7 +1,7 @@
 """The clips multiplication adds (src/mult.js, mulVoiceLines()), each heard back by Whisper.
   npm run voice                                   -> assets/voice/lines.json (the texts, straight from the game code)
   python tools/voice-qa/mult_voice.py [id1,id2]   -> assets/voice/<id>.mp3 + mult-voice.json report
-    num-ar-<n> / num-en-<n>   the numbers 11-100 (answers, and the skip counting «٤، ٨، ١٢»)
+    num-ar-<n> / num-en-<n>   the numbers 11-100 (Arabic also 0-10, for multiplication) (answers, and the skip counting «٤، ٨، ١٢»)
     mul-ar-<a>-<b>            one natural Arabic sentence per question: «ثَلَاثَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟»
     en-math-times             the English sign word
     mul-line-<lang>-<k>       the short lines of the games
@@ -49,7 +49,7 @@ def ok(id, text, heard):
         h = ar_norm(heard)
         if h == n: return True
         # Whisper writes the everyday «عشرين» for «عشرون», drops the ة said at a pause, and writes «اثنى» for «اثنا»
-        loose = lambda x: re.sub(r'ه( |$)', r'', re.sub(r'ون( |$)', r'ين', ar_norm(x).replace('ستا ', 'سته '))).replace('اثني', 'اثنا').replace(' ', '')
+        loose = lambda x: re.sub(r'ه( |$)', r'\1', re.sub(r'ون( |$)', r'ين\1', ar_norm(x).replace('ستا ', 'سته '))).replace('اثني', 'اثنا').replace(' ', '')
         return difflib.SequenceMatcher(None, loose(heard), loose(text)).ratio() >= 0.9
     m = re.match(r'^mul-ar-(\d+)-(\d+)$', id)
     if m: return ok_question(int(m.group(1)), int(m.group(2)), heard)
@@ -64,6 +64,9 @@ def ok(id, text, heard):
 # owner: six is said «سِتَّهْ» and three «ثَلَاثَهْ» (the ة silent, as at a pause), never «سِتَّت». The voice is given the
 # numbers three to ten with a ه; «سِتَّةَ عَشَر» keeps its ت
 def six(t): return re.sub('(ثَلَاثَ|أَرْبَعَ|خَمْسَ|سِتَّ|سَبْعَ|ثَمَانِيَ|تِسْعَ|عَشَرَ)ة(?![ً-ِ])', r'\1هْ', t)
+# a line that ends on a bare consonant and «!» was said with a kasra («هَذَا هُوَ الضَّرْبِ»: owner): the voice is given
+# a sukun and a full stop
+def stop(t): return re.sub('([بتثجحخدذرزسشصضطظعغفقكلمنهوي])!', r'\1ْ.', t)
 def load(f): return np.frombuffer(subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', '16000', '-']), np.int16).astype(np.float32) / 32768
 async def gen(t, voice, rate, path):
     raw = path + '.raw.mp3'
@@ -86,7 +89,7 @@ def main(only=None):
         rates = ['+0%', '-10%', '+5%'] if en else ['-15%', '-22%', '-8%']
         # what the voice is given may differ from the line: a full stop or a closing sukun makes it stop on the
         # last letter instead of adding «ـَ» («سِتُّونَ»)
-        s6 = t if en else six(t)
+        s6 = t if en else stop(six(t)) if id.startswith('mul-line-') else six(t)
         spoken = [s6] if en or not id.startswith('num-') else [s6, s6 + '.', s6 + 'ْ', s6 + 'ْ.'] + (['مِائَة', 'مِئَهْ', 'مِيَة'] if t == 'مِئَة' else [])
         tries = [(spoken[0], r) for r in rates[:1]] + [(x, rates[0]) for x in spoken[1:]] + [(spoken[0], r) for r in rates[1:]]
         for say, rate in tries:

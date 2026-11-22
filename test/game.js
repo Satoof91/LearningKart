@@ -256,6 +256,21 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   }
   const mchips = await p.evaluate(() => { const L = window.__lk; L.toMap('mul'); return { chips: [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(','), nodes: document.querySelectorAll('#world .node').length }; });
   console.log('mul road', JSON.stringify(mchips), mchips.chips.split(',').length === 4 && mchips.nodes === 20 ? 'OK' : 'MUL ROAD WRONG');
+  // multiplication practice: 🎯 on the road, the table of seven: ten questions, no level stars, no «next» on the end card
+  await p.evaluate(() => { window.__said.length = 0; document.getElementById('mprac').click(); });
+  await wait(400); await p.screenshot({ path: `${OUT}/53-mul-practice-pick.png` });
+  const picks = await p.evaluate(() => { const n = document.querySelectorAll('#mpgrid button').length; document.querySelector('#mpgrid [data-t="7"]').click(); return n; });
+  let prounds = 0;
+  for (let k = 0; k < 14; k++) {
+    await p.waitForFunction(() => { const G = window.__lk.mg; return G.done || !G.busy; }, null, { timeout: 90000 });
+    if (k === 1) await p.screenshot({ path: `${OUT}/53-mul-practice-round2.png` });
+    if (await p.evaluate(() => { const G = window.__lk.mg; if (G.done) return true; window.__lk.mulAnswer().click(); return false; })) break;
+    prounds++; await wait(120);
+  }
+  await wait(600); await p.screenshot({ path: `${OUT}/53-mul-practice-end.png` });
+  const pr = await p.evaluate(() => { const L = window.__lk, G = L.mg; return { sevens: G.lv.rounds.every(r => r.g === 7), facts: new Set(G.lv.rounds.map(r => r.s)).size, next: !document.getElementById('bnext').classList.contains('hidden'), prog: L.Store.prog('mul', 'ar').filter(x => x).length, unrecorded: [...new Set(window.__said.filter(t => !L.Voice.hasClip(t)))] }; });
+  console.log('mul practice', picks, prounds, JSON.stringify(pr), picks === 11 && prounds === 10 && pr.sevens && pr.facts === 10 && !pr.next && !pr.unrecorded.length ? 'OK' : 'MUL PRACTICE WRONG');
+  await p.evaluate(() => { document.getElementById('bend').classList.add('hidden'); window.__lk.toMap('mul'); });
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();

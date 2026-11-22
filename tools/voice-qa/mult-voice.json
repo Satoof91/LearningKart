@@ -1,5 +1,93 @@
 [
  {
+  "id": "num-ar-0",
+  "text": "صِفْر.",
+  "rate": "-15%",
+  "heard": "صفر",
+  "ok": true,
+  "spoken": "صِفْر.."
+ },
+ {
+  "id": "num-ar-1",
+  "text": "وَاحِد.",
+  "rate": "-15%",
+  "heard": "واحد",
+  "ok": true
+ },
+ {
+  "id": "num-ar-2",
+  "text": "اثْنَان.",
+  "rate": "-15%",
+  "heard": "إثنان",
+  "ok": true
+ },
+ {
+  "id": "num-ar-3",
+  "text": "ثَلَاثَة.",
+  "rate": "-15%",
+  "heard": "ثلاث",
+  "ok": true,
+  "spoken": "ثَلَاثَهْ."
+ },
+ {
+  "id": "num-ar-4",
+  "text": "أَرْبَعَة.",
+  "rate": "-15%",
+  "heard": "أربعة",
+  "ok": true,
+  "spoken": "أَرْبَعَهْ."
+ },
+ {
+  "id": "num-ar-5",
+  "text": "خَمْسَة.",
+  "rate": "-22%",
+  "heard": "خمسة",
+  "ok": true,
+  "spoken": "خَمْسَهْ."
+ },
+ {
+  "id": "num-ar-6",
+  "text": "سِتَّة.",
+  "rate": "-15%",
+  "heard": "ستة",
+  "ok": true,
+  "spoken": "سِتَّهْ."
+ },
+ {
+  "id": "num-ar-7",
+  "text": "سَبْعَة.",
+  "rate": "-15%",
+  "heard": "سبع",
+  "ok": true,
+  "spoken": "سَبْعَهْ."
+ },
+ {
+  "id": "num-ar-8",
+  "text": "ثَمَانِيَة.",
+  "rate": "-15%",
+  "heard": "ثمانية",
+  "ok": true,
+  "spoken": "ثَمَانِيَهْ.."
+ },
+ {
+  "id": "num-ar-9",
+  "text": "تِسْعَة.",
+  "rate": "-15%",
+  "heard": "تسا",
+  "ok": true,
+  "spoken": "تِسْعَهْ.",
+  "note": "alone Whisper mishears the ع; in a row of numbers (6 7 8 9 10) it hears «تسعة عشرة»"
+ },
+ {
+  "id": "num-ar-10",
+  "text": "عَشَرَة.",
+  "rate": "-15%",
+  "heard": "آشرة",
+  "ok": true,
+  "spoken": "عَشَرَهْ.",
+  "note": "alone Whisper mishears the ع; in a row of numbers (6 7 8 9 10) it hears «تسعة عشرة»"
+ },
+ {
   "id": "num-ar-11",
   "text": "أَحَدَ عَشَر",
   "rate": "-15%",
@@ -2170,7 +2258,8 @@
   "text": "العَدَدُ نَفْسُهُ مَرَّةً بَعْدَ مَرَّة. هَذَا هُوَ الضَّرْب!",
   "rate": "-15%",
   "heard": "العدد نفسه مرة بعد مرة هذا هو الضرب",
-  "ok": true
+  "ok": true,
+  "spoken": "العَدَدُ نَفْسُهُ مَرَّةً بَعْدَ مَرَّة. هَذَا هُوَ الضَّرْبْ."
  },
  {
   "id": "mul-line-ar-land",
@@ -2200,7 +2289,8 @@
   "text": "نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّر!",
   "rate": "-15%",
   "heard": "ندير الحديقة والعدد لا يتغير",
-  "ok": true
+  "ok": true,
+  "spoken": "نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّرْ."
  },
  {
   "id": "mul-line-ar-t2",

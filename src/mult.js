@@ -103,6 +103,13 @@ export function mulTrick(a, b, plain) {
     default: return { groups: 10, steps: [S([b], { lit: 10 }), { tok: [{ z: b }], say: 10 * b }] };   // ×10: a zero behind it
   }
 }
+// practice: the ten facts of one table in a mixed order (t = 0: ten facts from all the tables), numbers only
+// (💡 brings the picture back), with the streak flame. It gives stars for the garage, but is no level of the road.
+export function mulPractice(t) {
+  const facts = t ? Array.from({ length: 10 }, (_, i) => [t, i + 1]) : [];
+  for (let k = 0; facts.length < 10 && k < 400; k++) { const f = [rnd(2, 10), rnd(2, 10)]; if (!facts.some(x => x[0] === f[0] && x[1] === f[1])) facts.push(f); }
+  return { game: 'table', practice: true, hero: true, rounds: shuffle(facts).map(([g, s]) => ({ g, s, ans: g * s, pic: 'hide', choices: mulChoices(g, s) })) };
+}
 export function mulLevel(i) {
   const lv = MUL_LEVELS[i], rounds = [];
   if (lv.game === 'table') return { ...lv, rounds: tableRounds(lv) };
@@ -120,7 +127,9 @@ export function mulLevel(i) {
 }
 
 // ---------- the words ----------
-// numbers 11-100 (0-10 are the number clips of the counting levels)
+// numbers 0-100. English 0-10 are the number clips of the counting levels. Arabic multiplication has its own clips of
+// 0-10 (the full stop makes them lines of their own): the same voice as its questions, and three to ten said at a pause
+// with a silent ة («سِتَّهْ», never «سِتَّتُن»: owner)
 const EN_ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const EN_TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const EN_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -130,8 +139,9 @@ const AR_ONES = ['', 'وَاحِد', 'اثْنَانِ', 'ثَلَاثَة', 'أ
 const AR_TEENS = ['', 'أَحَدَ عَشَر', 'اثْنَا عَشَر', 'ثَلَاثَةَ عَشَر', 'أَرْبَعَةَ عَشَر', 'خَمْسَةَ عَشَر', 'سِتَّةَ عَشَر', 'سَبْعَةَ عَشَر', 'ثَمَانِيَةَ عَشَر', 'تِسْعَةَ عَشَر'];
 const AR_TENS = ['', '', 'عِشْرُون', 'ثَلَاثُون', 'أَرْبَعُون', 'خَمْسُون', 'سِتُّون', 'سَبْعُون', 'ثَمَانُون', 'تِسْعُون'];
 const arBig = n => (n === 100 ? 'مِئَة' : n < 20 ? AR_TEENS[n - 10] : (n % 10 ? AR_ONES[n % 10] + ' وَ' : '') + AR_TENS[(n / 10) | 0]);
+const arSmall = n => NUMBERS[n].say + '.';
 // the line that says a number (0-100) in a language
-export const numSay = (lang, n) => (n <= 10 ? (lang === 'en' ? EN_NUMBERS : NUMBERS)[n].say : lang === 'en' ? enBig(n) : arBig(n));
+export const numSay = (lang, n) => (lang === 'en' ? (n <= 10 ? EN_NUMBERS[n].say : enBig(n)) : n <= 10 ? arSmall(n) : arBig(n));
 
 // the question. Arabic: one natural sentence per question («ثَلَاثَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟»), like the addition
 // questions; English: "three" + "times" + "four" + "equals" from single clips.
@@ -158,6 +168,7 @@ export const MUL_LINES = {
 // tools/voice-qa/mult_voice.py makes and checks them and must use the same texts
 export function mulVoiceLines() {
   const out = [];
+  for (let n = 0; n <= 10; n++) out.push({ id: `num-ar-${n}`, text: arSmall(n), note: `العدد ${n} (الضرب)` });
   for (let n = 11; n <= 100; n++) {
     out.push({ id: `num-ar-${n}`, text: arBig(n), note: `العدد ${n}` });
     out.push({ id: `num-en-${n}`, text: enBig(n), note: `number ${n}`, lang: 'en' });

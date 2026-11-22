@@ -795,7 +795,7 @@ canvas.addEventListener('pointerdown', e => {
 // ---------- screens ----------
 function showScreen(name) {
   for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg']) $(id).classList.toggle('hidden', id !== name);
-  $('bend').classList.add('hidden'); guideOff();
+  $('bend').classList.add('hidden'); $('mpick').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
 }
@@ -908,6 +908,7 @@ function renderMap() {
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
   const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'mul' ? MUL_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
+  $('mprac').classList.toggle('hidden', tKind !== 'mul'); $('mprac').innerHTML = `🎯 ${ui().practice}` + (Purchase.isFull() ? '' : ' <b>★</b>');
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
   const chips = $('chips'), world = worldOf(tKind); chips.innerHTML = '';
   if (isNewMode(tKind)) { Store.data.seen.push(tKind); Store.save(); }
@@ -993,6 +994,23 @@ function renderMap() {
   requestAnimationFrame(() => { if (focus) path.scrollLeft = parseFloat(focus.style.left) - path.clientWidth / 2; });
 }
 
+// multiplication practice: the 🎯 button on the multiplication road opens the tables (×1 to ×10, and 🔀 all mixed)
+function openPractice() {
+  const { lang } = tabInfo(mapTab), tr = TRACKS[lang], pick = $('mpick');
+  $('mptitle').textContent = ui().practicePick; pick.dataset.lang = lang;
+  $('mpgrid').dir = lang === 'en' ? 'ltr' : 'rtl';
+  $('mpgrid').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-t="${i + 1}"><i>×</i>${tr.digits(i + 1)}</button>`).join('') + `<button data-t="0" class="mix" aria-label="${ui().practiceMix}">🔀</button>`;
+  pick.classList.remove('hidden');
+}
+$('mprac').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); if (!Purchase.isFull()) return openPaywall(); openPractice(); });
+$('mpclose').addEventListener('click', () => { Sound.click(); $('mpick').classList.add('hidden'); });
+$('mpgrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  Sound.click(); haptic('tick'); $('mpick').classList.add('hidden');
+  TR = TRACKS[$('mpick').dataset.lang]; S.lang = TR.lang; S.practice = +b.dataset.t;
+  startMul(-1, S.practice);
+});
+
 // ---------- mailbox mode («أول حرف»): hear a word, post its parcel in the box of its first letter ----------
 // A calm 2D board over the circling zoo. Every spoken line is an existing clip: the word itself, the
 // first-sound chain («بَ، بَ، بَطَّة» / «B is for bear.») and «هَذَا حَرْفُ …» / «That is the letter …».
@@ -1073,7 +1091,9 @@ function mailEnd() {
 function boardEnd(errs, assisted) {
   let stars = errs <= 0 ? 3 : errs <= 2 ? 2 : 1;
   if (assisted > 0) stars = Math.min(stars, assisted > 1 ? 1 : 2);
-  Store.complete(S.kind, S.index, stars, TR.lang);
+  // practice (index -1) is no level of the road: its stars only go to the garage wallet
+  if (S.index >= 0) Store.complete(S.kind, S.index, stars, TR.lang);
+  $('bnext').classList.toggle('hidden', S.index < 0);
   const before = Store.data.totalStars;
   Store.data.totalStars += stars; Store.save();
   const gifts = newlyAffordable(before, Store.data.totalStars, Store.data.owned);
@@ -1100,7 +1120,7 @@ $('mlguide').addEventListener('click', () => { if (!M || M.busy || M.done) retur
 $('mlparcel').addEventListener('click', () => { if (M && !M.done && !M.busy) { Sound.init(); Voice.say(M.parcels[M.round].say); } });
 $('mlback').addEventListener('click', () => { Sound.click(); toMap(); });
 $('bhome').addEventListener('click', () => { Sound.click(); toMap(); });
-$('bagain').addEventListener('click', () => { Sound.click(); startLevel(S.kind, S.index, TR.lang); });
+$('bagain').addEventListener('click', () => { Sound.click(); if (S.index < 0) startMul(-1, S.practice); else startLevel(S.kind, S.index, TR.lang); });
 $('bnext').addEventListener('click', () => { Sound.click(); const n = boardNext(); if (n >= 0) startLevel(S.kind, n, TR.lang); else toMap(); });
 
 // ---------- math modes: addition «٢ + ١ = ؟» and subtraction «٥ − ٢ = ؟» with apples ----------

@@ -266,6 +266,17 @@ svg{display:block}
 #mg.lesson #mgskip{display:block}
 #mgstreak{position:absolute;top:calc(var(--st) + max(46px,9vh) + 2.5vh);inset-inline-start:calc(14px + var(--sl,0px));font-weight:800;font-size:clamp(20px,6.4vh,54px);color:var(--org);text-shadow:0 3px 0 #fff;opacity:0;z-index:2;direction:ltr}
 #mgstreak.on{opacity:1}
+#mprac{position:absolute;bottom:calc(12px + var(--sb,0px));left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}
+#mprac:active{transform:translate(-50%,.2em)}
+#mprac b{color:#ffe066}
+#mpclose{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl))}
+#mpick .box{background:#fff;border-radius:32px;padding:2.5vh 3vh 3vh;text-align:center;max-width:min(94vw,760px)}
+#mpick h2{color:var(--purple);font-size:clamp(16px,4.6vh,32px);margin:0 0 2vh}
+#mpgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(6px,1.6vh,14px)}
+#mpgrid button{font-weight:800;font-size:clamp(20px,7vh,48px);color:#fff;border-radius:22%;aspect-ratio:1;min-width:clamp(44px,13vh,96px);background:linear-gradient(#5cc8ff,#2f7de1);box-shadow:0 .14em 0 #1b4f91;display:flex;align-items:center;justify-content:center;gap:.08em}
+#mpgrid button i{font-style:normal;font-size:.6em;opacity:.8}
+#mpgrid button.mix{grid-column:span 2;aspect-ratio:auto;background:linear-gradient(#ffb347,#ff7b00);box-shadow:0 .14em 0 #b45309}
+#mpgrid button:active{transform:translateY(.1em)}
 #mgstreak.pop{animation:pop .5s}
 #mg.four #mgans{gap:clamp(10px,3.6vw,54px)}
 /* kart jumps: skip counting along a numbered road */
@@ -668,6 +679,7 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
     <div class="coins" data-icon="star"><b id="totstars">0</b></div>
   </header>
   <div id="path"><div id="world"><svg id="trail"></svg></div></div>
+  <button id="mprac" class="cbtn green hidden"></button>
 </div>
 
 <div id="hud" class="hidden">
@@ -719,6 +731,11 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
     <h2 id="pgq"></h2>
     <div id="pgpad"></div>
   </div>
+</div>
+
+<div id="mpick" class="overlay hidden">
+  <button id="mpclose" class="cbtn pink round" data-icon="close" data-aria="close" aria-label="close"></button>
+  <div class="box"><h2 id="mptitle"></h2><div id="mpgrid"></div></div>
 </div>
 
 <div id="paywall" class="overlay hidden">
