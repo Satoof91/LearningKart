@@ -11,8 +11,11 @@ export const UI = {
     sub: 'حديقة الحروف والأرقام', play: 'العب', gearhint: 'اضغط مطولاً – للوالدين', banner: 'حديقة الحروف',
     // home cards (worlds) and the game chips inside them
     worlds: { letter: 'الحروف', word: 'الكلمات', number: 'الأرقام', garage: 'المرآب' },
-    modes: { letter: 'سباق الحروف', haraka: 'الحركات', mailbox: 'صندوق البريد', number: 'العدّ', add: 'الجمع', sub: 'الطرح', houses: 'بيوت الأصوات', swap: 'أصلح الكلمة', choir: 'الحروف المغنية', madd: 'الدودة المطاطة', train: 'قطار المد', baskets: 'سلال المد' },
+    modes: { letter: 'سباق الحروف', haraka: 'الحركات', mailbox: 'صندوق البريد', number: 'العدّ', add: 'الجمع', sub: 'الطرح', mul: 'الضرب', houses: 'بيوت الأصوات', swap: 'أصلح الكلمة', choir: 'الحروف المغنية', madd: 'الدودة المطاطة', train: 'قطار المد', baskets: 'سلال المد' },
     // vowel games: the help line under the picture, and the two steps of the first-round guide
+    // multiplication: what the picture shows (a groups of b), and the two steps of the first-round guide
+    mhint: { baskets: (a, b) => `السلال: ${a} · في كل سلة: ${b} 🍎`, jumps: (a, b) => `القفزات: ${a} · كل قفزة: ${b}`, garden: (a, b) => `الصفوف: ${a} · في كل صف: ${b} 🍎` },
+    mguide: { baskets: ['عُدّ السلال واحدة واحدة 🧺', 'اختر عدد التفاح كله 👇'], jumps: ['تابع القفزات 🏎️', 'اختر أين تقف السيارة 👇'], garden: ['عُدّ صفاً صفاً 🌱', 'اختر عدد التفاح كله 👇'] },
     vhint: { houses: 'ضع الصورة عند الحيوان الذي يشبه صوتها', swap: 'اختر الحرف الناقص', choir: 'جد الحروف المغنية A E I O U', madd: 'اسمع: صوت قصير أم طويل؟', train: 'اسمع، ثم اختر العربة: ا و ي أو لا شيء', baskets: 'اسمع الكلمة، وضعها في سلة حرف المد' },
     vguide: { houses: ['اسمع الكلمة 🔊', 'ضعها عند الحيوان الذي يشبه صوتها 🏠'], swap: ['اسمع الكلمة 🔊', 'اختر الحرف الناقص 👇'], choir: ['', 'اضغط على الحروف المغنية 🎵'], madd: ['اسمع الصوت 🔊', 'اختر الدودة بطول الصوت 🐛'], train: ['اسمع الصوت 🔊', 'اختر العربة التي تمد الصوت 🚂'], baskets: ['اسمع الكلمة 🔊', 'ضعها في سلة حرف المد 🧺'] }, isNew: 'جديد', addHint: 'كم تفاحة معاً؟', subHint: 'كم تفاحة بقيت؟',
     mailHint: 'استمع للكلمة، ثم ضع الطرد في صندوق أول حرف منها', mailAgain: 'استمع مرة أخرى',
@@ -46,7 +49,9 @@ export const UI = {
     dir: 'ltr', switchTo: 'ع', switchLabel: 'العربية',
     sub: 'Letters & Numbers Zoo', play: 'Play', gearhint: 'Hold – for parents', banner: 'Letter Zoo',
     worlds: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage' },
-    modes: { letter: 'Letter race', haraka: 'Harakat', mailbox: 'Mailbox', number: 'Counting', add: 'Addition', sub: 'Subtraction', houses: 'Vowel houses', swap: 'Fix the word', choir: 'Singing vowels', madd: 'Stretchy caterpillar', train: 'Madd train', baskets: 'Madd baskets' },
+    modes: { letter: 'Letter race', haraka: 'Harakat', mailbox: 'Mailbox', number: 'Counting', add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', houses: 'Vowel houses', swap: 'Fix the word', choir: 'Singing vowels', madd: 'Stretchy caterpillar', train: 'Madd train', baskets: 'Madd baskets' },
+    mhint: { baskets: (a, b) => `${a} baskets · ${b} 🍎 in each`, jumps: (a, b) => `${a} jumps · ${b} steps each`, garden: (a, b) => `${a} rows · ${b} 🍎 in each` },
+    mguide: { baskets: ['Count basket by basket 🧺', 'Tap how many apples in all 👇'], jumps: ['Follow the jumps 🏎️', 'Tap where the kart lands 👇'], garden: ['Count row by row 🌱', 'Tap how many apples in all 👇'] },
     vhint: { houses: 'Post it to the animal that sounds the same inside', swap: 'Pick the missing vowel', choir: 'Find the singers: A E I O U', madd: 'Listen: short or long?', train: 'Listen, then pick the wagon: ا و ي or none', baskets: 'Listen, then put the word in its madd basket' },
     vguide: { houses: ['Listen to the word 🔊', 'Post it to the animal that sounds the same 🏠'], swap: ['Listen to the word 🔊', 'Pick the missing vowel 👇'], choir: ['', 'Tap the singing letters 🎵'], madd: ['Listen to the sound 🔊', 'Pick the caterpillar as long as the sound 🐛'], train: ['Listen to the sound 🔊', 'Pick the wagon that stretches the sound 🚂'], baskets: ['Listen to the word 🔊', 'Put it in the basket of its madd letter 🧺'] }, isNew: 'NEW', addHint: 'How many apples altogether?', subHint: 'How many apples are left?',
     mailHint: 'Listen to the word, then post the parcel in the box of its first letter', mailAgain: 'Listen again',

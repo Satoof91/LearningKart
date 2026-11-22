@@ -1,8 +1,10 @@
 // LearningKart — Arabic letters & numbers zoo kart game for ages 3-6.
 import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
-import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
+import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MUL_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
 import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
+import { MUL_LEVELS } from './mult.js';
+import { initMulGames, startMul, mulState, mulAnswer } from './mgames.js';
 import { initVowelGames, startVowel, vowelState, vowelAnswer, introState } from './vgames.js';
 import { STREET, ORCHARD, bgUrl } from './boardbg.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
@@ -231,6 +233,7 @@ function clearLevel() {
 function startLevel(kind, index, lang) {
   if (kind === 'haraka' && !HARAKA_ENABLED) return toMap('letter');
   if ((kind === 'madd' || kind === 'train') && !MADD_ENABLED) return toMap('letter');
+  if (kind === 'mul' && !MUL_ENABLED) return toMap('number');
   // paid words lead to the parents' unlock screen instead (never straight into a store dialog)
   if (!Purchase.canPlay(kind, index)) { if (S.mode !== 'map') toMap(); openPaywall(); return; }
   clearLevel();
@@ -239,6 +242,7 @@ function startLevel(kind, index, lang) {
   S.lang = TR.lang;
   if (kind === 'mailbox') return mailPlayable(TR.lang, index) ? startMail(index) : toMap((TR.lang === 'en' ? 'en' : '') + 'mailbox');
   if (kind === 'add' || kind === 'sub') return startAdd(kind, index);
+  if (kind === 'mul') return startMul(index);
   if (isVowel(kind)) { TR = TRACKS[VOWEL_LANG[kind]]; S.lang = TR.lang; return startVowel(kind, index); }
   S.kind = kind; S.index = index; S.paused = false;
   const C = cur();
@@ -790,7 +794,7 @@ canvas.addEventListener('pointerdown', e => {
 
 // ---------- screens ----------
 function showScreen(name) {
-  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg']) $(id).classList.toggle('hidden', id !== name);
+  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg']) $(id).classList.toggle('hidden', id !== name);
   $('bend').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
@@ -805,22 +809,22 @@ let mapTab = 'letter', wordPack = 'zoo';
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
 // worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
 const WORLDS = ['letter', 'word', 'number'];
-const worldOf = kind => (kind === 'haraka' || kind === 'mailbox' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' ? 'number' : kind);
+const worldOf = kind => (kind === 'haraka' || kind === 'mailbox' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' ? 'number' : kind);
 // the 2D board screens (no 3D drawn behind them): mailbox, math, and the vowel games
-const BOARD_SCREENS = ['mail', 'add', 'vg'];
+const BOARD_SCREENS = ['mail', 'add', 'vg', 'mg'];
 // board modes with a fixed road of numbered levels
 const isVowel = kind => VOWEL_KINDS.includes(kind);
-const isNumbered = kind => isMath(kind) || isVowel(kind);
+const isNumbered = kind => isMath(kind) || isVowel(kind) || kind === 'mul';
 const isMath = kind => kind === 'add' || kind === 'sub';
 const lastMode = { letter: 'letter', number: 'number' };
 // modes added after the first release: a NEW tag (hub card) and a dot (chip) until the child opens them once.
 // Only for children who already played: on a first start everything is new anyway.
-const NEW_MODES = ['mailbox', 'add', 'sub', ...VOWEL_KINDS];
+const NEW_MODES = ['mailbox', 'add', 'sub', 'mul', ...VOWEL_KINDS];
 const isNewMode = m => NEW_MODES.includes(m) && !Store.data.seen.includes(m) && Store.learnStars() > 0;
 function worldModes(world, lang) {
   // the vowel games: English short vowels; Arabic madd (the caterpillar and train use the stretched clips, behind MADD_ENABLED)
   if (world === 'letter') return lang === 'en' ? ['letter', 'mailbox', 'houses', 'swap', 'choir'] : ['letter', ...(HARAKA_ENABLED ? ['haraka'] : []), 'mailbox', ...(MADD_ENABLED ? ['madd', 'train'] : []), 'baskets'];
-  if (world === 'number') return ['number', 'add', 'sub'];
+  if (world === 'number') return ['number', 'add', 'sub', ...(MUL_ENABLED ? ['mul'] : [])];
   return ['word'];
 }
 function toMap(tab) {
@@ -902,7 +906,7 @@ function thumb(id) {
 function renderMap() {
   $('totstars').textContent = Store.data.totalStars;
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
-  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
+  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'mul' ? MUL_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
   const chips = $('chips'), world = worldOf(tKind); chips.innerHTML = '';
@@ -1088,6 +1092,7 @@ function boardEnd(errs, assisted) {
 function boardNext() {
   if (isMath(S.kind)) return S.index + 1 < mathLevels(S.kind).length ? S.index + 1 : -1;
   if (isVowel(S.kind)) return S.index + 1 < VOWEL_LEVELS ? S.index + 1 : -1;
+  if (S.kind === 'mul') return S.index + 1 < MUL_LEVELS.length ? S.index + 1 : -1;
   for (let i = S.index + 1; i < TR.letters.length; i++) if (mailPlayable(TR.lang, i)) return i;
   return -1;
 }
@@ -1241,9 +1246,9 @@ function guideOff() { guideRun++; $('ghand').classList.add('hidden'); }
 function guideDone(mode) { guideOff(); const k = 'guide:' + mode; if (!Store.data.seen.includes(k)) { Store.data.seen.push(k); Store.save(); } }
 $('mail').style.backgroundImage = bgUrl(STREET);
 $('add').style.backgroundImage = bgUrl(ORCHARD);
-$('vg').style.setProperty('--street', bgUrl(STREET)); $('vg').style.setProperty('--orchard', bgUrl(ORCHARD));
+$('vg').style.setProperty('--street', bgUrl(STREET)); $('vg').style.setProperty('--orchard', bgUrl(ORCHARD)); $('mg').style.setProperty('--orchard', bgUrl(ORCHARD));
 // the vowel games (src/vgames.js) get the board helpers from here
-const MODE_ICON = { houses: '🏠', swap: '🔁', choir: '🎵', madd: '🐛', train: '🚂', baskets: '🧺' };
+const MODE_ICON = { mul: '✖️', houses: '🏠', swap: '🔁', choir: '🎵', madd: '🐛', train: '🚂', baskets: '🧺' };
 function prepBoard(kind, index, mode) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
   S.kind = kind; S.index = index; S.paused = false;
@@ -1251,6 +1256,11 @@ function prepBoard(kind, index, mode) {
 }
 initVowelGames({
   S, TR: () => TR, ui, thumb, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap,
+  guide: { handTo, setHelp, start: guideStart, run: () => guideRun, done: guideDone, off: guideOff }
+});
+// multiplication (src/mgames.js): the same helpers, and the child's own kart for the jumps
+initMulGames({
+  S, TR: () => TR, ui, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap, kart: () => kartSvg(KART_COLORS[Store.data.kart] || KART_COLORS[1]),
   guide: { handTo, setHelp, start: guideStart, run: () => guideRun, done: guideDone, off: guideOff }
 });
 
@@ -1450,7 +1460,7 @@ function openPaywall(fromSettings) {
   const u = ui(), full = Purchase.isFull();
   $('pwtitle').textContent = full ? u.pwOwned : u.pwTitle;
   const mailPaid = ['ar', 'en'].reduce((n, l) => n + TRACKS[l].letters.filter((_, i) => i >= FREE_WORDS && mailPlayable(l, i)).length + mathLevels('add').length + mathLevels('sub').length - 2 * FREE_WORDS, 0)
-    + VOWEL_KINDS.filter(k => MADD_ENABLED || (k !== 'madd' && k !== 'train')).length * (VOWEL_LEVELS - FREE_WORDS);
+    + VOWEL_KINDS.filter(k => MADD_ENABLED || (k !== 'madd' && k !== 'train')).length * (VOWEL_LEVELS - FREE_WORDS) + (MUL_ENABLED ? 2 * (MUL_LEVELS.length - FREE_WORDS) : 0);
   $('pwbody').textContent = u.pwBody(TRACKS.ar.words.length + TRACKS.en.words.length - 2 * FREE_WORDS, HARAKA_ENABLED ? TRACKS.ar.letters.length - FREE_WORDS : 0, mailPaid);
   $('pwfree').textContent = u.pwFree; $('pwparents').textContent = '🔒 ' + u.pwParents;
   $('pwbuy').textContent = u.pwBuy(Purchase.price); $('pwbuy').classList.toggle('hidden', full);
@@ -1666,6 +1676,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

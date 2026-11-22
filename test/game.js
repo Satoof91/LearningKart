@@ -202,7 +202,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   }
   await p.waitForFunction(() => window.__lk.add.done, null, { timeout: 60000 }); await wait(1200);
   const sub = await p.evaluate(() => { const L = window.__lk; return { stars: L.Store.data.sub[0], addKept: L.Store.data.add[0], errs: L.add.errs, unrecorded: window.__said.filter(t => !L.Voice.hasClip(t)), chips: (L.toMap('sub'), [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(',')) }; });
-  console.log('subtraction', JSON.stringify(sub), sub.stars === 2 && sub.errs === 1 && sub.addKept === 2 && !sub.unrecorded.length && sub.chips.split(',').length === 3 ? 'OK' : 'SUBTRACTION WRONG');
+  console.log('subtraction', JSON.stringify(sub), sub.stars === 2 && sub.errs === 1 && sub.addKept === 2 && !sub.unrecorded.length && sub.chips.split(',').length >= 3 ? 'OK' : 'SUBTRACTION WRONG');
   // vowel games: English houses / swap / choir, Arabic caterpillar / train / baskets. One wrong tap, then the right
   // answers (every singer in the choir); every spoken line must be a recorded clip
   // the short lesson before the first vowel game of a language: it starts on its own, skip ends it, the game follows
@@ -233,6 +233,26 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // the vowel chips: English and Arabic letter worlds
   const vchips = await p.evaluate(() => { const L = window.__lk, c = () => [...document.querySelectorAll('#chips .chip .cl')].length; L.toMap('enletter'); const en = c(); L.toMap('letter'); return { en, ar: c() }; });
   console.log('vowel chips', JSON.stringify(vchips), vchips.en === 5 && vchips.ar >= 5 ? 'OK' : 'CHIPS WRONG');
+  // multiplication («الضرب»): the seven «what times means» levels in Arabic, two in English. One wrong tap, then the
+  // right answers; the missed question comes back once (6 rounds); every spoken line must be a recorded clip
+  for (const [i, lang] of [[0, 'ar'], [1, 'ar'], [2, 'ar'], [3, 'ar'], [4, 'ar'], [5, 'ar'], [6, 'ar'], [2, 'en'], [4, 'en']]) {
+    await p.evaluate(([i, lang]) => { const L = window.__lk; window.__said.length = 0; L.Store.data.seen.push('guide:mul-baskets', 'guide:mul-jumps', 'guide:mul-garden'); L.Store.data.full = true; L.Store.prog('mul', lang).fill(0); L.startLevel('mul', i, lang); }, [i, lang]);
+    await p.waitForFunction(() => window.__lk.mg && !window.__lk.mg.busy, null, { timeout: 60000 });
+    await p.screenshot({ path: `${OUT}/50-mul-${lang}-${i + 1}.png` });
+    await p.evaluate(() => { const a = window.__lk.mulAnswer(); [...document.querySelectorAll('#mgans button')].find(e => e !== a).click(); });
+    let rounds = 0;
+    for (let k = 0; k < 12; k++) {
+      await p.waitForFunction(() => { const G = window.__lk.mg; return G.done || !G.busy; }, null, { timeout: 90000 });
+      if (await p.evaluate(() => { const G = window.__lk.mg; if (G.done) return true; window.__lk.mulAnswer().click(); return false; })) break;
+      rounds++; await wait(k === 0 ? 2500 : 120);
+      if (k === 0) await p.screenshot({ path: `${OUT}/51-mul-${lang}-${i + 1}-counted.png` });
+    }
+    const m = await p.evaluate(([i, lang]) => { const L = window.__lk; return { stars: L.Store.prog('mul', lang)[i], errs: L.mg.errs, unrecorded: [...new Set(window.__said.filter(t => !L.Voice.hasClip(t)))] }; }, [i, lang]);
+    console.log('mul', lang, i + 1, JSON.stringify(m), 'rounds', rounds, m.stars === 2 && m.errs === 1 && rounds === 6 && !m.unrecorded.length ? 'OK' : 'MULTIPLICATION WRONG');
+    await p.evaluate(() => document.getElementById('bend').classList.add('hidden'));
+  }
+  const mchips = await p.evaluate(() => { const L = window.__lk; L.toMap('mul'); return { chips: [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(','), nodes: document.querySelectorAll('#world .node').length }; });
+  console.log('mul road', JSON.stringify(mchips), mchips.chips.split(',').length === 4 && mchips.nodes === 7 ? 'OK' : 'MUL ROAD WRONG');
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();

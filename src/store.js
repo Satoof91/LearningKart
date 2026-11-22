@@ -24,6 +24,8 @@ const DEFAULT = () => ({
   add: Array(10).fill(0), enAdd: Array(10).fill(0),
   // subtraction mode: stars per level, per language
   sub: Array(10).fill(0), enSub: Array(10).fill(0),
+  // multiplication: stars per level, per language (20 levels planned, docs/MULT-DIV-DESIGN.md)
+  mul: Array(20).fill(0), enMul: Array(20).fill(0),
   // vowel games (10 levels each): English houses / swap / choir, Arabic madd (caterpillar) / train / baskets
   houses: Array(10).fill(0), swap: Array(10).fill(0), choir: Array(10).fill(0), madd: Array(10).fill(0), train: Array(10).fill(0), baskets: Array(10).fill(0),
   // game modes the child has opened (a new mode shows a NEW tag until then)
@@ -42,6 +44,7 @@ function sanitize(d) {
   out.mailbox = arr(d.mailbox, 28, 3); out.enMailbox = arr(d.enMailbox, 26, 3);
   out.add = arr(d.add, 10, 3); out.enAdd = arr(d.enAdd, 10, 3);
   out.sub = arr(d.sub, 10, 3); out.enSub = arr(d.enSub, 10, 3);
+  out.mul = arr(d.mul, 20, 3); out.enMul = arr(d.enMul, 20, 3);
   for (const k of VOWEL_KEYS) out[k] = arr(d[k], 10, 3);
   out.seen = Array.isArray(d.seen) ? d.seen.filter(x => typeof x === 'string').slice(0, 50) : [];
   out.enLetters = arr(d.enLetters, 26, 3); out.enNumbers = arr(d.enNumbers, 11, 3); out.enMiss = arr(d.enMiss, 26, 999);
@@ -70,7 +73,7 @@ function keepInUse(d) {
   for (const k of BUY_KINDS) { const it = GARAGE[k].find(x => x.id === use[k]); if (it && it.cost && !d.owned[k].includes(it.id)) d.owned[k].push(it.id); }
 }
 const sum = a => a.reduce((x, y) => x + y, 0);
-const learnStarsOf = d => sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox) + sum(d.add) + sum(d.enAdd) + sum(d.sub) + sum(d.enSub) + VOWEL_KEYS.reduce((n, k) => n + sum(d[k] || []), 0);
+const learnStarsOf = d => sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox) + sum(d.add) + sum(d.enAdd) + sum(d.sub) + sum(d.enSub) + sum(d.mul) + sum(d.enMul) + VOWEL_KEYS.reduce((n, k) => n + sum(d[k] || []), 0);
 export const Store = {
   data: DEFAULT(),
   async load() {
@@ -110,6 +113,7 @@ export const Store = {
     if (kind === 'mailbox') return lang === 'en' ? d.enMailbox : d.mailbox;
     if (kind === 'add') return lang === 'en' ? d.enAdd : d.add;
     if (kind === 'sub') return lang === 'en' ? d.enSub : d.sub;
+    if (kind === 'mul') return lang === 'en' ? d.enMul : d.mul;
     if (VOWEL_KEYS.includes(kind)) return d[kind]; // each vowel game belongs to one language
     return lang === 'en' ? (kind === 'letter' ? d.enLetters : d.enNumbers) : (kind === 'letter' ? d.letters : d.numbers);
   },

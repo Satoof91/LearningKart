@@ -109,7 +109,7 @@ svg{display:block}
 #ghand span{display:block;animation:tap .9s infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
 @keyframes tap{0%,100%{transform:translateY(0)}40%{transform:translateY(-22%)}60%{transform:translateY(4%) scale(.92)}}
 #ghand.hidden{display:none}
-#mlhelp.guide,#adhelp.guide{background:var(--yel);font-size:clamp(15px,4vh,30px);box-shadow:0 4px 0 rgba(0,0,0,.15);animation:pulse 1.2s infinite}
+#mlhelp.guide,#adhelp.guide,#mghelp.guide{background:var(--yel);font-size:clamp(15px,4vh,30px);box-shadow:0 4px 0 rgba(0,0,0,.15);animation:pulse 1.2s infinite}
 .bhelp{position:absolute;top:calc(10px + var(--st));inset-inline-end:calc(12px + var(--sr));width:clamp(44px,11vh,80px);height:clamp(44px,11vh,80px);border-radius:50%;background:#fff;color:var(--purple);font-weight:800;font-size:clamp(24px,6.4vh,46px);box-shadow:0 4px 0 rgba(43,27,107,.25);z-index:2;font-family:LKFont,"Trebuchet MS",sans-serif}
 #mlback,.bback{position:absolute;top:calc(10px + var(--st));inset-inline-start:calc(12px + var(--sl));width:clamp(52px,13vh,96px);height:clamp(52px,13vh,96px);z-index:2}
 #mlback svg,.bback svg{width:55%;height:55%}
@@ -188,6 +188,78 @@ svg{display:block}
 #adans button.shake{animation:shake .4s}
 #adans button.hint{animation:pulse 1s infinite}
 #adans button.ok{background:#d3f9d8;border-color:#2f9e44;box-shadow:0 6px 0 #2b8a3e}
+/* ---------- multiplication (src/mgames.js): one board, three pictures; [data-game] picks the look ---------- */
+#mg{background:#cfeeff center bottom/cover no-repeat;background-image:var(--orchard)}
+#mg[data-game=jumps]{background:linear-gradient(#bfe9ff 0 58%,#a8e07f 58%,#8fd06a)}
+#mg.en{font-family:LKFont,"Trebuchet MS",sans-serif}
+#mg button{font-family:inherit}
+#mgeq{position:absolute;left:0;right:0;top:calc(var(--st) + max(46px,9vh));height:13vh;display:flex;justify-content:center;align-items:center;gap:clamp(5px,1.4vw,18px);z-index:2}
+#mgeq .n,#mgeq .q{font-weight:800;font-size:clamp(24px,8.4vh,76px);line-height:1.3;min-width:1.5em;text-align:center;border-radius:clamp(10px,2.4vh,22px);color:var(--ink);background:rgba(255,255,255,.92);box-shadow:0 4px 0 rgba(0,0,0,.12);padding:0 .22em;transition:transform .2s}
+#mgeq .q{color:var(--pink);background:#fff;border:4px dashed var(--pink);box-shadow:none}
+#mgeq .q.done{border-style:solid;background:#fff3bf;color:var(--ink)}
+#mgeq .q.win{animation:pop .5s}
+#mgeq .op{font-weight:800;font-size:clamp(24px,8.4vh,76px);line-height:1;color:var(--org);text-shadow:0 3px 0 #fff;font-family:LKFont,"Trebuchet MS",sans-serif;transition:transform .2s}
+#mgeq .say{transform:scale(1.22)}
+#mgeq .n.say{box-shadow:0 4px 0 var(--org)}
+#mgeq .ic{font-size:clamp(24px,8vh,70px);line-height:1}
+#mgeq .adds{display:flex;align-items:center;gap:clamp(4px,1vw,12px);transition:opacity .4s,transform .4s}
+#mgeq .adds .n,#mgeq .adds .op{font-size:clamp(20px,6.8vh,62px)}
+#mgeq .adds.out{opacity:0;transform:scale(.5)}
+#mgeq.swap{animation:mfade .4s}
+@keyframes mfade{from{opacity:0;transform:scale(.7)}}
+#mgstage{position:absolute;left:0;right:0;top:calc(var(--st) + max(46px,9vh) + 14vh);bottom:calc(3vh + var(--sb) + clamp(56px,16vh,150px) + 7.5vh);display:flex;align-items:center;justify-content:center}
+#mghelp{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(3vh + var(--sb) + clamp(56px,16vh,150px) + 1.6vh);font-weight:800;font-size:clamp(13px,3.2vh,24px);color:var(--ink);background:rgba(255,255,255,.85);padding:.15em .8em .25em;border-radius:999px;white-space:nowrap;z-index:2}
+#mgcheer{position:absolute;left:50%;top:42%;transform:translateX(-50%);font-weight:800;font-size:clamp(30px,10vh,84px);color:var(--purple);text-shadow:0 4px 0 #fff,0 0 18px #fff;opacity:0;pointer-events:none;z-index:4;white-space:nowrap}
+#mgcheer.show{animation:praise 2s forwards}
+#mgans{position:absolute;left:0;right:0;bottom:calc(3vh + var(--sb));display:flex;justify-content:center;gap:clamp(18px,6vw,90px);direction:ltr}
+#mgans button{width:clamp(56px,16vh,150px);height:clamp(56px,16vh,150px);border-radius:50%;background:linear-gradient(#fff,#ffe8cc);border:5px solid var(--org);box-shadow:0 6px 0 #c2410c;font-weight:800;font-size:clamp(26px,8.4vh,76px);color:var(--ink);line-height:1;padding:.1em 0 0}
+#mg.en #mgans button{padding-top:0}
+#mgans button:active{transform:translateY(4px);box-shadow:0 2px 0 #c2410c}
+#mgans button.shake{animation:shake .4s}
+#mgans button.hint{animation:pulse 1s infinite}
+#mgans button.ok{background:#d3f9d8;border-color:#2f9e44;box-shadow:0 6px 0 #2b8a3e}
+#mg .enter{animation:zoomIn .35s}
+#mg .tot{position:absolute;font-weight:800;font-size:clamp(15px,5vh,42px);line-height:1.35;min-width:1.5em;padding:0 .25em;text-align:center;border-radius:999px;background:var(--pink);color:#fff;border:3px solid #fff;opacity:0;transform:scale(.3);transition:opacity .25s,transform .25s cubic-bezier(.3,1.6,.6,1);font-style:normal}
+#mg .mgp.on .tot{opacity:1;transform:scale(1)}
+#mg .mgp.lit .tot{background:var(--org);transform:scale(1.25)}
+/* baskets: equal groups */
+#mg .mbks{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2.4vw,34px)}
+#mg .mbk{position:relative;padding:.45em .3em .35em;border-radius:.3em .3em 1.1em 1.1em;background:repeating-linear-gradient(90deg,rgba(120,70,20,.16) 0 6px,transparent 6px 14px),linear-gradient(#f3cf96,#d19a52);border:4px solid #a8743a;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:transform .2s,box-shadow .2s}
+#mg .mbk .in{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:clamp(1px,.4vh,5px);direction:ltr}
+#mg .mbk span,#mg .mgr span{font-size:1em;line-height:1.12;display:block;text-align:center}
+#mg .mbk .tot{top:-.75em;inset-inline-end:-.6em}
+#mg .mbk.lit{transform:translateY(-6%) scale(1.07);box-shadow:0 0 0 5px var(--yel),0 8px 0 rgba(0,0,0,.15)}
+/* garden: rows (and, turned, columns) */
+#mg .mgd{display:flex;flex-direction:column;gap:.08em;padding:.25em;border-radius:clamp(12px,3vh,26px);background:linear-gradient(#b07a48,#8d5a2b);border:4px solid #6f4320;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform 1s cubic-bezier(.5,0,.3,1)}
+#mg .mgr{position:relative;display:flex;gap:.14em;padding:0 .15em;border-radius:999px;background:rgba(255,255,255,.14);transition:background .2s,transform .2s}
+#mg .mgr span{transition:transform 1s cubic-bezier(.5,0,.3,1)}
+#mg .mgr .tot{inset-inline-start:calc(100% + .9em);top:50%;margin-top:-.75em}
+#mg .mgr.on{background:rgba(255,255,255,.3)}
+#mg .mgr.lit{background:var(--yel);transform:scale(1.05)}
+#mg .mgd.turn{transform:rotate(90deg)}
+#mg .mgd.turn span{transform:rotate(-90deg)}
+#mg .mgd.turn .tot{opacity:0}
+/* kart jumps: skip counting along a numbered road */
+#mg .mroad{position:relative;width:min(94vw,175vh);height:100%;animation:mfade0 .3s}
+@keyframes mfade0{from{opacity:0}}
+#mg .lane{position:absolute;left:0;right:0;top:60%;height:clamp(10px,3vh,26px);background:#5c6470;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+#mg .tks{position:absolute;left:5%;right:5%;top:60%;display:flex;justify-content:space-between}
+#mg .tk{width:0;display:flex;flex-direction:column;align-items:center}
+#mg .tk i{width:4px;height:clamp(10px,3vh,26px);background:#fff;border-radius:2px;flex:none}
+#mg .tk b{margin-top:.35em;font-weight:800;font-size:clamp(13px,4.2vh,36px);line-height:1.4;min-width:1.7em;padding:0 .2em;text-align:center;border-radius:.4em;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap;transition:transform .2s,background .2s}
+#mg .tk.minor b{font-size:clamp(10px,3vh,26px);background:rgba(255,255,255,.6);color:rgba(43,27,107,.6);box-shadow:none}
+#mg .tk.hid b{color:transparent}
+#mg .tk.lit b{background:var(--yel);transform:scale(1.3)}
+#mg .arcs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#mg .arcs path{fill:none;stroke-linecap:round;transition:opacity .3s}
+#mg .arcs .off{opacity:0}
+#mg .arcs .ghost{stroke:#fff;stroke-width:5;stroke-dasharray:1 11;opacity:.95}
+#mg .arcs .on{stroke:var(--pink);stroke-width:6}
+#mg .mkart{position:absolute;width:clamp(44px,13vh,112px);transform:translate(-50%,-92%);transition:left .6s linear;z-index:2}
+#mg .mkart.snap{transition:none}
+#mg .mkart svg{display:block;width:100%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+#mg .mkart.hop>div{animation:mhop .6s}
+@keyframes mhop{0%,100%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}50%{transform:translateY(var(--h));animation-timing-function:cubic-bezier(.6,0,.8,.4)}}
 /* ---------- vowel games (src/vgames.js): one board, six games; [data-kind] picks the look ---------- */
 #vg{background:#cfeeff center bottom/cover no-repeat;font-family:LKFont,"Trebuchet MS",sans-serif}
 #vg[data-kind=houses]{background-image:var(--street)}
@@ -536,6 +608,17 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <div id="vgcheer"></div>
   <div id="vgpick"></div>
   <div id="vgintro" class="hidden"><div id="vgistage"></div><button id="vgiskip" data-aria="skip" aria-label="skip">⏭</button></div>
+</div>
+
+<div id="mg" class="screen hidden">
+  <button id="mgback" class="cbtn blue round bback" data-icon="home" data-aria="map" aria-label="map"></button>
+  <div id="mgprog" class="bprog"></div>
+  <button id="mgguide" class="bhelp" data-aria="help" aria-label="help">?</button>
+  <div id="mgeq"></div>
+  <div id="mgstage"></div>
+  <div id="mghelp"></div>
+  <div id="mgcheer"></div>
+  <div id="mgans"></div>
 </div>
 
 <div id="ghand" class="hidden"><span>👆</span></div>

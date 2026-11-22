@@ -1,0 +1,2038 @@
+[
+ {
+  "id": "num-ar-11",
+  "text": "أَحَدَ عَشَر",
+  "rate": "-15%",
+  "heard": "11",
+  "ok": true
+ },
+ {
+  "id": "num-en-11",
+  "text": "eleven",
+  "rate": "+0%",
+  "heard": "11.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-12",
+  "text": "اثْنَا عَشَر",
+  "rate": "-15%",
+  "heard": "اثنى عشر",
+  "ok": true
+ },
+ {
+  "id": "num-en-12",
+  "text": "twelve",
+  "rate": "+0%",
+  "heard": "12.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-13",
+  "text": "ثَلَاثَةَ عَشَر",
+  "rate": "-15%",
+  "heard": "13",
+  "ok": true
+ },
+ {
+  "id": "num-en-13",
+  "text": "thirteen",
+  "rate": "+0%",
+  "heard": "13.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-14",
+  "text": "أَرْبَعَةَ عَشَر",
+  "rate": "-15%",
+  "heard": "اربعة عشر",
+  "ok": true
+ },
+ {
+  "id": "num-en-14",
+  "text": "fourteen",
+  "rate": "+0%",
+  "heard": "14.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-15",
+  "text": "خَمْسَةَ عَشَر",
+  "rate": "-15%",
+  "heard": "15",
+  "ok": true
+ },
+ {
+  "id": "num-en-15",
+  "text": "fifteen",
+  "rate": "+0%",
+  "heard": "15.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-16",
+  "text": "سِتَّةَ عَشَر",
+  "rate": "-15%",
+  "heard": "ستة عشر",
+  "ok": true
+ },
+ {
+  "id": "num-en-16",
+  "text": "sixteen",
+  "rate": "+0%",
+  "heard": "16.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-17",
+  "text": "سَبْعَةَ عَشَر",
+  "rate": "-15%",
+  "heard": "سبعة عشر",
+  "ok": true
+ },
+ {
+  "id": "num-en-17",
+  "text": "seventeen",
+  "rate": "+0%",
+  "heard": "17.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-18",
+  "text": "ثَمَانِيَةَ عَشَر",
+  "rate": "-15%",
+  "heard": "ثمانية عشر",
+  "ok": true
+ },
+ {
+  "id": "num-en-18",
+  "text": "eighteen",
+  "rate": "+0%",
+  "heard": "18.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-19",
+  "text": "تِسْعَةَ عَشَر",
+  "rate": "-15%",
+  "heard": "تسعة عشر",
+  "ok": true
+ },
+ {
+  "id": "num-en-19",
+  "text": "nineteen",
+  "rate": "+0%",
+  "heard": "19.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-20",
+  "text": "عِشْرُون",
+  "rate": "-15%",
+  "heard": "عشرون",
+  "ok": true,
+  "alone": "الشرون",
+  "check": "heard right when played after num-ar-21 (alone the clip is too short for Whisper)"
+ },
+ {
+  "id": "num-en-20",
+  "text": "twenty",
+  "rate": "+0%",
+  "heard": "20.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-21",
+  "text": "وَاحِد وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "واحد وعشرون",
+  "ok": true
+ },
+ {
+  "id": "num-en-21",
+  "text": "twenty-one",
+  "rate": "+0%",
+  "heard": "21.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-22",
+  "text": "اثْنَانِ وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "اثنان وعشرين",
+  "ok": true
+ },
+ {
+  "id": "num-en-22",
+  "text": "twenty-two",
+  "rate": "+0%",
+  "heard": "22.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-23",
+  "text": "ثَلَاثَة وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "23",
+  "ok": true
+ },
+ {
+  "id": "num-en-23",
+  "text": "twenty-three",
+  "rate": "+0%",
+  "heard": "23.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-24",
+  "text": "أَرْبَعَة وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "24",
+  "ok": true
+ },
+ {
+  "id": "num-en-24",
+  "text": "twenty-four",
+  "rate": "+0%",
+  "heard": "24.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-25",
+  "text": "خَمْسَة وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "خمس وعشرين",
+  "ok": true
+ },
+ {
+  "id": "num-en-25",
+  "text": "twenty-five",
+  "rate": "+0%",
+  "heard": "25.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-26",
+  "text": "سِتَّة وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "26",
+  "ok": true
+ },
+ {
+  "id": "num-en-26",
+  "text": "twenty-six",
+  "rate": "+0%",
+  "heard": "26.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-27",
+  "text": "سَبْعَة وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "سبعة وعشرين",
+  "ok": true
+ },
+ {
+  "id": "num-en-27",
+  "text": "twenty-seven",
+  "rate": "+0%",
+  "heard": "27.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-28",
+  "text": "ثَمَانِيَة وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "28",
+  "ok": true
+ },
+ {
+  "id": "num-en-28",
+  "text": "twenty-eight",
+  "rate": "+0%",
+  "heard": "28.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-29",
+  "text": "تِسْعَة وَعِشْرُون",
+  "rate": "-15%",
+  "heard": "تسعة وعشرين",
+  "ok": true,
+  "alone": "تساوي شرين",
+  "check": "heard right when played after num-ar-21 (alone the clip is too short for Whisper)"
+ },
+ {
+  "id": "num-en-29",
+  "text": "twenty-nine",
+  "rate": "+0%",
+  "heard": "29.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-30",
+  "text": "ثَلَاثُون",
+  "rate": "-15%",
+  "heard": "ثلاثون",
+  "ok": true
+ },
+ {
+  "id": "num-en-30",
+  "text": "thirty",
+  "rate": "+0%",
+  "heard": "30.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-31",
+  "text": "وَاحِد وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "واحد وثلاثون",
+  "ok": true
+ },
+ {
+  "id": "num-en-31",
+  "text": "thirty-one",
+  "rate": "+0%",
+  "heard": "31.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-32",
+  "text": "اثْنَانِ وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "32",
+  "ok": true
+ },
+ {
+  "id": "num-en-32",
+  "text": "thirty-two",
+  "rate": "+0%",
+  "heard": "32.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-33",
+  "text": "ثَلَاثَة وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "33",
+  "ok": true
+ },
+ {
+  "id": "num-en-33",
+  "text": "thirty-three",
+  "rate": "+0%",
+  "heard": "33.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-34",
+  "text": "أَرْبَعَة وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "أربعة وثلاثون",
+  "ok": true
+ },
+ {
+  "id": "num-en-34",
+  "text": "thirty-four",
+  "rate": "+0%",
+  "heard": "34.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-35",
+  "text": "خَمْسَة وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "35",
+  "ok": true
+ },
+ {
+  "id": "num-en-35",
+  "text": "thirty-five",
+  "rate": "+0%",
+  "heard": "35.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-36",
+  "text": "سِتَّة وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "ستة وثلاثون",
+  "ok": true
+ },
+ {
+  "id": "num-en-36",
+  "text": "thirty-six",
+  "rate": "+0%",
+  "heard": "36.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-37",
+  "text": "سَبْعَة وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "سبعة وثلاثين",
+  "ok": true
+ },
+ {
+  "id": "num-en-37",
+  "text": "thirty-seven",
+  "rate": "+0%",
+  "heard": "37.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-38",
+  "text": "ثَمَانِيَة وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "38",
+  "ok": true
+ },
+ {
+  "id": "num-en-38",
+  "text": "thirty-eight",
+  "rate": "+0%",
+  "heard": "38.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-39",
+  "text": "تِسْعَة وَثَلَاثُون",
+  "rate": "-15%",
+  "heard": "تسعة وثلاثون",
+  "ok": true
+ },
+ {
+  "id": "num-en-39",
+  "text": "thirty-nine",
+  "rate": "+0%",
+  "heard": "39.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-40",
+  "text": "أَرْبَعُون",
+  "rate": "-15%",
+  "heard": "أربعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-40",
+  "text": "forty",
+  "rate": "+0%",
+  "heard": "40.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-41",
+  "text": "وَاحِد وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "واحد واربعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-41",
+  "text": "forty-one",
+  "rate": "+0%",
+  "heard": "41.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-42",
+  "text": "اثْنَانِ وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "اثنان واربعين",
+  "ok": true
+ },
+ {
+  "id": "num-en-42",
+  "text": "forty-two",
+  "rate": "+0%",
+  "heard": "42.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-43",
+  "text": "ثَلَاثَة وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "43",
+  "ok": true
+ },
+ {
+  "id": "num-en-43",
+  "text": "forty-three",
+  "rate": "+0%",
+  "heard": "43.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-44",
+  "text": "أَرْبَعَة وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "أربعة وأربعين",
+  "ok": true
+ },
+ {
+  "id": "num-en-44",
+  "text": "forty-four",
+  "rate": "+0%",
+  "heard": "44.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-45",
+  "text": "خَمْسَة وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "خمس وأربعين",
+  "ok": true
+ },
+ {
+  "id": "num-en-45",
+  "text": "forty-five",
+  "rate": "+0%",
+  "heard": "45.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-46",
+  "text": "سِتَّة وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "ستة وأربعين",
+  "ok": true
+ },
+ {
+  "id": "num-en-46",
+  "text": "forty-six",
+  "rate": "+0%",
+  "heard": "46.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-47",
+  "text": "سَبْعَة وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "سبع وأربعين",
+  "ok": true
+ },
+ {
+  "id": "num-en-47",
+  "text": "forty-seven",
+  "rate": "+0%",
+  "heard": "47.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-48",
+  "text": "ثَمَانِيَة وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "48",
+  "ok": true,
+  "spoken": "ثَمَانِيَة وَأَرْبَعُونْ"
+ },
+ {
+  "id": "num-en-48",
+  "text": "forty-eight",
+  "rate": "+0%",
+  "heard": "48.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-49",
+  "text": "تِسْعَة وَأَرْبَعُون",
+  "rate": "-15%",
+  "heard": "تسعة وأربعين",
+  "ok": true
+ },
+ {
+  "id": "num-en-49",
+  "text": "forty-nine",
+  "rate": "+0%",
+  "heard": "49.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-50",
+  "text": "خَمْسُون",
+  "rate": "-15%",
+  "heard": "خمسون",
+  "ok": true,
+  "spoken": "خَمْسُونْ"
+ },
+ {
+  "id": "num-en-50",
+  "text": "fifty",
+  "rate": "+0%",
+  "heard": "50.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-51",
+  "text": "وَاحِد وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "واحد وخمسون",
+  "ok": true
+ },
+ {
+  "id": "num-en-51",
+  "text": "fifty-one",
+  "rate": "+0%",
+  "heard": "51.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-52",
+  "text": "اثْنَانِ وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "52",
+  "ok": true
+ },
+ {
+  "id": "num-en-52",
+  "text": "fifty-two",
+  "rate": "+0%",
+  "heard": "52.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-53",
+  "text": "ثَلَاثَة وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "53",
+  "ok": true
+ },
+ {
+  "id": "num-en-53",
+  "text": "fifty-three",
+  "rate": "+0%",
+  "heard": "53.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-54",
+  "text": "أَرْبَعَة وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "أربعة وخمسونة",
+  "ok": true
+ },
+ {
+  "id": "num-en-54",
+  "text": "fifty-four",
+  "rate": "+0%",
+  "heard": "54.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-55",
+  "text": "خَمْسَة وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "خمس وخمسون",
+  "ok": true
+ },
+ {
+  "id": "num-en-55",
+  "text": "fifty-five",
+  "rate": "+0%",
+  "heard": "55.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-56",
+  "text": "سِتَّة وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "56",
+  "ok": true
+ },
+ {
+  "id": "num-en-56",
+  "text": "fifty-six",
+  "rate": "+0%",
+  "heard": "56.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-57",
+  "text": "سَبْعَة وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "سبعة وخمسين",
+  "ok": true
+ },
+ {
+  "id": "num-en-57",
+  "text": "fifty-seven",
+  "rate": "+0%",
+  "heard": "57.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-58",
+  "text": "ثَمَانِيَة وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "58",
+  "ok": true
+ },
+ {
+  "id": "num-en-58",
+  "text": "fifty-eight",
+  "rate": "+0%",
+  "heard": "58.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-59",
+  "text": "تِسْعَة وَخَمْسُون",
+  "rate": "-15%",
+  "heard": "تسع وخمسون",
+  "ok": true
+ },
+ {
+  "id": "num-en-59",
+  "text": "fifty-nine",
+  "rate": "+0%",
+  "heard": "59.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-60",
+  "text": "سِتُّون",
+  "rate": "-15%",
+  "heard": "ستتون",
+  "ok": true,
+  "spoken": "سِتُّون."
+ },
+ {
+  "id": "num-en-60",
+  "text": "sixty",
+  "rate": "+0%",
+  "heard": "60.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-61",
+  "text": "وَاحِد وَسِتُّون",
+  "rate": "-15%",
+  "heard": "واحد وستون",
+  "ok": true
+ },
+ {
+  "id": "num-en-61",
+  "text": "sixty-one",
+  "rate": "+0%",
+  "heard": "61.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-62",
+  "text": "اثْنَانِ وَسِتُّون",
+  "rate": "-15%",
+  "heard": "اثناني وستون",
+  "ok": true
+ },
+ {
+  "id": "num-en-62",
+  "text": "sixty-two",
+  "rate": "+0%",
+  "heard": "62.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-63",
+  "text": "ثَلَاثَة وَسِتُّون",
+  "rate": "-15%",
+  "heard": "63",
+  "ok": true
+ },
+ {
+  "id": "num-en-63",
+  "text": "sixty-three",
+  "rate": "+0%",
+  "heard": "63.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-64",
+  "text": "أَرْبَعَة وَسِتُّون",
+  "rate": "-15%",
+  "heard": "أربعة وستونة",
+  "ok": true
+ },
+ {
+  "id": "num-en-64",
+  "text": "sixty-four",
+  "rate": "+0%",
+  "heard": "64.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-65",
+  "text": "خَمْسَة وَسِتُّون",
+  "rate": "-15%",
+  "heard": "خمسة وستون",
+  "ok": true
+ },
+ {
+  "id": "num-en-65",
+  "text": "sixty-five",
+  "rate": "+0%",
+  "heard": "65.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-66",
+  "text": "سِتَّة وَسِتُّون",
+  "rate": "-15%",
+  "heard": "ستة وستون",
+  "ok": true,
+  "spoken": "سِتَّة وَسِتُّونْ."
+ },
+ {
+  "id": "num-en-66",
+  "text": "sixty-six",
+  "rate": "+0%",
+  "heard": "66.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-67",
+  "text": "سَبْعَة وَسِتُّون",
+  "rate": "-15%",
+  "heard": "سبعة وستين",
+  "ok": true
+ },
+ {
+  "id": "num-en-67",
+  "text": "sixty-seven",
+  "rate": "+0%",
+  "heard": "67.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-68",
+  "text": "ثَمَانِيَة وَسِتُّون",
+  "rate": "-15%",
+  "heard": "68",
+  "ok": true
+ },
+ {
+  "id": "num-en-68",
+  "text": "sixty-eight",
+  "rate": "+0%",
+  "heard": "68.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-69",
+  "text": "تِسْعَة وَسِتُّون",
+  "rate": "-15%",
+  "heard": "تسعة وستونة",
+  "ok": true
+ },
+ {
+  "id": "num-en-69",
+  "text": "sixty-nine",
+  "rate": "+0%",
+  "heard": "69.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-70",
+  "text": "سَبْعُون",
+  "rate": "-15%",
+  "heard": "سبعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-70",
+  "text": "seventy",
+  "rate": "+0%",
+  "heard": "70.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-71",
+  "text": "وَاحِد وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "واحد وسبعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-71",
+  "text": "seventy-one",
+  "rate": "+0%",
+  "heard": "71.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-72",
+  "text": "اثْنَانِ وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "اثنان وسبعين",
+  "ok": true
+ },
+ {
+  "id": "num-en-72",
+  "text": "seventy-two",
+  "rate": "+0%",
+  "heard": "72.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-73",
+  "text": "ثَلَاثَة وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "73",
+  "ok": true
+ },
+ {
+  "id": "num-en-73",
+  "text": "seventy-three",
+  "rate": "+0%",
+  "heard": "73.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-74",
+  "text": "أَرْبَعَة وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "أربعة وسبعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-74",
+  "text": "seventy-four",
+  "rate": "+0%",
+  "heard": "74.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-75",
+  "text": "خَمْسَة وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "خمس وسبعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-75",
+  "text": "seventy-five",
+  "rate": "+0%",
+  "heard": "75.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-76",
+  "text": "سِتَّة وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "ستة وسبعونة",
+  "ok": true
+ },
+ {
+  "id": "num-en-76",
+  "text": "seventy-six",
+  "rate": "+0%",
+  "heard": "76.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-77",
+  "text": "سَبْعَة وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "سبع وسبعين",
+  "ok": true
+ },
+ {
+  "id": "num-en-77",
+  "text": "seventy-seven",
+  "rate": "+0%",
+  "heard": "77.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-78",
+  "text": "ثَمَانِيَة وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "78",
+  "ok": true
+ },
+ {
+  "id": "num-en-78",
+  "text": "seventy-eight",
+  "rate": "+0%",
+  "heard": "78.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-79",
+  "text": "تِسْعَة وَسَبْعُون",
+  "rate": "-15%",
+  "heard": "تسعة و سبعونة",
+  "ok": true
+ },
+ {
+  "id": "num-en-79",
+  "text": "seventy-nine",
+  "rate": "+0%",
+  "heard": "79.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-80",
+  "text": "ثَمَانُون",
+  "rate": "-15%",
+  "heard": "ثمانون",
+  "ok": true,
+  "alone": "تمنون",
+  "check": "heard right when played after num-ar-21 (alone the clip is too short for Whisper)"
+ },
+ {
+  "id": "num-en-80",
+  "text": "eighty",
+  "rate": "+0%",
+  "heard": "80.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-81",
+  "text": "وَاحِد وَثَمَانُون",
+  "rate": "-15%",
+  "heard": "واحد وثمانين",
+  "ok": true
+ },
+ {
+  "id": "num-en-81",
+  "text": "eighty-one",
+  "rate": "+0%",
+  "heard": "Eighty-one.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-82",
+  "text": "اثْنَانِ وَثَمَانُون",
+  "rate": "-15%",
+  "heard": "82",
+  "ok": true
+ },
+ {
+  "id": "num-en-82",
+  "text": "eighty-two",
+  "rate": "+0%",
+  "heard": "82.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-83",
+  "text": "ثَلَاثَة وَثَمَانُون",
+  "rate": "-15%",
+  "heard": "83",
+  "ok": true
+ },
+ {
+  "id": "num-en-83",
+  "text": "eighty-three",
+  "rate": "+0%",
+  "heard": "83.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-84",
+  "text": "أَرْبَعَة وَثَمَانُون",
+  "rate": "-15%",
+  "heard": "اربعة وثمانين",
+  "ok": true
+ },
+ {
+  "id": "num-en-84",
+  "text": "eighty-four",
+  "rate": "+0%",
+  "heard": "84.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-85",
+  "text": "خَمْسَة وَثَمَانُون",
+  "rate": "-22%",
+  "heard": "خمسة وثمانين",
+  "ok": true
+ },
+ {
+  "id": "num-en-85",
+  "text": "eighty-five",
+  "rate": "+0%",
+  "heard": "85.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-86",
+  "text": "سِتَّة وَثَمَانُون",
+  "rate": "-15%",
+  "heard": "ستة وثمانين",
+  "ok": true
+ },
+ {
+  "id": "num-en-86",
+  "text": "eighty-six",
+  "rate": "+0%",
+  "heard": "86",
+  "ok": true
+ },
+ {
+  "id": "num-ar-87",
+  "text": "سَبْعَة وَثَمَانُون",
+  "rate": "-15%",
+  "heard": "سبع وثمانين",
+  "ok": true
+ },
+ {
+  "id": "num-en-87",
+  "text": "eighty-seven",
+  "rate": "+0%",
+  "heard": "87.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-88",
+  "text": "ثَمَانِيَة وَثَمَانُون",
+  "rate": "-22%",
+  "heard": "ثمانية وثمانين",
+  "ok": true
+ },
+ {
+  "id": "num-en-88",
+  "text": "eighty-eight",
+  "rate": "+0%",
+  "heard": "88.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-89",
+  "text": "تِسْعَة وَثَمَانُون",
+  "rate": "-15%",
+  "heard": "تسع وثمانين",
+  "ok": true
+ },
+ {
+  "id": "num-en-89",
+  "text": "eighty-nine",
+  "rate": "+0%",
+  "heard": "89.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-90",
+  "text": "تِسْعُون",
+  "rate": "-15%",
+  "heard": "تسون",
+  "ok": true,
+  "spoken": "تِسْعُونْ"
+ },
+ {
+  "id": "num-en-90",
+  "text": "ninety",
+  "rate": "+0%",
+  "heard": "90.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-91",
+  "text": "وَاحِد وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "واحد وتسعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-91",
+  "text": "ninety-one",
+  "rate": "+0%",
+  "heard": "91.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-92",
+  "text": "اثْنَانِ وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "92",
+  "ok": true
+ },
+ {
+  "id": "num-en-92",
+  "text": "ninety-two",
+  "rate": "+0%",
+  "heard": "92.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-93",
+  "text": "ثَلَاثَة وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "تلاثة وتسعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-93",
+  "text": "ninety-three",
+  "rate": "+0%",
+  "heard": "93.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-94",
+  "text": "أَرْبَعَة وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "أربعة وتسعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-94",
+  "text": "ninety-four",
+  "rate": "+0%",
+  "heard": "94.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-95",
+  "text": "خَمْسَة وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "95",
+  "ok": true
+ },
+ {
+  "id": "num-en-95",
+  "text": "ninety-five",
+  "rate": "+0%",
+  "heard": "95.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-96",
+  "text": "سِتَّة وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "96",
+  "ok": true
+ },
+ {
+  "id": "num-en-96",
+  "text": "ninety-six",
+  "rate": "+0%",
+  "heard": "96.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-97",
+  "text": "سَبْعَة وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "سبعة وتسعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-97",
+  "text": "ninety-seven",
+  "rate": "+0%",
+  "heard": "97.",
+  "ok": true
+ },
+ {
+  "id": "num-ar-98",
+  "text": "ثَمَانِيَة وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "98",
+  "ok": true
+ },
+ {
+  "id": "num-en-98",
+  "text": "ninety-eight",
+  "rate": "+0%",
+  "heard": "98",
+  "ok": true
+ },
+ {
+  "id": "num-ar-99",
+  "text": "تِسْعَة وَتِسْعُون",
+  "rate": "-15%",
+  "heard": "تسعة وتسعون",
+  "ok": true
+ },
+ {
+  "id": "num-en-99",
+  "text": "ninety-nine",
+  "rate": "+0%",
+  "heard": "99",
+  "ok": true
+ },
+ {
+  "id": "num-ar-100",
+  "text": "مِئَة",
+  "rate": "-15%",
+  "heard": "مئة",
+  "ok": true,
+  "alone": "مر",
+  "check": "heard right when played after num-ar-21 (alone the clip is too short for Whisper)"
+ },
+ {
+  "id": "num-en-100",
+  "text": "one hundred",
+  "rate": "+0%",
+  "heard": "100.",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-1",
+  "text": "وَاحِد، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "واحد ضرب واحد يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-2",
+  "text": "وَاحِد، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "واحد ضرب اثنان يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-3",
+  "text": "وَاحِد، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "1 ضرب 3 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-4",
+  "text": "وَاحِد، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "واحد ضرب أربعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-5",
+  "text": "وَاحِد، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "1 ضربة 5 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-6",
+  "text": "وَاحِد، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "واحد ضرب ستة يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-7",
+  "text": "وَاحِد، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "1 ضربة 7 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-8",
+  "text": "وَاحِد، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "1 ضربة 8 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-9",
+  "text": "وَاحِد، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "1 ضربة 9 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-1-10",
+  "text": "وَاحِد، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "واحد ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-1",
+  "text": "اثْنَان، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب واحد يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-2",
+  "text": "اثْنَان، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب اثنان يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-3",
+  "text": "اثْنَان، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب ثلاثة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-4",
+  "text": "اثْنَان، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب أربعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-5",
+  "text": "اثْنَان، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب خمسة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-6",
+  "text": "اثْنَان، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب ستة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-7",
+  "text": "اثْنَان، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب سبع يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-8",
+  "text": "اثْنَان، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب ثمانية يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-9",
+  "text": "اثْنَان، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضربة تسعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-2-10",
+  "text": "اثْنَان، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "اثنان ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-1",
+  "text": "ثَلَاثَة، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب واحد يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-2",
+  "text": "ثَلَاثَة، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب اثنان يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-3",
+  "text": "ثَلَاثَة، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب ثلاثة يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-4",
+  "text": "ثَلَاثَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب أربعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-5",
+  "text": "ثَلَاثَة، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب خمسة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-6",
+  "text": "ثَلَاثَة، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب ستة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-7",
+  "text": "ثَلَاثَة، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "3 ضرب 7 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-8",
+  "text": "ثَلَاثَة، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب ثمانية يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-9",
+  "text": "ثَلَاثَة، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب تسعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-3-10",
+  "text": "ثَلَاثَة، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثلاثة ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-1",
+  "text": "أَرْبَعَة، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "أربعة ضرب واحد يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-2",
+  "text": "أَرْبَعَة، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "أربعة ضرب اثنان يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-3",
+  "text": "أَرْبَعَة، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "أربعة ضرب ثلاثة يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-4",
+  "text": "أَرْبَعَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "أربعة ضرب أربعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-5",
+  "text": "أَرْبَعَة، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "4 ضرب 5 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-6",
+  "text": "أَرْبَعَة، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "أربعة ضرب ستة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-7",
+  "text": "أَرْبَعَة، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "4. ضرب 7. يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-8",
+  "text": "أَرْبَعَة، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "4 ضرب 8 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-9",
+  "text": "أَرْبَعَة، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "4 ضرب 9 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-4-10",
+  "text": "أَرْبَعَة، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "أربعة ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-1",
+  "text": "خَمْسَة، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "خمسة ضرب واحد يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-2",
+  "text": "خَمْسَة، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "5 ضرب 2 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-3",
+  "text": "خَمْسَة، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "خمسة ضرب ثلاثة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-4",
+  "text": "خَمْسَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "5 ضرب 4 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-5",
+  "text": "خَمْسَة، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "خمسة ضرب خمسة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-6",
+  "text": "خَمْسَة، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "خمسة ضرب ستة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-7",
+  "text": "خَمْسَة، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "خمسة ضرب سبعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-8",
+  "text": "خَمْسَة، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "خمسة ضربة ثمانية يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-9",
+  "text": "خَمْسَة، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "5 ضرب 9 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-5-10",
+  "text": "خَمْسَة، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "خمسة ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-1",
+  "text": "سِتَّة، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ستة ضرب واحد يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-2",
+  "text": "سِتَّة، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ستة ضرب اثنان يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-3",
+  "text": "سِتَّة، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "6- ضرب 3- يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-4",
+  "text": "سِتَّة، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ستة ضرب أربعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-5",
+  "text": "سِتَّة، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "6 ضرب 5 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-6",
+  "text": "سِتَّة، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ستة ضرب ستة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-7",
+  "text": "سِتَّة، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ستة ضرب سبع يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-8",
+  "text": "سِتَّة، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ستة ضرب ثمانية يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-9",
+  "text": "سِتَّة، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ستة ضربة تسعة يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-6-10",
+  "text": "سِتَّة، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ستة ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-1",
+  "text": "سَبْعَة، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبعة ضرب واحد يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-2",
+  "text": "سَبْعَة، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبع ضرب اثنان يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-3",
+  "text": "سَبْعَة، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبع ضرب ثلاثة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-4",
+  "text": "سَبْعَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبع ضرب أربعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-5",
+  "text": "سَبْعَة، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبع ضرب خمسة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-6",
+  "text": "سَبْعَة، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "7 ضرب 6 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-7",
+  "text": "سَبْعَة، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبع ضرب سبع يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-8",
+  "text": "سَبْعَة، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبع ضرب ثمانية يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-9",
+  "text": "سَبْعَة، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبعة ضربة تسعة يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-7-10",
+  "text": "سَبْعَة، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "سبعة ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-1",
+  "text": "ثَمَانِيَة، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثمانية ضرب واحد يسوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-2",
+  "text": "ثَمَانِيَة، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثمانية ضرب اثنان يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-3",
+  "text": "ثَمَانِيَة، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "8 ضرب 3 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-4",
+  "text": "ثَمَانِيَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثمانية ضرب أربعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-5",
+  "text": "ثَمَانِيَة، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "8 ضرب 5 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-6",
+  "text": "ثَمَانِيَة، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثمانية ضرب ستة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-7",
+  "text": "ثَمَانِيَة، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثمانية ضرب سبعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-8",
+  "text": "ثَمَانِيَة، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثمانية ضرب ثمانية يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-9",
+  "text": "ثَمَانِيَة، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثمانية ضرب تسعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-8-10",
+  "text": "ثَمَانِيَة، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "ثمانية ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-1",
+  "text": "تِسْعَة، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "9 ضرب 1 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-2",
+  "text": "تِسْعَة، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "9 ضرب 2 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-3",
+  "text": "تِسْعَة، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "9 ضرب 3 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-4",
+  "text": "تِسْعَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "9 ضرب 4 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-5",
+  "text": "تِسْعَة، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "9 ضرب 5 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-6",
+  "text": "تِسْعَة، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "تسع ضرب ستة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-7",
+  "text": "تِسْعَة، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "9 ضرب 7 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-8",
+  "text": "تِسْعَة، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "9 ضرب ثمانية يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-9",
+  "text": "تِسْعَة، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "تسعة ضرب تسعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-9-10",
+  "text": "تِسْعَة، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "9 ضرب 10 يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-1",
+  "text": "عَشَرَة، ضَرْب، وَاحِد، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب واحد يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-2",
+  "text": "عَشَرَة، ضَرْب، اثْنَان، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب اثنان يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-3",
+  "text": "عَشَرَة، ضَرْب، ثَلَاثَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب ثلاثة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-4",
+  "text": "عَشَرَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب أربعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-5",
+  "text": "عَشَرَة، ضَرْب، خَمْسَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب خمسة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-6",
+  "text": "عَشَرَة، ضَرْب، سِتَّة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب ستة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-7",
+  "text": "عَشَرَة، ضَرْب، سَبْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب سبعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-8",
+  "text": "عَشَرَة، ضَرْب، ثَمَانِيَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب ثمانية يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-9",
+  "text": "عَشَرَة، ضَرْب، تِسْعَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب تسعة يساوي",
+  "ok": true
+ },
+ {
+  "id": "mul-ar-10-10",
+  "text": "عَشَرَة، ضَرْب، عَشَرَة، يُسَاوِي؟",
+  "rate": "-15%",
+  "heard": "عشر ضرب عشر يساوي",
+  "ok": true
+ },
+ {
+  "id": "en-math-times",
+  "text": "times",
+  "rate": "+0%",
+  "heard": "Times",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-all",
+  "text": "كَمْ تُفَّاحَةً فِي السِّلَالِ كُلِّهَا؟",
+  "rate": "-15%",
+  "heard": "كم تفاحة في السلال كلها",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-times",
+  "text": "العَدَدُ نَفْسُهُ مَرَّةً بَعْدَ مَرَّة. هَذَا هُوَ الضَّرْب!",
+  "rate": "-15%",
+  "heard": "العدد نفسه مرة بعد مرة هذا هو الضرب",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-land",
+  "text": "أَيْنَ تَقِفُ السَّيَّارَة؟",
+  "rate": "-15%",
+  "heard": "أين تقف السيار؟",
+  "ok": true
+ },
+ {
+  "id": "mul-line-ar-turn",
+  "text": "نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّر!",
+  "rate": "-15%",
+  "heard": "ندير الحديقة والعدد لا يتغير",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-all",
+  "text": "How many apples are there in all?",
+  "rate": "+0%",
+  "heard": "How many apples are there in all?",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-times",
+  "text": "The same number, again and again. That is times!",
+  "rate": "+0%",
+  "heard": "the same number, again and again. That is times.",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-land",
+  "text": "Where does the kart land?",
+  "rate": "+0%",
+  "heard": "Where does the cart land?",
+  "ok": true
+ },
+ {
+  "id": "mul-line-en-turn",
+  "text": "Turn the garden. It is still the same!",
+  "rate": "+0%",
+  "heard": "Turn the garden. It is still the same.",
+  "ok": true
+ }
+]
