@@ -4,7 +4,7 @@
 //   - a right answer is always counted group by group, with the running total said aloud («٢، ٤، ٦»): skip counting
 //   - after two wrong taps the picture is counted aloud and the answer pulses (the level then gives fewer stars)
 //   - a question that was missed comes back once at the end of the level
-//   - practice (the 🎯 button on the road): any table, or all of them mixed, ten questions with numbers only
+//   - practice (the 🎯 button on the road): any table or all of them, in order or mixed, ten questions with numbers only
 //   - the kart levels open with a short lesson («٣ × ٢ means: jump by two, three times», then the kart shows it)
 //   - the table levels (8-18) open with a short lesson of the table's trick (once; ⏭ skips it, 📖 plays it again), and
 //     their picture fades: shown, then faded, then numbers only (💡 brings it back). The picture is worked out with
@@ -134,10 +134,10 @@ export function initMulGames(helpers) {
   addEventListener('resize', () => { if (G && !G.done && X.S.mode === 'mg' && G.lv.game === 'jumps') GAMES.jumps.layout(); });
 }
 
-// a level of the road, or (index -1) the practice of table t
-export function startMul(index, t) {
+// a level of the road, or (index -1) the practice of table t, in order or mixed
+export function startMul(index, t, mixed) {
   X.prepBoard('mul', index, 'mg');
-  const lv = index < 0 ? mulPractice(t) : mulLevel(index);
+  const lv = index < 0 ? mulPractice(t, mixed) : mulLevel(index);
   G = { index, lv, round: 0, errs: 0, assisted: 0, wrongNow: 0, extra: 0, streak: 0, busy: false, done: false, guide: !Store.data.seen.includes('guide:mul-' + lv.game), run: (G ? G.run : 0) + 1, les: 0, inLesson: false, picOn: true, lastPraise: -1, view: null, trick: null, at: 0 };
   const mg = $('mg'), rtl = lang() === 'ar';
   mg.dataset.game = lv.game; mg.classList.toggle('en', !rtl); mg.classList.remove('lesson', 'nopic'); mg.classList.toggle('four', !!lv.four);

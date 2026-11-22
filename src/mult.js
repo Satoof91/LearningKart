@@ -103,12 +103,13 @@ export function mulTrick(a, b, plain) {
     default: return { groups: 10, steps: [S([b], { lit: 10 }), { tok: [{ z: b }], say: 10 * b }] };   // ×10: a zero behind it
   }
 }
-// practice: the ten facts of one table in a mixed order (t = 0: ten facts from all the tables), numbers only
-// (💡 brings the picture back), with the streak flame. It gives stars for the garage, but is no level of the road.
-export function mulPractice(t) {
+// practice: the ten facts of one table (t = 0: ten facts from all the tables), numbers only (💡 brings the picture
+// back), with the streak flame. In order («٧ × ١، ٧ × ٢ … ٧ × ١٠», for beginners: owner) or mixed. It gives stars for
+// the garage, but is no level of the road.
+export function mulPractice(t, mixed) {
   const facts = t ? Array.from({ length: 10 }, (_, i) => [t, i + 1]) : [];
   for (let k = 0; facts.length < 10 && k < 400; k++) { const f = [rnd(2, 10), rnd(2, 10)]; if (!facts.some(x => x[0] === f[0] && x[1] === f[1])) facts.push(f); }
-  return { game: 'table', practice: true, hero: true, rounds: shuffle(facts).map(([g, s]) => ({ g, s, ans: g * s, pic: 'hide', choices: mulChoices(g, s) })) };
+  return { game: 'table', practice: true, hero: true, rounds: (mixed ? shuffle(facts) : facts.sort((x, y) => x[0] - y[0] || x[1] - y[1])).map(([g, s]) => ({ g, s, ans: g * s, pic: 'hide', choices: mulChoices(g, s) })) };
 }
 export function mulLevel(i) {
   const lv = MUL_LEVELS[i], rounds = [];

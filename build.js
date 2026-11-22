@@ -16,7 +16,11 @@ if (fs.existsSync(vdir)) for (const f of fs.readdirSync(vdir)) {
   fs.copyFileSync(path.join(vdir, f), path.join(vout, f)); bytes += fs.statSync(path.join(vout, f)).size;
   clips[m[1]] = 'voice/' + encodeURIComponent(f);
 }
-const html = fs.readFileSync('template.html', 'utf8').replace('<script>/*GAME*/</script>', () => '<script>window.LK_CLIPS=' + JSON.stringify(clips) + ';</script>\n<script>' + js + '</script>');
+// LK_TEST_UNLOCK=1 makes a test build with the whole game open (full game + every level). Never for a store build:
+// the release workflows do not set it.
+const unlock = process.env.LK_TEST_UNLOCK === '1';
+if (unlock) console.log('*** TEST BUILD: everything unlocked (LK_TEST_UNLOCK=1), not for the stores ***');
+const html = fs.readFileSync('template.html', 'utf8').replace('<script>/*GAME*/</script>', () => '<script>window.LK_CLIPS=' + JSON.stringify(clips) + ';' + (unlock ? 'window.LK_TEST_UNLOCK=true;' : '') + '</script>\n<script>' + js + '</script>');
 fs.writeFileSync('www/index.html', html);
 fs.unlinkSync('www/game.js');
 console.log('www/index.html', (html.length / 1024).toFixed(0) + ' KB', '| voice clips:', Object.keys(clips).length, '(' + (bytes / 1048576).toFixed(1) + ' MB in www/voice)');

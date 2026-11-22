@@ -272,6 +272,9 @@ svg{display:block}
 #mpclose{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl))}
 #mpick .box{background:#fff;border-radius:32px;padding:2.5vh 3vh 3vh;text-align:center;max-width:min(94vw,760px)}
 #mpick h2{color:var(--purple);font-size:clamp(16px,4.6vh,32px);margin:0 0 2vh}
+#mporder{display:inline-flex;gap:4px;padding:4px;margin:0 0 1.8vh;border-radius:999px;background:#ece6ff}
+#mporder button{font-weight:800;font-size:clamp(14px,3.8vh,26px);color:var(--purple);padding:.25em .9em;border-radius:999px;background:none;white-space:nowrap}
+#mporder button.on{background:var(--purple);color:#fff;box-shadow:0 .12em 0 rgba(43,27,107,.35)}
 #mpgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(6px,1.6vh,14px)}
 #mpgrid button{font-weight:800;font-size:clamp(20px,7vh,48px);color:#fff;border-radius:22%;aspect-ratio:1;min-width:clamp(44px,13vh,96px);background:linear-gradient(#5cc8ff,#2f7de1);box-shadow:0 .14em 0 #1b4f91;display:flex;align-items:center;justify-content:center;gap:.08em}
 #mpgrid button i{font-style:normal;font-size:.6em;opacity:.8}
@@ -735,7 +738,7 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 
 <div id="mpick" class="overlay hidden">
   <button id="mpclose" class="cbtn pink round" data-icon="close" data-aria="close" aria-label="close"></button>
-  <div class="box"><h2 id="mptitle"></h2><div id="mpgrid"></div></div>
+  <div class="box"><h2 id="mptitle"></h2><div id="mporder"></div><div id="mpgrid"></div></div>
 </div>
 
 <div id="paywall" class="overlay hidden">

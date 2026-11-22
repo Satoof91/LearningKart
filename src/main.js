@@ -994,21 +994,32 @@ function renderMap() {
   requestAnimationFrame(() => { if (focus) path.scrollLeft = parseFloat(focus.style.left) - path.clientWidth / 2; });
 }
 
-// multiplication practice: the 🎯 button on the multiplication road opens the tables (×1 to ×10, and 🔀 all mixed)
+// multiplication practice: the 🎯 button on the multiplication road opens the tables (×1 to ×10, and 🔀 all tables),
+// with a switch: in order (the default, for beginners) or mixed. The choice is remembered.
+const practiceMix = () => !!set().practiceMix;
+function practiceOrder() {
+  const u = ui(), mix = practiceMix(), D = TRACKS[$('mpick').dataset.lang].digits;
+  $('mporder').innerHTML = `<button data-o="0" class="${mix ? '' : 'on'}">${[1, 2, 3].map(D).join(' ')} <span>${u.practiceOrdered}</span></button><button data-o="1" class="${mix ? 'on' : ''}">🔀 <span>${u.practiceMixed}</span></button>`;
+}
 function openPractice() {
   const { lang } = tabInfo(mapTab), tr = TRACKS[lang], pick = $('mpick');
   $('mptitle').textContent = ui().practicePick; pick.dataset.lang = lang;
-  $('mpgrid').dir = lang === 'en' ? 'ltr' : 'rtl';
+  $('mpgrid').dir = lang === 'en' ? 'ltr' : 'rtl'; $('mporder').dir = ui().dir;
+  practiceOrder();
   $('mpgrid').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-t="${i + 1}"><i>×</i>${tr.digits(i + 1)}</button>`).join('') + `<button data-t="0" class="mix" aria-label="${ui().practiceMix}">🔀</button>`;
   pick.classList.remove('hidden');
 }
 $('mprac').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); if (!Purchase.isFull()) return openPaywall(); openPractice(); });
+$('mporder').addEventListener('click', e => {
+  const b = e.target.closest('[data-o]'); if (!b) return;
+  Sound.click(); haptic('tick'); set().practiceMix = b.dataset.o === '1'; Store.save(); practiceOrder();
+});
 $('mpclose').addEventListener('click', () => { Sound.click(); $('mpick').classList.add('hidden'); });
 $('mpgrid').addEventListener('click', e => {
   const b = e.target.closest('[data-t]'); if (!b) return;
   Sound.click(); haptic('tick'); $('mpick').classList.add('hidden');
-  TR = TRACKS[$('mpick').dataset.lang]; S.lang = TR.lang; S.practice = +b.dataset.t;
-  startMul(-1, S.practice);
+  TR = TRACKS[$('mpick').dataset.lang]; S.lang = TR.lang; S.practice = +b.dataset.t; S.practiceMix = practiceMix();
+  startMul(-1, S.practice, S.practiceMix);
 });
 
 // ---------- mailbox mode («أول حرف»): hear a word, post its parcel in the box of its first letter ----------
@@ -1120,7 +1131,7 @@ $('mlguide').addEventListener('click', () => { if (!M || M.busy || M.done) retur
 $('mlparcel').addEventListener('click', () => { if (M && !M.done && !M.busy) { Sound.init(); Voice.say(M.parcels[M.round].say); } });
 $('mlback').addEventListener('click', () => { Sound.click(); toMap(); });
 $('bhome').addEventListener('click', () => { Sound.click(); toMap(); });
-$('bagain').addEventListener('click', () => { Sound.click(); if (S.index < 0) startMul(-1, S.practice); else startLevel(S.kind, S.index, TR.lang); });
+$('bagain').addEventListener('click', () => { Sound.click(); if (S.index < 0) startMul(-1, S.practice, S.practiceMix); else startLevel(S.kind, S.index, TR.lang); });
 $('bnext').addEventListener('click', () => { Sound.click(); const n = boardNext(); if (n >= 0) startLevel(S.kind, n, TR.lang); else toMap(); });
 
 // ---------- math modes: addition «٢ + ١ = ؟» and subtraction «٥ − ٢ = ؟» with apples ----------

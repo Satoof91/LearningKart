@@ -259,6 +259,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // multiplication practice: 🎯 on the road, the table of seven: ten questions, no level stars, no «next» on the end card
   await p.evaluate(() => { window.__said.length = 0; document.getElementById('mprac').click(); });
   await wait(400); await p.screenshot({ path: `${OUT}/53-mul-practice-pick.png` });
+  const sw = await p.evaluate(() => { const L = window.__lk, o = () => document.querySelector('#mporder .on').dataset.o; const r = [o()]; document.querySelector('#mporder [data-o="1"]').click(); r.push(o(), L.Store.data.settings.practiceMix); document.querySelector('#mporder [data-o="0"]').click(); r.push(o()); return r.join(','); });
+  console.log('mul practice switch', sw, sw === '0,1,true,0' ? 'OK' : 'MUL PRACTICE SWITCH WRONG');
   const picks = await p.evaluate(() => { const n = document.querySelectorAll('#mpgrid button').length; document.querySelector('#mpgrid [data-t="7"]').click(); return n; });
   let prounds = 0;
   for (let k = 0; k < 14; k++) {
@@ -268,8 +270,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     prounds++; await wait(120);
   }
   await wait(600); await p.screenshot({ path: `${OUT}/53-mul-practice-end.png` });
-  const pr = await p.evaluate(() => { const L = window.__lk, G = L.mg; return { sevens: G.lv.rounds.every(r => r.g === 7), facts: new Set(G.lv.rounds.map(r => r.s)).size, next: !document.getElementById('bnext').classList.contains('hidden'), prog: L.Store.prog('mul', 'ar').filter(x => x).length, unrecorded: [...new Set(window.__said.filter(t => !L.Voice.hasClip(t)))] }; });
-  console.log('mul practice', picks, prounds, JSON.stringify(pr), picks === 11 && prounds === 10 && pr.sevens && pr.facts === 10 && !pr.next && !pr.unrecorded.length ? 'OK' : 'MUL PRACTICE WRONG');
+  const pr = await p.evaluate(() => { const L = window.__lk, G = L.mg; return { sevens: G.lv.rounds.every(r => r.g === 7), ordered: G.lv.rounds.slice(0, 10).every((r, i) => r.s === i + 1), facts: new Set(G.lv.rounds.map(r => r.s)).size, next: !document.getElementById('bnext').classList.contains('hidden'), prog: L.Store.prog('mul', 'ar').filter(x => x).length, unrecorded: [...new Set(window.__said.filter(t => !L.Voice.hasClip(t)))] }; });
+  console.log('mul practice', picks, prounds, JSON.stringify(pr), picks === 11 && prounds === 10 && pr.sevens && pr.ordered && pr.facts === 10 && !pr.next && !pr.unrecorded.length ? 'OK' : 'MUL PRACTICE WRONG');
   await p.evaluate(() => { document.getElementById('bend').classList.add('hidden'); window.__lk.toMap('mul'); });
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
