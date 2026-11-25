@@ -10,7 +10,7 @@
 //     their picture fades: shown, then faded, then numbers only (💡 brings it back). The picture is worked out with
 //     the trick, written step by step next to it («٤ + ٤ = ٨», then «٨ + ٤ = ١٢»)
 // a × b always reads «a groups of b»: a baskets of b apples, a jumps of b, a rows of b.
-import { mulLevel, mulPractice, mulTrick, MUL_LINES, MUL_WORDS, ROAD_JUMPS, mulQuestion, numSay } from './mult.js';
+import { mulLevel, mulPractice, mulTricky, mulTrick, MUL_LINES, MUL_WORDS, ROAD_JUMPS, mulQuestion, numSay } from './mult.js';
 import { MATH_WORDS } from './data.js';
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
@@ -137,7 +137,8 @@ export function initMulGames(helpers) {
 // a level of the road, or (index -1) the practice of table t, in order or mixed
 export function startMul(index, t, mixed) {
   X.prepBoard('mul', index, 'mg');
-  const lv = index < 0 ? mulPractice(t, mixed) : mulLevel(index);
+  // practice: table t, all tables (t = 0), or the child's tricky facts (t = -1)
+  const lv = index < 0 ? (t === -1 ? mulTricky(Store.trickyFacts()) : mulPractice(t, mixed)) : mulLevel(index);
   G = { index, lv, round: 0, errs: 0, assisted: 0, wrongNow: 0, extra: 0, streak: 0, busy: false, done: false, guide: !Store.data.seen.includes('guide:mul-' + lv.game), run: (G ? G.run : 0) + 1, les: 0, inLesson: false, picOn: true, lastPraise: -1, view: null, trick: null, at: 0 };
   const mg = $('mg'), rtl = lang() === 'ar';
   mg.dataset.game = lv.game; mg.classList.toggle('en', !rtl); mg.classList.remove('lesson', 'nopic'); mg.classList.toggle('four', !!lv.four);
@@ -287,6 +288,7 @@ async function tap(n, el) {
   if (n !== r.ans) {
     shake(el); Sound.wrong(); X.haptic('tick');
     if (G.guide) return; // the guided round costs nothing
+    if (!r.missed) Store.factMiss(r.g, r.s);
     G.errs++; G.wrongNow++; r.missed = true;
     if (lv.hero) streak(0);
     if (G.wrongNow === 2) {
@@ -306,6 +308,7 @@ async function tap(n, el) {
   }
   if (G.guide) { G.guide = false; X.guide.done('mul-' + lv.game); help(); }
   G.busy = true; el.classList.add('ok'); el.classList.remove('hint'); Sound.collect(G.round); X.haptic('tick');
+  if (!r.missed) Store.factRight(r.g, r.s);
   if (lv.hero && !r.missed) streak(G.streak + 1);
   // a picture on screen is counted (a faded one comes back first); numbers only: the answer is just said
   const seen = lv.game !== 'table' || G.picOn || r.pic === 'fade';

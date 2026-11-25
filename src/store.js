@@ -28,6 +28,8 @@ const DEFAULT = () => ({
   sub: Array(10).fill(0), enSub: Array(10).fill(0),
   // multiplication: stars per level, per language (20 levels planned, docs/MULT-DIV-DESIGN.md)
   mul: Array(20).fill(0), enMul: Array(20).fill(0),
+  // multiplication facts the child got wrong: { '3x7': n } (smaller factor first). +2 for a miss, -1 for a right answer
+  mulMiss: {},
   // vowel games (10 levels each): English houses / swap / choir, Arabic madd (caterpillar) / train / baskets
   houses: Array(10).fill(0), swap: Array(10).fill(0), choir: Array(10).fill(0), madd: Array(10).fill(0), train: Array(10).fill(0), baskets: Array(10).fill(0),
   // game modes the child has opened (a new mode shows a NEW tag until then)
@@ -47,6 +49,8 @@ function sanitize(d) {
   out.add = arr(d.add, 10, 3); out.enAdd = arr(d.enAdd, 10, 3);
   out.sub = arr(d.sub, 10, 3); out.enSub = arr(d.enSub, 10, 3);
   out.mul = arr(d.mul, 20, 3); out.enMul = arr(d.enMul, 20, 3);
+  out.mulMiss = {};
+  if (d.mulMiss && typeof d.mulMiss === 'object') for (const k of Object.keys(d.mulMiss).slice(0, 120)) if (/^\d{1,2}x\d{1,2}$/.test(k)) { const n = int(d.mulMiss[k], 0, 999, 0); if (n > 0) out.mulMiss[k] = n; }
   for (const k of VOWEL_KEYS) out[k] = arr(d[k], 10, 3);
   out.seen = Array.isArray(d.seen) ? d.seen.filter(x => typeof x === 'string').slice(0, 50) : [];
   out.enLetters = arr(d.enLetters, 26, 3); out.enNumbers = arr(d.enNumbers, 11, 3); out.enMiss = arr(d.enMiss, 26, 999);
@@ -123,6 +127,12 @@ export const Store = {
   },
   missArr(lang = 'ar') { return lang === 'en' ? this.data.enMiss : this.data.miss; },
   addHMiss(i) { const m = this.data.hmiss; if (i >= 0 && i < m.length) m[i] = Math.min(999, (m[i] || 0) + 1); },
+  // multiplication facts: a miss weighs 2, a right answer takes 1 off, so a fact leaves the list after it was known twice
+  factMiss(g, s) { const k = Math.min(g, s) + 'x' + Math.max(g, s), m = this.data.mulMiss; m[k] = Math.min(999, (m[k] || 0) + 2); this.save(); },
+  factRight(g, s) { const k = Math.min(g, s) + 'x' + Math.max(g, s), m = this.data.mulMiss; if (m[k] && --m[k] <= 0) delete m[k]; },
+  trickyFacts(n = 10) { return Object.entries(this.data.mulMiss).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, c]) => { const [g, s] = k.split('x').map(Number); return { g, s, n: c }; }); },
+  // the letters the child mixed up most (for the parents' report)
+  weakLetters(lang = 'ar', n = 5) { return this.missArr(lang).map((c, i) => ({ i, n: c })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, n); },
   addMiss(i, lang = 'ar') { const m = this.missArr(lang); if (i >= 0 && i < m.length) m[i] = Math.min(999, (m[i] || 0) + 1); },
   unlocked(kind, i, lang = 'ar') {
     const arr = this.prog(kind, lang);
@@ -135,6 +145,8 @@ export const Store = {
     const arr = this.prog(kind, lang);
     const first = !arr[i];
     if (stars > arr[i]) arr[i] = stars;
+    // a letter level without a mistake halves that letter's old mistake count: the report shows today's weak letters
+    if (kind === 'letter' && stars === 3) { const m = this.missArr(lang); m[i] = m[i] >> 1; }
     this.save();
     return first;
   }

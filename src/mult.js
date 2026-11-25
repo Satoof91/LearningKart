@@ -111,6 +111,13 @@ export function mulPractice(t, mixed) {
   for (let k = 0; facts.length < 10 && k < 400; k++) { const f = [rnd(2, 10), rnd(2, 10)]; if (!facts.some(x => x[0] === f[0] && x[1] === f[1])) facts.push(f); }
   return { game: 'table', practice: true, hero: true, rounds: (mixed ? shuffle(facts) : facts.sort((x, y) => x[0] - y[0] || x[1] - y[1])).map(([g, s]) => ({ g, s, ans: g * s, pic: 'hide', choices: mulChoices(g, s) })) };
 }
+// practice of the facts the child got wrong (the 💪 button, and «practise these» in the parents' report):
+// up to eight of them, filled up to six questions with other facts of the same tables
+export function mulTricky(facts) {
+  const list = facts.slice(0, 8).map(f => (Math.random() < 0.5 ? [f.g, f.s] : [f.s, f.g]));
+  for (let k = 0; facts.length && list.length < 6 && k < 400; k++) { const f = [facts[k % facts.length].s, rnd(2, 10)]; if (!list.some(x => x[0] === f[0] && x[1] === f[1])) list.push(f); }
+  return { game: 'table', practice: true, hero: true, rounds: shuffle(list).map(([g, s]) => ({ g, s, ans: g * s, pic: 'hide', choices: mulChoices(g, s) })) };
+}
 export function mulLevel(i) {
   const lv = MUL_LEVELS[i], rounds = [];
   if (lv.game === 'table') return { ...lv, rounds: tableRounds(lv) };

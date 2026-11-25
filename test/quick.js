@@ -77,6 +77,23 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('number level: right first time is 3 stars', n2.stars === 3, String(n2.stars));
   await ev(() => { const L = window.__lk; L.Store.data.unlockAll = false; L.S.timeScale = 1; L.toMap('number'); });
 
+  // ---- tricky facts and the parents' report ----
+  const tf = await ev(() => { const L = window.__lk, St = L.Store; St.data.mulMiss = {}; St.factMiss(7, 3); St.factMiss(3, 7); St.factMiss(6, 8); St.factRight(6, 8); St.factRight(6, 8); St.addMiss(1, 'ar'); St.addMiss(1, 'ar'); St.addMiss(4, 'ar'); return { facts: St.trickyFacts(), weak: St.weakLetters('ar') }; });
+  check('missed facts are remembered and fade when known', tf.facts.length === 1 && tf.facts[0].g === 3 && tf.facts[0].s === 7 && tf.facts[0].n === 4 && tf.weak[0].i === 1, JSON.stringify(tf));
+  await ev(() => { window.__lk.toHub(); window.__lk.openSettings(); window.__lk.openReport(); });
+  await wait(300); await shot('report');
+  const rep = await ev(() => ({ rows: document.querySelectorAll('#repbody .rrow').length, letters: document.querySelectorAll('#repbody [data-rl]').length, prac: !!document.getElementById('repprac') }));
+  check('the report shows the worlds, weak letters and a practise button', rep.rows >= 3 && rep.letters === 2 && rep.prac, JSON.stringify(rep));
+  await ev(() => document.getElementById('repprac').click());
+  await wait(600);
+  const tp = await ev(() => { const L = window.__lk, g = L.mg; return { mode: L.S.mode, rounds: g && g.lv.rounds.length, has: g && g.lv.rounds.some(r => r.g * r.s === 21), practice: g && g.lv.practice }; });
+  check('practise these starts a round with the missed fact', tp.mode === 'mg' && tp.rounds >= 6 && tp.has && tp.practice, JSON.stringify(tp));
+  await shot('tricky');
+  await ev(() => { const L = window.__lk; L.toMap('mul'); L.Store.data.full = true; L.openPractice(); });
+  await wait(200); await shot('practice-pick');
+  check('the practice picker offers the tricky ones', await ev(() => !!document.querySelector('#mpgrid .tricky')));
+  await ev(() => { const L = window.__lk; document.getElementById('mpick').classList.add('hidden'); L.Store.data.full = false; L.Store.data.mulMiss = {}; L.Store.data.miss.fill(0); L.Store.save(); L.toHub(); });
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }

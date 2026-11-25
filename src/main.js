@@ -1052,7 +1052,9 @@ function openPractice() {
   $('mptitle').textContent = ui().practicePick; pick.dataset.lang = lang;
   $('mpgrid').dir = lang === 'en' ? 'ltr' : 'rtl'; $('mporder').dir = ui().dir;
   practiceOrder();
-  $('mpgrid').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-t="${i + 1}"><i>×</i>${tr.digits(i + 1)}</button>`).join('') + `<button data-t="0" class="mix" aria-label="${ui().practiceMix}">🔀</button>`;
+  $('mpgrid').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-t="${i + 1}"><i>×</i>${tr.digits(i + 1)}</button>`).join('') + `<button data-t="0" class="mix" aria-label="${ui().practiceMix}">🔀</button>`
+    // 💪 the facts this child got wrong (only once there are some)
+    + (Store.trickyFacts().length ? `<button data-t="-1" class="mix tricky" aria-label="${ui().tricky}">💪</button>` : '');
   pick.classList.remove('hidden');
 }
 $('mprac').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); if (!Purchase.isFull()) return askGrownup(); openPractice(); });
@@ -1624,10 +1626,40 @@ function openSettings() {
   }
   voiceStatus();
   $('sreset').textContent = ui().reset; $('sreset').dataset.armed = '';
-  $('sunlock').textContent = unlockText();
+  $('sunlock').textContent = unlockText(); $('srep').textContent = '📊 ' + ui().rep.btn;
   $('spw').textContent = Purchase.isFull() ? ui().pwOwned : '⭐ ' + ui().pwTitle;
   $('settings').classList.remove('hidden');
 }
+// ---------- parents' report (behind the gate, from the settings): stars per world, and what to practise ----------
+// Everything comes from the save on the device: nothing is sent anywhere.
+function openReport() {
+  const u = ui(), R = u.rep, sumA = a => a.reduce((x, y) => x + (y || 0), 0);
+  const count = (k, lang) => (k === 'mailbox' ? Store.prog(k, lang).filter((_, i) => mailPlayable(lang, i)).length : Store.prog(k, lang).length);
+  let html = '';
+  for (const lang of ['ar', 'en']) {
+    const tr = TRACKS[lang];
+    const rows = WORLDS.map(w => { const ms = worldModes(w, lang); return { w, got: ms.reduce((n, k) => n + sumA(Store.prog(k, lang)), 0), done: ms.reduce((n, k) => n + Store.prog(k, lang).filter(x => x > 0).length, 0), tot: ms.reduce((n, k) => n + count(k, lang), 0) }; });
+    if (lang !== trackLang() && !rows.some(r => r.got)) continue;
+    html += `<h3>${R.track[lang]}</h3>` + rows.map(r => `<div class="rrow"><span>${u.worlds[r.w]}</span><div class="rbar"><i style="width:${Math.round(100 * r.done / Math.max(1, r.tot))}%"></i></div><b dir="ltr">${r.done}/${r.tot}</b><em>${ICON.star}${r.got}</em></div>`).join('');
+    const weak = Store.weakLetters(lang);
+    html += `<h4>${R.letters}</h4>` + (weak.length ? '<div class="rchips">' + weak.map(x => `<button data-rl="${lang}:${x.i}">${tr.letters[x.i].ch}<small dir="ltr">×${x.n}</small></button>`).join('') + '</div>' : `<p class="rnone">${R.none}</p>`);
+  }
+  const facts = Store.trickyFacts(5), D = TRACKS[trackLang()].digits;
+  html += `<h3>${u.modes.mul}</h3><h4>${R.facts}</h4>` + (facts.length ? `<div class="rchips" dir="${trackLang() === 'en' ? 'ltr' : 'rtl'}">` + facts.map(f => `<span>${D(f.g)} × ${D(f.s)}</span>`).join('') + `</div><button id="repprac" class="cbtn green">🎯 ${R.practise}</button>` : `<p class="rnone">${R.none}</p>`);
+  html += `<p class="rnote">🔒 ${R.note}</p>`;
+  $('reptitle').textContent = R.title; $('repbody').innerHTML = html; $('repbody').dir = u.dir;
+  $('report').classList.remove('hidden'); $('repbody').scrollTop = 0;
+}
+$('srep').addEventListener('click', () => { Sound.click(); openReport(); });
+$('repclose').addEventListener('click', () => { Sound.click(); $('report').classList.add('hidden'); });
+$('repbody').addEventListener('click', e => {
+  const l = e.target.closest('[data-rl]'), pr = e.target.closest('#repprac');
+  if (!l && !pr) return;
+  Sound.click(); $('report').classList.add('hidden'); $('settings').classList.add('hidden');
+  if (l) { const [lang, i] = l.dataset.rl.split(':'); startLevel('letter', +i, lang); return; }
+  TR = TRACKS[trackLang()]; S.lang = TR.lang; S.practice = -1; S.practiceMix = true;
+  startMul(-1, -1, true);
+});
 function voiceStatus() {
   const v = Voice.available;
   const u = ui();
@@ -1781,6 +1813,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

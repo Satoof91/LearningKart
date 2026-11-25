@@ -603,8 +603,24 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 .vsel{font:inherit;font-size:.9em;max-width:60%;padding:.2em .5em;border-radius:12px;border:2px solid var(--purple);color:var(--ink);background:#fff;direction:ltr}
 #vstat{font-size:clamp(13px,3.2vh,16px);text-align:center;max-width:90%;line-height:1.5}
 .srow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#report{z-index:41}
+#report .box{width:min(94vw,760px);gap:1vh;align-items:stretch;text-align:center}
+#repbody{touch-action:pan-y;font-size:clamp(14px,3.8vh,19px);text-align:start}
+#repbody *{touch-action:pan-y}
+#repbody h3{margin:.5em 0 .2em;font-size:1.15em;color:var(--purple)}
+#repbody h4{margin:.5em 0 .25em;font-size:.95em;font-weight:700;opacity:.8}
+.rrow{display:flex;align-items:center;gap:.6em;margin:.25em 0;font-weight:700}
+.rrow span{flex:0 0 5.2em}.rrow b{flex:0 0 3.6em;text-align:center}.rrow em{flex:0 0 3.4em;font-style:normal;display:flex;align-items:center;gap:.2em}
+.rrow em svg{width:1.1em;height:1.1em}
+.rbar{flex:1;height:.8em;border-radius:99px;background:#e6e0fa;overflow:hidden}.rbar i{display:block;height:100%;border-radius:99px;background:var(--green)}
+.rchips{display:flex;flex-wrap:wrap;gap:.45em;margin-bottom:.4em}
+.rchips button,.rchips span{background:#f1edff;border-radius:14px;padding:.2em .7em;font-weight:800;font-size:1.25em;color:var(--ink);display:flex;align-items:baseline;gap:.35em}
+.rchips button{box-shadow:0 .12em 0 #c9bff2}.rchips small{font-size:.55em;opacity:.65}
+.rnone,.rnote{margin:.2em 0;opacity:.75;font-size:.9em}.rnote{margin-top:.8em;text-align:center}
+#repprac{font-size:1em;margin:.2em 0}
+#mpgrid button.tricky{background:linear-gradient(#b58bff,#7a4be0);box-shadow:0 .14em 0 #4c2a9c}
 .srow .cbtn{font-size:clamp(14px,3.6vh,19px)}
-#sclose{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl))}
+#sclose,#repclose{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl))}
 </style>
 </head>
 <body>
@@ -779,12 +795,20 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
     <div class="grid" id="sgrid"></div>
     <div id="vstat"></div>
     <div class="srow">
+      <button id="srep" class="cbtn green"></button>
       <button id="vtest" class="cbtn blue" data-i18n="vtest">تجربة الصوت</button>
       <button id="vinstall" class="cbtn blue hidden" data-i18n="vinstall">تثبيت الصوت العربي</button>
       <button id="spw" class="cbtn gold"></button>
       <button id="sunlock" class="cbtn">فتح كل المراحل</button>
       <button id="sreset" class="cbtn pink">مسح التقدم</button>
     </div>
+  </div>
+</div>
+<div id="report" class="overlay hidden">
+  <button id="repclose" class="cbtn pink round" data-icon="close" data-aria="close" aria-label="close"></button>
+  <div class="box">
+    <h2 id="reptitle"></h2>
+    <div id="repbody"></div>
   </div>
 </div>
 
