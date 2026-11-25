@@ -239,6 +239,13 @@ export const TRACKS = {
   }
 };
 
+// Menu words for children who cannot read yet: the hub cards say their name, and garage news is spoken.
+// They are only spoken when a recorded clip exists (Voice.hasClip), so the menus stay silent until the clips
+// are generated and checked; the device voice is never used for them.
+export const MENU_SAY = {
+  ar: { letter: 'الْحُرُوف', word: 'الْكَلِمَات', number: 'الْأَرْقَام', garage: 'الْمَرْآب', gift: 'هَدِيَّةٌ جَدِيدَةٌ فِي الْمَرْآب', steer: 'اِضْغَطْ هُنَا، ثُمَّ هُنَا' },
+  en: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage', gift: 'A new garage prize!', steer: 'Press here, then here' }
+};
 // Every sentence the game speaks, with a stable file name. Recorded/generated clips go in
 // assets/voice/<id>.mp3 and are used automatically instead of the phone's text-to-speech.
 export function voiceLines() {
@@ -296,6 +303,8 @@ export function voiceLines() {
     out.push({ id: `${k}-intro`, text: HLINES.intro(L), note: `حركات ${L.ch}` });
     for (const x of SYLLABLES[i]) out.push({ id: `${k}-${x.h}`, text: x.tts, note: `مقطع ${x.ch}` });
   });
+  for (const [k, t] of Object.entries(MENU_SAY.ar)) out.push({ id: `menu-${k}`, text: t, note: 'القائمة' });
+  for (const [k, t] of Object.entries(MENU_SAY.en)) out.push({ id: `en-menu-${k}`, text: t, note: 'menu', lang: 'en' });
   // a text that is already spoken by another line reuses that clip (e.g. the onset «دُ» = letter-08-snd)
   const seen = new Set();
   return out.filter(l => (seen.has(l.text) ? false : (seen.add(l.text), true)));

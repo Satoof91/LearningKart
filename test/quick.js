@@ -21,6 +21,22 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('reset keeps the paid unlock and clears progress', reset.full === true && reset.letters === 0, JSON.stringify(reset));
   await ev(() => { window.__lk.Store.data.full = false; window.__lk.Store.save(); });
 
+  // ---- first run: Play goes straight into the first letter with a steering hand ----
+  await ev(() => document.getElementById('play').click());
+  await ev(() => { window.__lk.S.introDone = true; });
+  await p.waitForFunction('window.__lk.S.mode === "drive"', null, { timeout: 30000 });
+  await wait(900);
+  const t0 = await ev(() => { const L = window.__lk; return { kind: L.S.kind, index: L.S.index, hand: document.getElementById('hud').className }; });
+  await shot('tutorial');
+  await ev(() => { window.__lk.keys.arrowleft = true; }); await wait(500);
+  const t1 = await ev(() => { const L = window.__lk; L.keys.arrowleft = false; L.keys.arrowright = true; return document.getElementById('hud').className; });
+  await wait(900);
+  const t2 = await ev(() => { const L = window.__lk; L.keys.arrowright = false; return { hand: document.getElementById('hud').className, seen: L.Store.data.seen.includes('tut') }; });
+  check('first run: Play starts the first letter and a hand teaches left then right', t0.kind === 'letter' && t0.index === 0 && /tut-l/.test(t0.hand) && /tut-r/.test(t1) && !/tut/.test(t2.hand) && t2.seen, JSON.stringify([t0, t1, t2]));
+  await ev(() => window.__lk.toTitle());
+  await ev(() => document.getElementById('play').click()); await wait(300);
+  check('after the first race Play opens the hub', await ev(() => window.__lk.S.mode === 'hub'));
+
   // ---- words on screen ----
   const ap = await ev(() => { const L = window.__lk, out = {}; for (const l of ['ar', 'en']) { L.startLevel('number', 1, l); out[l + 1] = document.getElementById('introtext').textContent; L.startLevel('number', 2, l); out[l + 2] = document.getElementById('introtext').textContent; L.startLevel('number', 5, l); out[l + 5] = document.getElementById('introtext').textContent; } L.toMap('number'); return out; });
   check('one apple, two apples', ap.ar1 === 'اجمع تفاحة واحدة' && ap.ar2 === 'اجمع تفاحتين' && /تفاحات/.test(ap.ar5), JSON.stringify(ap));

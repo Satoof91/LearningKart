@@ -492,6 +492,11 @@ svg{display:block}
 #zl .arrow{left:calc(16px + var(--sl))}#zr .arrow{right:calc(16px + var(--sr))}
 .zone.down .arrow{transform:scale(.9);background:rgba(255,214,10,.7)}
 .tilting .arrow{opacity:.25}
+/* first race: a hand over the side to press */
+#hud.tut-l #zl .arrow,#hud.tut-r #zr .arrow{background:rgba(255,214,10,.85);animation:pulse .8s infinite}
+#hud.tut-l #zl .arrow::after,#hud.tut-r #zr .arrow::after{content:'👆';position:absolute;top:18%;left:74%;font-size:clamp(44px,13vh,80px);line-height:1;transform:translateX(-50%);animation:tap .8s infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+#hud.tut-r #zr .arrow::after{left:26%}
+@keyframes tap{50%{transform:translate(-50%,-14%)}}
 #target{position:absolute;top:calc(8px + var(--st));right:calc(10px + var(--sr));display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);border-radius:28px;padding:6px 12px 6px 8px;pointer-events:auto;box-shadow:0 6px 0 rgba(43,27,107,.25)}
 #tglyph{width:clamp(56px,16vh,92px);height:clamp(56px,16vh,92px);border-radius:50%;background:var(--pink);color:#fff;font-weight:800;font-size:clamp(38px,11vh,64px);line-height:1;display:flex;align-items:center;justify-content:center;padding-top:.12em;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
 #target.ping #tglyph{animation:ping .5s}

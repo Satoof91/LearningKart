@@ -1,7 +1,7 @@
 // LearningKart — Arabic letters & numbers zoo kart game for ages 3-6.
 import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
-import { TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MUL_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
+import { MENU_SAY, TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MUL_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
 import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
 import { MUL_LEVELS } from './mult.js';
 import { initMulGames, startMul, mulState, mulAnswer } from './mgames.js';
@@ -230,13 +230,33 @@ function starPops(row, stars, t0) {
   starTs.forEach(clearTimeout);
   starTs = [...row.children].slice(0, stars).map((el, i) => setTimeout(() => { el.classList.add('on'); Sound.star(); }, t0 + i * 300));
 }
-function clearLevel() {
+function clearLevel() { if (S.tut) { S.tut = null; $('hud').classList.remove('tut-l', 'tut-r'); }
   starTs.forEach(clearTimeout); starTs = []; clearTimeout(M && M.idleT);
   for (const p of S.pickups) removePickup(p);
   S.pickups = [];
   if (S.arch) { scene.remove(S.arch.group); disposeOwned(S.arch.group); S.arch = null; }
   if (S.stage) { scene.remove(S.stage.group); disposeOwned(S.stage.group); S.stage = null; }
   Voice.stop();
+}
+// menu words are spoken only from recorded clips (none yet: see MENU_SAY in data.js)
+const menuLine = k => MENU_SAY[set().uiLang === 'en' ? 'en' : 'ar'][k];
+function sayMenu(k, opts) { const t = menuLine(k); if (t && Voice.hasClip(t)) Voice.say(t, opts); }
+// the first race ever: a hand shows the left side, then the right side, until the child has steered both ways
+const tutSeen = () => Store.data.seen.includes('tut');
+function tutEnd() {
+  if (!S.tut) return;
+  S.tut = null; $('hud').classList.remove('tut-l', 'tut-r');
+  if (!tutSeen()) { Store.data.seen.push('tut'); Store.save(); }
+}
+function tutStep(dt) {
+  const t = S.tut; if (!t) return;
+  if (Tilt.enabled) return tutEnd();
+  t.t += dt;
+  if (!t.l && S.steer > 0.35) t.l = true;
+  else if (t.l && !t.r && S.steer < -0.35) t.r = true;
+  $('hud').classList.toggle('tut-l', !t.l); $('hud').classList.toggle('tut-r', t.l && !t.r);
+  if (t.said !== (t.l ? 2 : 1) && t.t > 0.6) { t.said = t.l ? 2 : 1; if (t.said === 1) sayMenu('steer', { interrupt: false }); }
+  if ((t.l && t.r) || t.t > 25) tutEnd();
 }
 function startLevel(kind, index, lang) {
   if (kind === 'haraka' && !HARAKA_ENABLED) return toMap('letter');
@@ -245,6 +265,7 @@ function startLevel(kind, index, lang) {
   // paid words lead to the parents' unlock screen instead (never straight into a store dialog)
   if (!Purchase.canPlay(kind, index)) { if (S.mode !== 'map') toMap(); askGrownup(); return; }
   clearLevel();
+  S.tut = kind === 'letter' && index === 0 && !tutSeen() ? { l: false, r: false, t: 0, said: 0 } : null;
   if (lang) TR = TRACKS[lang];
   if (kind === 'haraka') TR = TRACKS.ar; // the harakat are an Arabic-only mode
   S.lang = TR.lang;
@@ -764,7 +785,7 @@ function celebrate() {
   for (let i = 0; i < 3; i++) { cs.insertAdjacentHTML('beforeend', ICON.star); }
   starPops(cs, stars, 500);
   $('friend').textContent = S.kind === 'word' ? ui().wordDone : isHaraka() ? ui().harakaDone : first && S.kind === 'letter' ? ui().friend : '';
-  if (gifts.length) $('friend').textContent += `  🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}`;
+  if (gifts.length) { setTimeout(() => sayMenu('gift', { interrupt: false }), 1500); $('friend').textContent += `  🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}`; }
   $('friend').dir = ui().dir;
   $('celebrate').classList.remove('hidden');
   $('hud').classList.add('hidden');
@@ -920,7 +941,7 @@ function renderHub() {
     b.innerHTML = `<div class="win">${art[w]()}</div><div class="name">${u.worlds[w]}</div>` + (w !== 'garage' ? `<div class="stb">${ICON.star}${stars(w)}</div>` : '')
       + (w !== 'garage' && worldModes(w, lang).some(isNewMode) ? `<div class="newtag">${u.isNew}</div>` : '');
     b.setAttribute('aria-label', u.worlds[w]);
-    b.addEventListener('click', () => { Sound.init(); haptic('tick'); if (w === 'garage') openGarage('hub'); else { Sound.click(); openWorld(w); } });
+    b.addEventListener('click', () => { Sound.init(); haptic('tick'); if (w === 'garage') openGarage('hub'); else { Sound.click(); openWorld(w); } sayMenu(w); });
     cards.appendChild(b);
   }
   // animal pictures are rendered once and cached; draw them after the cards are on screen
@@ -1159,6 +1180,7 @@ function boardEnd(errs, assisted) {
   starPops(st, stars, 400);
   const pi = (Math.random() * TR.praise.length) | 0;
   card.querySelector('.pr').textContent = TR.praiseShow[pi];
+  if (gifts.length) setTimeout(() => sayMenu('gift', { interrupt: false }), 1200);
   card.querySelector('.gift').textContent = gifts.length ? `🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}` : '';
   card.dir = ui().dir;
   card.classList.remove('hidden');
@@ -1464,6 +1486,8 @@ function garageCamera(dt) {
 $('play').addEventListener('click', async () => {
   Sound.init(); Sound.click(); haptic('tick');
   if (set().tilt && !Tilt.enabled) { await Tilt.enable(); applySettings(); }
+  // nothing played yet: straight into the first letter (a child who cannot read gets no menu to solve first)
+  if (Store.learnStars() === 0 && !tutSeen()) { mapTab = (trackLang() === 'en' ? 'en' : '') + 'letter'; return startLevel('letter', 0, trackLang()); }
   toHub();
 });
 
@@ -1748,6 +1772,7 @@ function frame(now) {
     }
   } else if (S.mode === 'drive') {
     driveKart(dt, true, baseSpeed());
+    tutStep(dt);
     if (!S.arch && S.collected < S.need) { while (T.delta(S.u, S.nextU) < 170) spawnAhead(); }
     const quiz = S.kind === 'number' && S.need > 0 && S.quiz !== 'done';
     if (quiz && S.quiz === 'ask' && !S.pickups.some(q => q.kind === 'digit' && !q.dead && q.pop == null)) spawnDigitRow();
