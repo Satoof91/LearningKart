@@ -94,6 +94,14 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('the practice picker offers the tricky ones', await ev(() => !!document.querySelector('#mpgrid .tricky')));
   await ev(() => { const L = window.__lk; document.getElementById('mpick').classList.add('hidden'); L.Store.data.full = false; L.Store.data.mulMiss = {}; L.Store.data.miss.fill(0); L.Store.save(); L.toHub(); });
 
+  // ---- garage: opens with learning stars, nothing is spent ----
+  const g0 = await ev(() => { const L = window.__lk; L.openGarage('hub'); return { locked: document.querySelector('.gitem:nth-child(2)').classList.contains('locked'), next: document.getElementById('gnext').textContent, tabs: document.querySelectorAll('.gtab').length }; });
+  const g1 = await ev(() => { const L = window.__lk, d = L.Store.data; d.letters.fill(3, 0, 4); L.closeGarage(); L.openGarage('hub'); const it = document.querySelector('.gitem:nth-child(2)'); const open = !it.classList.contains('locked'); it.click(); return { open, body: d.look.body, stars: L.Store.learnStars(), shown: document.getElementById('gstars').textContent }; });
+  check('garage: an item opens at its threshold and costs nothing', g0.locked && /★ (5|٥)$/.test(g0.next) && g0.tabs === 6 && g1.open && g1.body === 'racer' && g1.stars === 12 && g1.shown === '12', JSON.stringify([g0, g1]));
+  await ev(() => { const L = window.__lk, d = L.Store.data; d.letters.fill(3); d.words.fill(3); d.numbers.fill(3); d.look.trail = 'rainbow'; L.closeGarage(); L.openGarage('hub'); document.querySelector('.gtab:nth-child(4)').click(); });
+  await wait(1200); await shot('garage-trail');
+  await ev(() => { const L = window.__lk, d = L.Store.data; d.letters.fill(0); d.words.fill(0); d.numbers.fill(0); d.look.trail = 'none'; d.look.body = 'classic'; L.Store.save(); L.closeGarage(); });
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }

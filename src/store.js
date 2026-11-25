@@ -9,9 +9,10 @@ const KEY = 'learningkart_v1';
 const TEST_UNLOCK = typeof window !== 'undefined' && !!window.LK_TEST_UNLOCK;
 const VOWEL_KEYS = ['houses', 'swap', 'choir', 'madd', 'train', 'baskets'];
 const DEFAULT = () => ({
-  v: 3, ...(TEST_UNLOCK ? { full: true, unlockAll: true } : {}), look: DEFAULT_LOOK(), letters: Array(28).fill(0), numbers: Array(11).fill(0), totalStars: 0, kart: 1,
-  // garage items bought with stars (ids per kind; items that cost 0 are always owned)
-  owned: { body: [], color: [], hat: [] },
+  v: 4, ...(TEST_UNLOCK ? { full: true, unlockAll: true } : {}), look: DEFAULT_LOOK(), letters: Array(28).fill(0), numbers: Array(11).fill(0), totalStars: 0, kart: 1,
+  // garage items an older save bought with stars (ids per kind): they stay open. Since v4 items open at thresholds
+  // of the learning stars and nothing is spent; totalStars (the old wallet) is kept but no longer used
+  owned: { body: [], color: [], hat: [], trail: [] },
   // per letter: how often the child picked a wrong letter or missed it
   miss: Array(28).fill(0),
   // English track (A-Z, 0-10)
@@ -54,12 +55,13 @@ function sanitize(d) {
   for (const k of VOWEL_KEYS) out[k] = arr(d[k], 10, 3);
   out.seen = Array.isArray(d.seen) ? d.seen.filter(x => typeof x === 'string').slice(0, 50) : [];
   out.enLetters = arr(d.enLetters, 26, 3); out.enNumbers = arr(d.enNumbers, 11, 3); out.enMiss = arr(d.enMiss, 26, 999);
-  out.totalStars = int(d.totalStars, 0, 1e7, 0); out.kart = int(d.kart, 0, 7, 1);
+  out.totalStars = int(d.totalStars, 0, 1e7, 0); out.kart = int(d.kart, 0, GARAGE.color.length - 1, 1);
   const lk = (d.look && typeof d.look === 'object') ? d.look : {}, L = DEFAULT_LOOK();
   out.look = {
     body: GARAGE.body.some(x => x.id === lk.body) ? lk.body : L.body, hat: GARAGE.hat.some(x => x.id === lk.hat) ? lk.hat : L.hat,
     skin: int(lk.skin, 0, 3, 0), pilot: typeof lk.pilot === 'string' ? lk.pilot.slice(0, 20) : '',
-    driver: typeof lk.driver === 'string' && lk.driver ? lk.driver.slice(0, 20) : L.driver
+    driver: typeof lk.driver === 'string' && lk.driver ? lk.driver.slice(0, 20) : L.driver,
+    trail: GARAGE.trail.some(x => x.id === lk.trail) ? lk.trail : L.trail
   }; out.unlockAll = !!d.unlockAll; out.full = !!d.full;
   if (TEST_UNLOCK) { out.full = true; out.unlockAll = true; }
   const own = (d.owned && typeof d.owned === 'object') ? d.owned : {};
@@ -71,12 +73,12 @@ function sanitize(d) {
     for (const k of BUY_KINDS) for (const it of GARAGE[k]) if (it.cost && it.cost <= learned && !out.owned[k].includes(it.id)) out.owned[k].push(it.id);
   }
   keepInUse(out);
-  out.v = 3;
+  out.v = 4;
   return out;
 }
 // what the kart wears now is always owned (old saves, a reset that keeps the colour)
 function keepInUse(d) {
-  const use = { body: d.look.body, hat: d.look.hat, color: d.kart };
+  const use = { body: d.look.body, hat: d.look.hat, color: d.kart, trail: d.look.trail };
   for (const k of BUY_KINDS) { const it = GARAGE[k].find(x => x.id === use[k]); if (it && it.cost && !d.owned[k].includes(it.id)) d.owned[k].push(it.id); }
 }
 const sum = a => a.reduce((x, y) => x + y, 0);
@@ -105,14 +107,6 @@ export const Store = {
   reset() { const k = this.data.kart, st = this.data.settings, full = this.data.full; this.data = DEFAULT(); this.data.kart = k; this.data.settings = st; this.data.full = full; keepInUse(this.data); this.save(); },
   // learning stars: the sum of the 1-3 stars of every finished level in every track (the map's progress)
   learnStars() { return learnStarsOf(this.data); },
-  // spend stars on a garage item: false when it is not affordable; owning it again costs nothing
-  buy(kind, it) {
-    const d = this.data;
-    if (!it.cost || d.owned[kind].includes(it.id)) return true;
-    if (d.totalStars < it.cost) return false;
-    d.totalStars -= it.cost; d.owned[kind].push(it.id); this.save();
-    return true;
-  },
   // progress array for a track: kind 'letter' | 'number', lang 'ar' | 'en'
   prog(kind, lang = 'ar') {
     const d = this.data;

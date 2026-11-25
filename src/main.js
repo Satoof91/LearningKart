@@ -28,7 +28,7 @@ import { loadFonts, bubbleTexture, drawWord, drawWordProgress, drawSyllable, syl
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
 import { Store } from './store.js';
-import { GARAGE, GARAGE_TABS, KART_COLORS, DRIVERS, newlyAffordable, isOwned } from './garage.js';
+import { GARAGE, GARAGE_TABS, TAB_ICON, KART_COLORS, DRIVERS, newlyOpened, nextGift, isOwned } from './garage.js';
 
 const $ = id => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -755,11 +755,10 @@ function celebrate() {
   // a number level has one question (the digit): one wrong pick is 2 stars, more is 1
   let stars = S.kind === 'number' ? (errs <= 0 ? 3 : errs <= 1 ? 2 : 1) : errs <= 1 ? 3 : errs <= 3 ? 2 : 1;
   if (S.assisted > 0) stars = Math.min(stars, S.assisted > 2 ? 1 : 2);
+  // the garage opens with learning stars (the level's 1-3 stars), not with the road stars: say so when a new item opened
+  const learnBefore = Store.learnStars();
   const first = Store.complete(S.kind, S.index, stars, TR.lang);
-  // the road stars go into the wallet the garage spends; say so when they now reach a new item
-  const walletBefore = Store.data.totalStars;
-  Store.data.totalStars += S.coins; Store.save();
-  const gifts = newlyAffordable(walletBefore, Store.data.totalStars, Store.data.owned);
+  const gifts = newlyOpened(learnBefore, Store.learnStars(), Store.data.owned);
   drawCard();
   const cs = $('cstars'); cs.innerHTML = '';
   for (let i = 0; i < 3; i++) { cs.insertAdjacentHTML('beforeend', ICON.star); }
@@ -904,7 +903,7 @@ function openWorld(world) {
 }
 function renderHub() {
   const u = ui(), lang = trackLang(), tr = TRACKS[lang];
-  $('hubstars').textContent = Store.data.totalStars;
+  $('hubstars').textContent = Store.learnStars();
   document.querySelectorAll('#trackpill button').forEach(b => b.classList.toggle('on', b.dataset.track === lang));
   const stars = world => worldModes(world, lang).reduce((n, k) => n + Store.prog(k, lang).reduce((a, b) => a + (b || 0), 0), 0);
   // spaces between the glyphs: Arabic letters in separate spans still join (أبت) without them
@@ -949,7 +948,7 @@ function thumb(id) {
   thumbs.set(id, url); return url;
 }
 function renderMap() {
-  $('totstars').textContent = Store.data.totalStars;
+  $('totstars').textContent = Store.learnStars();
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
   const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'mul' ? MUL_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
@@ -1150,12 +1149,11 @@ function mailEnd() {
 function boardEnd(errs, assisted) {
   let stars = errs <= 0 ? 3 : errs <= 2 ? 2 : 1;
   if (assisted > 0) stars = Math.min(stars, assisted > 1 ? 1 : 2);
-  // practice (index -1) is no level of the road: its stars only go to the garage wallet
-  if (S.index >= 0) Store.complete(S.kind, S.index, stars, TR.lang);
+  // practice (index -1) is no level of the road: its stars are shown but not kept
+  const before = Store.learnStars();
+  if (S.index >= 0) Store.complete(S.kind, S.index, stars, TR.lang); else Store.save();
   $('bnext').classList.toggle('hidden', S.index < 0);
-  const before = Store.data.totalStars;
-  Store.data.totalStars += stars; Store.save();
-  const gifts = newlyAffordable(before, Store.data.totalStars, Store.data.owned);
+  const gifts = newlyOpened(before, Store.learnStars(), Store.data.owned);
   const card = $('bend');
   const st = card.querySelector('.st'); st.innerHTML = [0, 1, 2].map(() => ICON.star).join('');
   starPops(st, stars, 400);
@@ -1394,29 +1392,31 @@ function closeGarage() {
   if (gFrom === 'map') toMap(); else if (gFrom === 'hub') toHub(); else toTitle();
 }
 function renderGarage() {
-  const u = ui(), have = Store.data.totalStars, look = Store.data.look;
+  const u = ui(), have = Store.learnStars(), look = Store.data.look, next = nextGift(have, Store.data.owned);
   $('gstars').textContent = have;
+  $('gnext').textContent = next ? '🎁 ' + u.gNext(TRACKS[u.dir === 'rtl' ? 'ar' : 'en'].digits(next)) : u.gAll; $('gnext').dir = u.dir;
   const tabs = $('gtabs'); tabs.innerHTML = '';
   for (const t of GARAGE_TABS) {
-    const b = document.createElement('button'); b.className = 'gtab' + (t === gTab ? ' on' : ''); b.textContent = u.gTabs[t];
+    const b = document.createElement('button'); b.className = 'gtab' + (t === gTab ? ' on' : ''); b.innerHTML = `<i>${TAB_ICON[t]}</i><span>${u.gTabs[t]}</span>`; b.setAttribute('aria-label', u.gTabs[t]);
     b.addEventListener('click', () => { Sound.click(); gTab = t; renderGarage(); });
     tabs.appendChild(b);
   }
   const box = $('gitems'); box.innerHTML = '';
-  // an item not owned yet shows its price; tapping it buys it when the stars are enough (they are spent)
+  // an item that is not open yet shows the stars it opens at; nothing is spent
   const cell = (inner, selected, cost, onPick, kind, it) => {
     const el = document.createElement('button');
-    const owned = !kind || isOwned(Store.data.owned, kind, it), locked = !owned && cost > have;
-    el.className = 'gitem' + (selected ? ' sel' : '') + (locked ? ' locked' : !owned ? ' buy' : '');
-    el.innerHTML = inner + (!owned ? `<span class="need">★ ${cost}</span>` : '');
+    const locked = !!kind && !isOwned(Store.data.owned, kind, it, have);
+    el.className = 'gitem' + (selected ? ' sel' : '') + (locked ? ' locked' : '') + (locked && cost === next ? ' nextup' : '');
+    el.innerHTML = inner + (locked ? `<span class="need">★ ${cost}</span>` : '');
     el.addEventListener('click', () => {
       if (locked) { Sound.lock(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
-      if (!owned) { if (!Store.buy(kind, it)) return; Sound.star(); haptic('win'); } else { Sound.pop(); haptic('tick'); }
+      Sound.pop(); haptic('tick');
       onPick(); Store.save(); setKart(); renderGarage();
     });
     box.appendChild(el);
   };
   if (gTab === 'body') for (const it of GARAGE.body) cell(it.icon, look.body === it.id, it.cost, () => { look.body = it.id; }, 'body', it);
+  if (gTab === 'trail') for (const it of GARAGE.trail) cell(it.icon, (look.trail || 'none') === it.id, it.cost, () => { look.trail = it.id; }, 'trail', it);
   if (gTab === 'hat') for (const it of GARAGE.hat) cell(it.icon, look.hat === it.id, it.cost, () => { look.hat = it.id; }, 'hat', it);
   if (gTab === 'color') for (const it of GARAGE.color) cell(`<span class="dot" style="background:${it.color}"></span>`, Store.data.kart === it.id, it.cost, () => { Store.data.kart = it.id; }, 'color', it);
   if (gTab === 'skin') {
@@ -1437,6 +1437,19 @@ function renderGarage() {
 $('garagebtn').addEventListener('click', () => openGarage('title'));
 $('gclose').addEventListener('click', closeGarage);
 // garage camera: circle slowly around the kart, which stays in the free half of the screen next to the panel
+// the trail picked in the garage: a few sparks behind the kart while it moves (and slowly in the garage, as a preview)
+let trailT = 0;
+function kartTrail(dt, moving) {
+  const tr = GARAGE.trail.find(x => x.id === Store.data.look.trail);
+  if (!tr || !tr.cols) return;
+  trailT += dt;
+  const every = moving ? 0.06 : 0.22;
+  if (trailT < every) return;
+  trailT = 0;
+  const h = T.heading(S.u), p = kart.root.position;
+  tmpV.set(p.x - Math.sin(h) * 1.7 + (Math.random() - 0.5) * 0.8, p.y + 0.5, p.z - Math.cos(h) * 1.7 + (Math.random() - 0.5) * 0.8);
+  confetti.burst(tmpV, 1, 1.6, tr.cols, 0.3);
+}
 function garageCamera(dt) {
   const c = kart.root.position, a = 0.9 + Math.sin(S.modeT * 0.35) * 0.9;
   const tp = new THREE.Vector3(c.x + Math.sin(T.heading(S.u) + a) * 10.5, 4.6, c.z + Math.cos(T.heading(S.u) + a) * 10.5);
@@ -1717,7 +1730,7 @@ function frame(now) {
     camera.lookAt(c.x, 4, c.z); camPos.copy(camera.position); camLook.set(c.x, 4, c.z);
     syncKart(dt); followSun(c);
   } else if (S.mode === 'garage') {
-    garageCamera(dt); syncKart(dt); followSun(kart.root.position);
+    garageCamera(dt); syncKart(dt); followSun(kart.root.position); kartTrail(dt, false);
   } else if (S.mode === 'intro') {
     // swoop from above down behind the kart
     const k = Math.min(1, S.modeT / 2.6), e = k * k * (3 - 2 * k);
@@ -1741,6 +1754,7 @@ function frame(now) {
     if (!S.arch && S.collected >= S.need && !quiz) spawnGate();
     updatePickups(dt);
     syncKart(dt); updateChase(dt); followSun(kart.root.position);
+    if (S.speed > 4) kartTrail(dt, true);
     Sound.engineHum(S.speed, true);
     if (S.arch && T.delta(S.u, S.archU) < 0 && T.delta(S.u, S.archU) > -20) {
       S.mode = 'arrive'; S.modeT = 0; buildStage(); Sound.fanfare(); confetti.burst(T.pos(S.archU, 0).setY(10), 60, 12);
