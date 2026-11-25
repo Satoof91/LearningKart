@@ -36,6 +36,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const pick = a => a[(Math.random() * a.length) | 0];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const BUBBLE_COLORS = [0x3da5ff, 0xff4d6d, 0x8a5cf6, 0xff922b, 0x20c997, 0xf06595];
 
 // ---------- icons ----------
@@ -260,6 +261,7 @@ function startLevel(kind, index, lang) {
   S.nextU = S.u + 85; S.missStreak = 0; S.countQ = null;
   S.misses = 0; S.assisted = 0; S.recentWrong = false; S.recall = false; S.lastPraise = -1;
   S.chipBusy = false; clearTimeout(S.chipT);
+  S.quiz = null; S.quizWrong = 0; S.quizRows = 0;
   S.lvl = (S.lvl || 0) + 1;
   // HUD
   const glyph = kind === 'letter' ? C.ch : kind === 'word' ? C.word : kind === 'haraka' ? sylRow(index) : C.digit;
@@ -377,6 +379,25 @@ function spawnAhead() {
     S.nextU += 46;
   }
 }
+// number levels end with a choice: three digits across the road, one is the number of apples just counted.
+// (Before, a number level had nothing to choose and always gave 3 stars.)
+// After a wrong pick the row comes again with the right digit glowing; after three, only two digits are left.
+const digitAsk = () => { const C = cur(); return TR.lang === 'ar' && Voice.hasClip('أَيْنَ') ? ['أَيْنَ', C.say] : C.say; };
+function spawnDigitRow() {
+  const C = cur(), max = TR.numbers.length - 1;
+  const others = shuffle([C.n - 1, C.n + 1, C.n + 2, C.n - 2].filter(n => n >= 1 && n <= max)).slice(0, S.quizWrong >= 3 ? 1 : 2);
+  const lanes = shuffle(others.length === 2 ? [-4.6, 0, 4.6] : [-4.4, 4.4]);
+  const u = T.wrapU(S.u + (S.quizRows ? 62 : 80)), cols = shuffle([...BUBBLE_COLORS]);
+  [C.n, ...others].forEach((n, i) => {
+    const b = bubble(u, lanes[i], { ch: TR.numbers[n].digit }, n === C.n, cols[i]);
+    Object.assign(b, { kind: 'digit', right: n === C.n, n, r: 2.2 });
+    if (b.glow && S.quizWrong > 0 && set().hint) b.glow.visible = true;
+    if (b.right && S.quizWrong >= 3) { b.assist = true; }
+    addPickup(b);
+  });
+  if (S.quizRows > 0 && S.quizRows > S.quizWrong) Voice.say(digitAsk(), { interrupt: false }); // the row was passed without a pick
+  S.quizRows++;
+}
 function spawnCoin(u, d) { const s = makeStar(); s.position.copy(T.pos(u, d)); s.position.y = 1.8; addPickup({ obj: s, u, d, kind: 'coin', alive: true, r: 2.4, ph: Math.random() * 6 }); }
 
 const tmpV = new THREE.Vector3();
@@ -460,8 +481,24 @@ function hitPickup(p) {
     Sound.collect(n); haptic('tick'); confetti.burst(wp, 20, 6, [0xff3b3b, 0xffd60a, 0x51cf66, 0xffffff], 0.45);
     flyToSlot(wp, `<span style="font-size:.8em">${TR.digits(n + 1)}</span>`, n, '#ff4d4d');
     const num = TR.numbers[n + 1] ? TR.numbers[n + 1].say : '';
-    if (S.collected >= S.need) { praise(); Voice.say([num, TR.lines.gate], { gap: 500 }); }
+    if (S.collected >= S.need) { S.quiz = 'ask'; setChip(TR.lang === 'ar' ? '؟' : '?', 'var(--org)'); pingChip(); Voice.say([num, digitAsk()], { gap: 600 }); }
     else Voice.say(num);
+    p.pop = 0;
+  } else if (p.kind === 'digit') {
+    // the question after the apples: which of the digits on the road is the number just counted?
+    for (const q of S.pickups) if (q.kind === 'digit' && q !== p && q.alive) { q.alive = false; q.pop = 0; }
+    if (p.right) {
+      S.quiz = 'done'; kart.cheerT = 1.4;
+      Sound.collect(S.need); haptic('tick'); confetti.burst(wp, 26, 6, null, 0.45);
+      setChip(C.digit, 'var(--org)'); pingChip();
+      Voice.say([praise(), TR.lines.gate], { gap: 350 });
+    } else {
+      S.wrong++; S.quizWrong++; S.wobble = 0.6;
+      Sound.wrong(); haptic('bump'); showX();
+      p.mat.color.setHex(0x9aa5b1);
+      // name the digit that was picked, then ask again
+      Voice.say([TR.numbers[p.n].say, digitAsk()], { gap: 500 });
+    }
     p.pop = 0;
   } else if (p.kind === 'coin') {
     S.coins++; $('hstars').textContent = S.coins; Sound.star(); confetti.burst(wp, 6, 4, [0xffd60a, 0xfff3bf], 0.35);
@@ -715,7 +752,8 @@ function celebrate() {
   S.mode = 'celebrate'; S.modeT = 0; S.countQ = null;
   // honest stars: wrong picks AND missed letters count; a level the game had to steer for is at most 2 stars
   const errs = S.wrong + S.misses;
-  let stars = S.kind !== 'number' ? (errs <= 1 ? 3 : errs <= 3 ? 2 : 1) : 3;
+  // a number level has one question (the digit): one wrong pick is 2 stars, more is 1
+  let stars = S.kind === 'number' ? (errs <= 0 ? 3 : errs <= 1 ? 2 : 1) : errs <= 1 ? 3 : errs <= 3 ? 2 : 1;
   if (S.assisted > 0) stars = Math.min(stars, S.assisted > 2 ? 1 : 2);
   const first = Store.complete(S.kind, S.index, stars, TR.lang);
   // the road stars go into the wallet the garage spends; say so when they now reach a new item
@@ -1666,7 +1704,9 @@ function frame(now) {
   } else if (S.mode === 'drive') {
     driveKart(dt, true, baseSpeed());
     if (!S.arch && S.collected < S.need) { while (T.delta(S.u, S.nextU) < 170) spawnAhead(); }
-    if (!S.arch && S.collected >= S.need) spawnGate();
+    const quiz = S.kind === 'number' && S.need > 0 && S.quiz !== 'done';
+    if (quiz && S.quiz === 'ask' && !S.pickups.some(q => q.kind === 'digit' && !q.dead && q.pop == null)) spawnDigitRow();
+    if (!S.arch && S.collected >= S.need && !quiz) spawnGate();
     updatePickups(dt);
     syncKart(dt); updateChase(dt); followSun(kart.root.position);
     Sound.engineHum(S.speed, true);

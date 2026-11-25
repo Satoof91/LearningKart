@@ -58,6 +58,25 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('one kart pin on the map', pins === '1,1', pins);
   await shot('map-pin');
 
+  // ---- number levels end with a real choice ----
+  const numLevel = async wrongFirst => {
+    await ev(() => { const L = window.__lk; L.Store.data.unlockAll = true; L.startLevel('number', 3, 'ar'); L.S.timeScale = 4; L.S.noAdapt = true; L.S.introDone = true; window.__ap = setInterval(() => { const r = L.S.pickups.find(q => q.kind === 'digit' && q.alive && q.right), want = r ? r.d : 0; L.keys.arrowleft = L.S.d < want - 0.8; L.keys.arrowright = L.S.d > want + 0.8; }, 30); });
+    await p.waitForFunction('window.__lk.S.mode === "drive"', null, { timeout: 60000 });
+    for (let k = 0; k < 400 && !(await ev(() => { const L = window.__lk, a = L.S.collected < L.S.need && L.S.pickups.find(q => q.kind === 'apple' && q.alive); if (a) L.hitPickup(a); return L.S.collected >= L.S.need; })); k++) await wait(100);
+    await p.waitForFunction(() => window.__lk.S.pickups.filter(q => q.kind === 'digit' && q.alive).length >= 2, null, { timeout: 20000 });
+    const row = await p.evaluate(wf => { const L = window.__lk, r = L.S.pickups.filter(q => q.kind === 'digit' && q.alive); const w = wf && r.find(q => !q.right); if (w) setTimeout(() => { if (w.alive) L.hitPickup(w); }, 0); return { n: r.length, right: r.filter(q => q.right).length, digits: r.map(q => q.n).sort().join(), arch: !!L.S.arch }; }, wrongFirst);
+    if (!wrongFirst) await shot('number-choice');
+    await p.waitForFunction('window.__lk.S.mode === "celebrate"', null, { timeout: 120000 });
+    const stars = await ev(() => { clearInterval(window.__ap); const L = window.__lk; for (const k in L.keys) L.keys[k] = false; const st = L.Store.prog('number', 'ar')[3]; L.Store.data.numbers[3] = 0; return st; });
+    return { row, stars };
+  };
+  const n1 = await numLevel(true);
+  check('number level: three digits, one right, no gate before the answer', n1.row.n === 3 && n1.row.right === 1 && !n1.row.arch, JSON.stringify(n1.row));
+  check('number level: a wrong digit costs a star', n1.stars === 2, String(n1.stars));
+  const n2 = await numLevel(false);
+  check('number level: right first time is 3 stars', n2.stars === 3, String(n2.stars));
+  await ev(() => { const L = window.__lk; L.Store.data.unlockAll = false; L.S.timeScale = 1; L.toMap('number'); });
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }

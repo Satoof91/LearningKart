@@ -27,7 +27,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     clearInterval(window.__ap);
     window.__ap = setInterval(() => {
       const S = L.S; let best = null, bd = 1e9;
-      for (const q of S.pickups) { if (!q.alive || !['target', 'apple'].includes(q.kind)) continue; const du = L.T.delta(S.u, q.u); if (du > -1 && du < bd) { bd = du; best = q; } }
+      for (const q of S.pickups) { if (!q.alive || !(['target', 'apple'].includes(q.kind) || (q.kind === 'digit' && q.right))) continue; const du = L.T.delta(S.u, q.u); if (du > -1 && du < bd) { bd = du; best = q; } }
       const want = best ? best.d : 0;
       L.keys.arrowleft = S.d < want - 0.8; L.keys.arrowright = S.d > want + 0.8;
     }, 30);
