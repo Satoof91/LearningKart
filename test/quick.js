@@ -110,6 +110,28 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('the practice picker offers the tricky ones', await ev(() => !!document.querySelector('#mpgrid .tricky')));
   await ev(() => { const L = window.__lk; document.getElementById('mpick').classList.add('hidden'); L.Store.data.full = false; L.Store.data.mulMiss = {}; L.Store.data.miss.fill(0); L.Store.save(); L.toHub(); });
 
+  // ---- review stop on the letters road ----
+  const rv0 = await ev(() => { const L = window.__lk, d = L.Store.data; d.letters.fill(0); L.toMap('letter'); const a = document.querySelectorAll('.node.review'); const lockedFirst = a[0].classList.contains('locked'); d.letters.fill(2, 0, 4); d.miss[1] = 3; L.toMap('letter'); const b = document.querySelector('.node.review'); return { n: a.length, lockedFirst, open: b.classList.contains('current'), pin: !!b.querySelector('.pin'), pins: document.querySelectorAll('.node .pin').length }; });
+  check('the letters road has a review stop after every 4 letters', rv0.n === 7 && rv0.lockedFirst && rv0.open && rv0.pin && rv0.pins === 1, JSON.stringify(rv0));
+  await shot('map-review');
+  await ev(() => document.querySelector('.node.review').click());
+  await wait(500); await shot('review');
+  const rv1 = await ev(() => { const g = window.__lk.rv; return { mode: window.__lk.S.mode, rounds: g.rounds.length, inRange: g.rounds.every(r => r.t < 4 && r.opts.length === 4 && r.opts.includes(r.t)), weak: g.rounds.some(r => r.t === 1), balloons: document.querySelectorAll('.rvb').length }; });
+  check('a review asks six questions about learned letters, the weak one among them', rv1.mode === 'rv' && rv1.rounds === 6 && rv1.inRange && rv1.weak && rv1.balloons === 4, JSON.stringify(rv1));
+  // one wrong tap, then all right
+  await ev(() => { const g = window.__lk.rv, r = g.rounds[0]; window.__lk.reviewTap(r.opts.findIndex(i => i !== r.t)); });
+  for (let k = 0; k < 6; k++) {
+    await p.waitForFunction(k => { const g = window.__lk.rv; return g.round === k && !g.busy; }, k, { timeout: 15000 });
+    await ev(() => { const g = window.__lk.rv, r = g.rounds[g.round]; window.__lk.reviewTap(r.opts.indexOf(r.t)); });
+  }
+  await p.waitForFunction(() => !document.getElementById('bend').classList.contains('hidden'), null, { timeout: 15000 });
+  const rv2 = await ev(() => { const L = window.__lk; return { stars: L.Store.data.rev[0], next: !document.getElementById('bnext').classList.contains('hidden') }; });
+  check('one mistake in a review is 2 stars, kept on the stop', rv2.stars === 2 && rv2.next, JSON.stringify(rv2));
+  await ev(() => document.getElementById('bnext').click()); await wait(300);
+  const rv3 = await ev(() => { const L = window.__lk; return { kind: L.S.kind, index: L.S.index }; });
+  check('after the review the road goes on with the fifth letter', rv3.kind === 'letter' && rv3.index === 4, JSON.stringify(rv3));
+  await ev(() => { const L = window.__lk, d = L.Store.data; d.letters.fill(0); d.rev.fill(0); d.miss.fill(0); L.Store.save(); L.toHub(); });
+
   // ---- garage: opens with learning stars, nothing is spent ----
   const g0 = await ev(() => { const L = window.__lk; L.openGarage('hub'); return { locked: document.querySelector('.gitem:nth-child(2)').classList.contains('locked'), next: document.getElementById('gnext').textContent, tabs: document.querySelectorAll('.gtab').length }; });
   const g1 = await ev(() => { const L = window.__lk, d = L.Store.data; d.letters.fill(3, 0, 4); L.closeGarage(); L.openGarage('hub'); const it = document.querySelector('.gitem:nth-child(2)'); const open = !it.classList.contains('locked'); it.click(); return { open, body: d.look.body, stars: L.Store.learnStars(), shown: document.getElementById('gstars').textContent }; });

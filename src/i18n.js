@@ -10,6 +10,7 @@ export const UI = {
     dir: 'rtl', switchTo: 'EN', switchLabel: 'English',
     sub: 'حديقة الحروف والأرقام', play: 'العب', gearhint: 'اضغط مطولاً – للوالدين', banner: 'حديقة الحروف',
     // home cards (worlds) and the game chips inside them
+    review: 'مراجعة',
     worlds: { letter: 'الحروف', word: 'الكلمات', number: 'الأرقام', garage: 'المرآب' },
     modes: { letter: 'سباق الحروف', haraka: 'الحركات', mailbox: 'صندوق البريد', number: 'العدّ', add: 'الجمع', sub: 'الطرح', mul: 'الضرب', houses: 'بيوت الأصوات', swap: 'أصلح الكلمة', choir: 'الحروف المغنية', madd: 'الدودة المطاطة', train: 'قطار المد', baskets: 'سلال المد' },
     // vowel games: the help line under the picture, and the two steps of the first-round guide
@@ -50,6 +51,7 @@ export const UI = {
   en: {
     dir: 'ltr', switchTo: 'ع', switchLabel: 'العربية',
     sub: 'Letters & Numbers Zoo', play: 'Play', gearhint: 'Hold – for parents', banner: 'Letter Zoo',
+    review: 'Review',
     worlds: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage' },
     modes: { letter: 'Letter race', haraka: 'Harakat', mailbox: 'Mailbox', number: 'Counting', add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', houses: 'Vowel houses', swap: 'Fix the word', choir: 'Singing vowels', madd: 'Stretchy caterpillar', train: 'Madd train', baskets: 'Madd baskets' },
     mhint: { baskets: (a, b) => `${a} basket${a === '1' ? '' : 's'} · ${b} 🍎 in each`, jumps: (a, b) => `${a} jumps · ${b} steps each`, garden: (a, b) => `${a} rows · ${b} 🍎 in each`, table: (a, b) => `${a} groups · ${b} 🍎 in each`, miss: (a, t) => `${a} groups · ${t} 🍎 in all` },

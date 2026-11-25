@@ -201,7 +201,7 @@ function disposeOwned(obj) {
 }
 
 // ---------- level setup ----------
-const cur = () => (S.kind === 'letter' || S.kind === 'haraka' || S.kind === 'mailbox' ? TR.letters[S.index] : S.kind === 'word' ? TR.words[S.index] : TR.numbers[S.index]);
+const cur = () => (S.kind === 'review' ? TR.letters[0] : S.kind === 'letter' || S.kind === 'haraka' || S.kind === 'mailbox' ? TR.letters[S.index] : S.kind === 'word' ? TR.words[S.index] : TR.numbers[S.index]);
 // harakat mode: 6 syllables of one letter (fatha, kasra, damma, then the three again in a shuffled order)
 const isHaraka = () => S.kind === 'haraka';
 const sylAt = (k = 0) => SYLLABLES[S.index][S.seq[Math.min(S.seq.length - 1, S.collected + k)]];
@@ -269,6 +269,7 @@ function startLevel(kind, index, lang) {
   if (lang) TR = TRACKS[lang];
   if (kind === 'haraka') TR = TRACKS.ar; // the harakat are an Arabic-only mode
   S.lang = TR.lang;
+  if (kind === 'review') return startReview(index);
   if (kind === 'mailbox') return mailPlayable(TR.lang, index) ? startMail(index) : toMap((TR.lang === 'en' ? 'en' : '') + 'mailbox');
   if (kind === 'add' || kind === 'sub') return startAdd(kind, index);
   if (kind === 'mul') return startMul(index);
@@ -859,7 +860,7 @@ canvas.addEventListener('pointerdown', e => {
 
 // ---------- screens ----------
 function showScreen(name) {
-  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg']) $(id).classList.toggle('hidden', id !== name);
+  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv']) $(id).classList.toggle('hidden', id !== name);
   $('bend').classList.add('hidden'); $('mpick').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
@@ -874,9 +875,9 @@ let mapTab = 'letter', wordPack = 'zoo';
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
 // worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
 const WORLDS = ['letter', 'word', 'number'];
-const worldOf = kind => (kind === 'haraka' || kind === 'mailbox' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' ? 'number' : kind);
+const worldOf = kind => (kind === 'review' || kind === 'haraka' || kind === 'mailbox' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' ? 'number' : kind);
 // the 2D board screens (no 3D drawn behind them): mailbox, math, and the vowel games
-const BOARD_SCREENS = ['mail', 'add', 'vg', 'mg'];
+const BOARD_SCREENS = ['mail', 'add', 'vg', 'mg', 'rv'];
 // board modes with a fixed road of numbered levels
 const isVowel = kind => VOWEL_KINDS.includes(kind);
 const isNumbered = kind => isMath(kind) || isVowel(kind) || kind === 'mul';
@@ -894,7 +895,7 @@ function worldModes(world, lang) {
 }
 function toMap(tab) {
   const fromLevel = ['intro', 'drive', 'arrive', 'celebrate', ...BOARD_SCREENS].includes(S.mode);
-  if (!tab && fromLevel && S.lang) { mapTab = (S.lang === 'en' ? 'en' : '') + S.kind; if (S.kind === 'word') wordPack = cur().pack || 'zoo'; }
+  if (!tab && fromLevel && S.lang) { mapTab = (S.lang === 'en' ? 'en' : '') + (S.kind === 'review' ? 'letter' : S.kind); if (S.kind === 'word') wordPack = cur().pack || 'zoo'; }
   clearLevel(); Voice.stop(); Sound.engineHum(0, false);
   if (tab) mapTab = tab;
   // the hub shows the track of the last road the child was on
@@ -994,6 +995,10 @@ function renderMap() {
   }
   requestAnimationFrame(() => { const on = chips.querySelector('.on'); if (on && chips.scrollWidth > chips.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   const idx = list.map((_, i) => i).filter(i => (tKind !== 'word' || list[i].pack === wordPack) && (tKind !== 'mailbox' || mailPlayable(tLang, i)));
+  // the letters road has a review stop after every 4 letters: entry -(k+1) is stop k
+  const rev = Store.prog('review', tLang), isRev = e => e < 0, revK = e => -e - 1;
+  if (tKind === 'letter') for (let k = reviewCount(tLang) - 1; k >= 0; k--) idx.splice((k + 1) * REVIEW_EVERY, 0, -(k + 1));
+
   const wEl = $('world'), path = $('path');
   const H = path.clientHeight || innerHeight * 0.85;
   const gap = Math.max(118, H * 0.42), pad = gap * 0.9;
@@ -1005,7 +1010,7 @@ function renderMap() {
   // trail
   let dstr = `M ${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], mx = (a.x + b.x) / 2; dstr += ` C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`; }
-  const firstOpen = idx.findIndex(i => !arr[i]);
+  const firstOpen = idx.findIndex(i => !isRev(i) && !arr[i]);
   const doneUntil = firstOpen < 0 ? pts.length - 1 : firstOpen;
   $('trail').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('trail').innerHTML = `<path d="${dstr}" fill="none" stroke="#f3e2b3" stroke-width="${H * 0.11}" stroke-linecap="round"/><path d="${dstr}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="14 16" stroke-linecap="round" opacity=".9"/>`;
@@ -1021,7 +1026,22 @@ function renderMap() {
   // nodes
   let currentEl = null;
   idx.forEach((i, j) => {
-    const item = list[i], prev = j > 0 ? idx[j - 1] : -1;
+    if (isRev(i)) {
+      const k = revK(i), open = reviewOpen(tLang, k), st = rev[k], el = document.createElement('div');
+      el.className = 'node review ' + (st > 0 ? 'done' : open ? 'current' : 'locked');
+      el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
+      el.innerHTML = '<span class="glyph">🎈</span>' + (st > 0 ? `<div class="stars">${[0, 1, 2].map(q => (q < st ? ICON.star : ICON.starOff)).join('')}</div>` : open ? '' : `<div class="lock">${ICON.lock}</div>`);
+      if (open && !st && !currentEl) { currentEl = el; el.classList.add('next'); el.insertAdjacentHTML('beforeend', `<div class="pin">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="go"><svg viewBox="0 0 24 24"><path fill="#fff" d="M8 5v14l11-7z"/></svg></div>`); }
+      el.setAttribute('aria-label', ui().review);
+      el.addEventListener('click', () => {
+        Sound.init();
+        if (!open) { Sound.lock(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
+        Sound.click(); haptic('tick'); startLevel('review', k, tLang);
+      });
+      wEl.appendChild(el);
+      return;
+    }
+    const item = list[i], prev = j > 0 ? idx.slice(0, j).reverse().find(e => !isRev(e)) ?? -1 : -1;
     const el = document.createElement('div');
     // a word opens like any level (the first of each pack is free, then after the one before), or early once all its letters are learned
     const lp = Store.prog('letter', tLang);
@@ -1189,6 +1209,7 @@ function boardEnd(errs, assisted) {
 }
 // the next level of a board mode (the mailbox skips letters with no level, e.g. English X)
 function boardNext() {
+  if (S.kind === 'review') return -1;
   if (isMath(S.kind)) return S.index + 1 < mathLevels(S.kind).length ? S.index + 1 : -1;
   if (isVowel(S.kind)) return S.index + 1 < VOWEL_LEVELS ? S.index + 1 : -1;
   if (S.kind === 'mul') return S.index + 1 < MUL_LEVELS.length ? S.index + 1 : -1;
@@ -1200,7 +1221,83 @@ $('mlparcel').addEventListener('click', () => { if (M && !M.done && !M.busy) { S
 $('mlback').addEventListener('click', () => { Sound.click(); toMap(); });
 $('bhome').addEventListener('click', () => { Sound.click(); toMap(); });
 $('bagain').addEventListener('click', () => { Sound.click(); if (S.index < 0) startMul(-1, S.practice, S.practiceMix); else startLevel(S.kind, S.index, TR.lang); });
-$('bnext').addEventListener('click', () => { Sound.click(); const n = boardNext(); if (n >= 0) startLevel(S.kind, n, TR.lang); else toMap(); });
+$('bnext').addEventListener('click', () => { Sound.click();
+  // after a review stop the road goes on with the next letter
+  if (S.kind === 'review') { const n = (S.index + 1) * REVIEW_EVERY; return n < TR.letters.length ? startLevel('letter', n, TR.lang) : toMap(); }
+  const n = boardNext(); if (n >= 0) startLevel(S.kind, n, TR.lang); else toMap(); });
+
+// ---------- review stop: a balloon board on the letters road after every 4 letters ----------
+// The voice asks for a letter («أَيْنَ الْحَرْفُ بَاء؟»), four balloons show letters the child has already learned.
+// Six questions: the letters with the most mistakes first, then the newest four. It is its own stop on the road,
+// not mixed into a letter level, and it never blocks the next letter.
+const REVIEW_EVERY = 4;
+const reviewCount = lang => Math.floor(TRACKS[lang].letters.length / REVIEW_EVERY);
+const reviewOpen = (lang, k) => Store.data.unlockAll || Store.prog('review', lang)[k] > 0 || Store.prog('letter', lang)[(k + 1) * REVIEW_EVERY - 1] > 0;
+let RV = null;
+function reviewRounds(lang, k) {
+  const n = (k + 1) * REVIEW_EVERY, miss = Store.missArr(lang), pool = Array.from({ length: n }, (_, i) => i);
+  const weak = pool.filter(i => miss[i] > 0).sort((a, b) => miss[b] - miss[a]).slice(0, 4);
+  const ts = [];
+  for (const i of [...weak, ...shuffle(pool.slice(-REVIEW_EVERY)), ...shuffle(pool.slice())]) { if (ts.length >= 6) break; if (!ts.includes(i)) ts.push(i); }
+  shuffle(ts);
+  // fewer than six letters so far: ask some again (a weak one if it was not just asked), never the same letter twice in a row
+  while (ts.length < 6) { const last = ts[ts.length - 1], from = (weak.some(i => i !== last) ? weak : pool).filter(i => i !== last); ts.push(from[(Math.random() * from.length) | 0]); }
+  return ts.map(t => {
+    // look-alikes first (ب ت ث), then any other learned letter
+    const alike = TR.distractors(t, true).map(x => TR.letters.indexOf(x)).filter(i => i >= 0 && i < n && i !== t);
+    const opts = [t]; for (const i of [...shuffle(alike), ...shuffle(pool.slice())]) { if (opts.length >= 4) break; if (!opts.includes(i)) opts.push(i); }
+    return { t, opts: shuffle(opts) };
+  });
+}
+function startReview(k) {
+  if (!reviewOpen(TR.lang, k)) return toMap((TR.lang === 'en' ? 'en' : '') + 'letter');
+  prepBoard('review', k, 'rv');
+  RV = { rounds: reviewRounds(TR.lang, k), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, run: (RV ? RV.run : 0) + 1 };
+  $('rv').classList.toggle('en', TR.lang === 'en');
+  showScreen('rv'); Sound.startMusic();
+  reviewRound();
+}
+const rvAsk = () => { const R = RV.rounds[RV.round]; return Voice.say(TR.lines.find(TR.letters[R.t])); };
+function reviewRound() {
+  const R = RV.rounds[RV.round], cols = shuffle(['#3da5ff', '#ff4d6d', '#8a5cf6', '#ff922b', '#20c997', '#f06595']);
+  $('rvprog').innerHTML = RV.rounds.map((_, i) => `<i class="${i < RV.round ? 'on' : i === RV.round ? 'now' : ''}"></i>`).join('');
+  const box = $('rvopts'); box.innerHTML = '';
+  R.opts.forEach((i, k) => {
+    const b = document.createElement('button'); b.className = 'rvb enter'; b.dataset.k = k; b.style.setProperty('--c', cols[k]); b.style.animationDelay = k * 0.08 + 's';
+    b.innerHTML = `<span>${TR.letters[i].ch}</span>`; b.setAttribute('aria-label', TR.letters[i].ch);
+    b.addEventListener('click', () => reviewTap(k));
+    box.appendChild(b);
+  });
+  RV.wrongNow = 0; RV.busy = false;
+  rvAsk();
+}
+async function reviewTap(k) {
+  if (!RV || RV.busy || RV.done || S.mode !== 'rv') return;
+  Sound.init();
+  const R = RV.rounds[RV.round], btn = document.querySelector(`.rvb[data-k="${k}"]`), run = RV.run, i = R.opts[k];
+  if (btn.classList.contains('gone')) return;
+  if (i !== R.t) {
+    RV.errs++; RV.wrongNow++; Sound.wrong(); haptic('tick');
+    Store.addMiss(R.t, TR.lang); Store.save();
+    btn.classList.remove('enter', 'shake'); void btn.offsetWidth; btn.classList.add('shake', 'gone');
+    // name the letter that was picked, then the question again
+    Voice.say([TR.lines.wrong(TR.letters[i]), TR.lines.find(TR.letters[R.t])]);
+    if (RV.wrongNow >= 2) { if (RV.wrongNow === 2) RV.assisted++; document.querySelector(`.rvb[data-k="${R.opts.indexOf(R.t)}"]`).classList.add('hint'); }
+    return;
+  }
+  RV.busy = true; Sound.collect(RV.round); haptic('tick');
+  if (!RV.wrongNow) Store.lessMiss(R.t, TR.lang);
+  btn.classList.remove('hint', 'enter'); btn.classList.add('ok');
+  await Promise.all([boardCheer(btn, 'rvcheer', RV), sleep(1100)]);
+  if (S.mode !== 'rv' || run !== RV.run) return;
+  RV.round++;
+  if (RV.round < RV.rounds.length) return reviewRound();
+  RV.done = true;
+  $('rvprog').innerHTML = RV.rounds.map(() => '<i class="on"></i>').join('');
+  boardEnd(RV.errs, RV.assisted);
+}
+$('rvback').addEventListener('click', () => { Sound.click(); toMap(); });
+$('rvask').addEventListener('click', () => { if (RV && !RV.done && !RV.busy) { Sound.init(); rvAsk(); } });
 
 // ---------- math modes: addition «٢ + ١ = ؟» and subtraction «٥ − ٢ = ؟» with apples ----------
 // Spoken: the two numbers, then the apples counted («وَاحِد، اثْنَان، ثَلَاثَة»): all recorded number clips.
@@ -1852,6 +1949,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

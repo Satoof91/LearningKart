@@ -189,6 +189,22 @@ svg{display:block}
 #adans button.hint{animation:pulse 1s infinite}
 #adans button.ok{background:#d3f9d8;border-color:#2f9e44;box-shadow:0 6px 0 #2b8a3e}
 /* ---------- multiplication (src/mgames.js): one board, three pictures; [data-game] picks the look ---------- */
+/* ---------- review stop: four balloons, the voice asks for one letter ---------- */
+#rv{background:linear-gradient(#aee3ff 0,#e6f7ff 68%,#a8e07f 68%,#7cc65a)}
+#rv.en{font-family:LKFont,"Trebuchet MS",sans-serif}
+#rvask{position:absolute;top:calc(10px + var(--st));inset-inline-end:calc(12px + var(--sr));width:clamp(60px,16vh,110px);height:clamp(60px,16vh,110px);border-radius:50%;border:5px solid #fff;background:var(--pink);color:#fff;font-size:clamp(30px,9vh,60px);box-shadow:0 5px 0 rgba(0,0,0,.18);animation:pulse 1.6s infinite}
+#rvopts{position:absolute;left:0;right:0;top:24%;bottom:14%;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3.2vw,44px);direction:ltr}
+.rvb{position:relative;width:min(20vw,40vh);height:min(24vw,48vh);border:0;border-radius:50% 50% 50% 50%/45% 45% 55% 55%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 22%),var(--c);box-shadow:inset -10px -14px 0 rgba(0,0,0,.12),0 8px 0 rgba(0,0,0,.08);color:#fff;font-family:inherit;font-weight:800;font-size:min(13vw,26vh);line-height:1;display:flex;align-items:center;justify-content:center;transition:opacity .3s,transform .3s}
+.rvb span{text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.rvb::after{content:'';position:absolute;top:100%;left:50%;width:3px;height:9vh;background:rgba(0,0,0,.25);transform-origin:top;transform:rotate(4deg)}
+.rvb:nth-child(odd){margin-top:-5vh}.rvb:nth-child(even){margin-top:5vh}
+.rvb.enter{animation:zoomIn .35s backwards}
+.rvb.gone{opacity:.3;transform:scale(.8);pointer-events:none}
+.rvb.hint{animation:pulse 1s infinite}
+.rvb.ok{transform:scale(1.15)}
+#rvcheer{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-weight:800;font-size:clamp(30px,10vh,84px);color:var(--purple);text-shadow:0 4px 0 #fff,0 0 18px #fff;opacity:0;pointer-events:none;z-index:4;white-space:nowrap}
+#rvcheer.show{animation:praise 2s forwards}
+.node.review .glyph{font-size:clamp(30px,9vh,56px)}
 #mg{background:#cfeeff center bottom/cover no-repeat;background-image:var(--orchard)}
 #mg[data-game=jumps]{background:linear-gradient(#bfe9ff 0 58%,#a8e07f 58%,#8fd06a)}
 #mg.en{font-family:LKFont,"Trebuchet MS",sans-serif}
@@ -494,9 +510,9 @@ svg{display:block}
 .tilting .arrow{opacity:.25}
 /* first race: a hand over the side to press */
 #hud.tut-l #zl .arrow,#hud.tut-r #zr .arrow{background:rgba(255,214,10,.85);animation:pulse .8s infinite}
-#hud.tut-l #zl .arrow::after,#hud.tut-r #zr .arrow::after{content:'👆';position:absolute;top:18%;left:74%;font-size:clamp(44px,13vh,80px);line-height:1;transform:translateX(-50%);animation:tap .8s infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+#hud.tut-l #zl .arrow::after,#hud.tut-r #zr .arrow::after{content:'👆';position:absolute;top:18%;left:74%;font-size:clamp(44px,13vh,80px);line-height:1;transform:translateX(-50%);animation:tuttap .8s infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
 #hud.tut-r #zr .arrow::after{left:26%}
-@keyframes tap{50%{transform:translate(-50%,-14%)}}
+@keyframes tuttap{50%{transform:translate(-50%,-14%)}}
 #target{position:absolute;top:calc(8px + var(--st));right:calc(10px + var(--sr));display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);border-radius:28px;padding:6px 12px 6px 8px;pointer-events:auto;box-shadow:0 6px 0 rgba(43,27,107,.25)}
 #tglyph{width:clamp(56px,16vh,92px);height:clamp(56px,16vh,92px);border-radius:50%;background:var(--pink);color:#fff;font-weight:800;font-size:clamp(38px,11vh,64px);line-height:1;display:flex;align-items:center;justify-content:center;padding-top:.12em;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
 #target.ping #tglyph{animation:ping .5s}
@@ -684,6 +700,14 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <div id="vgcheer"></div>
   <div id="vgpick"></div>
   <div id="vgintro" class="hidden"><div id="vgistage"></div><button id="vgiskip" data-aria="skip" aria-label="skip">⏭</button></div>
+</div>
+
+<div id="rv" class="screen hidden">
+  <button id="rvback" class="cbtn blue round bback" data-icon="home" data-aria="map" aria-label="map"></button>
+  <div id="rvprog" class="bprog"></div>
+  <button id="rvask" data-aria="help" aria-label="help">🔊</button>
+  <div id="rvcheer"></div>
+  <div id="rvopts"></div>
 </div>
 
 <div id="mg" class="screen hidden">
