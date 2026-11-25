@@ -76,7 +76,8 @@ sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.3;
 scene.add(sun, sun.target);
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+let pauseDrawn = false; // while paused the picture is drawn once, not every frame
+function resize() { pauseDrawn = false; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 let T, ZOO, confetti, kart;
@@ -1033,7 +1034,9 @@ $('mhome').addEventListener('click', () => { Sound.click(); toHub(); });
 $('stkback').addEventListener('click', () => { Sound.click(); Voice.stop(); toHub(); });
 
 // animal thumbnails for the map (rendered once with a small second renderer)
-let thumbR = null; const thumbs = new Map();
+let thumbR = null, thumbT = 0; const thumbs = new Map();
+// the small renderer is a second WebGL context: it is given back a few seconds after the last picture
+function thumbFree() { if (thumbR) { thumbR.dispose(); thumbR.forceContextLoss(); thumbR = null; } }
 function thumb(id) {
   if (thumbs.has(id)) return thumbs.get(id);
   if (!thumbR) { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setSize(300, 300); thumbR.setClearColor(0x000000, 0); }
@@ -1045,6 +1048,7 @@ function thumb(id) {
   const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100); cam.position.set(c.x + R * 0.8, c.y + R * 0.35, c.z + R * 2.9); cam.lookAt(c);
   thumbR.render(s, cam);
   const url = thumbR.domElement.toDataURL('image/png');
+  clearTimeout(thumbT); thumbT = setTimeout(thumbFree, 5000);
   thumbs.set(id, url); return url;
 }
 function renderMap() {
@@ -1810,6 +1814,8 @@ $('pwrestore').addEventListener('click', gated(() => storeAction('restore')));
 $('pwclose').addEventListener('click', () => { Sound.click(); closePaywall(); });
 $('spw').addEventListener('click', () => { Sound.click(); $('settings').classList.add('hidden'); openPaywall(true); });
 $('pgclose').addEventListener('click', () => { Sound.click(); clearInterval(Gate.timer); $('pgate').classList.add('hidden'); });
+// a test build (everything open) says so on every screen, so it cannot be mistaken for a store build
+if (window.LK_TEST_UNLOCK) { const t = document.createElement('div'); t.id = 'testbadge'; t.textContent = 'TEST'; document.body.appendChild(t); }
 const OPTS = ['sfx', 'music', 'voice', 'haptics', 'hint', 'tilt', 'flip', 'speed', 'voiceRate', 'voiceName', 'calm', 'bigText', 'captions', 'timer'];
 $('slpar').addEventListener('click', () => openGate(wakeUp));
 // a short sample in the track the child is learning
@@ -1911,16 +1917,23 @@ $('sreset').addEventListener('click', () => {
 let last = performance.now();
 const tmp3 = new THREE.Vector3();
 // automatic quality: if the phone struggles, lower resolution first, then switch off shadows
+// the level is remembered, so a slow phone does not start every session with seconds of stutter;
+// a phone with little memory starts at the lower resolution
 const Q = { level: 0, acc: 0, n: 0 };
+function setQuality(l) {
+  Q.level = l;
+  if (l >= 1) { renderer.setPixelRatio(1); resize(); }
+  if (l >= 2) sun.castShadow = false;
+}
+try { setQuality(Math.max(+(localStorage.getItem('lk-quality') || 0) || 0, navigator.deviceMemory && navigator.deviceMemory <= 2 ? 1 : 0)); } catch (e) {}
 function adaptQuality(rawDt) {
   if (S.noAdapt || S.mode !== 'drive' || Q.level >= 2) return;
   Q.acc += rawDt; Q.n++;
   if (Q.acc < 4) return;
   const fps = Q.n / Q.acc; Q.acc = 0; Q.n = 0;
   if (fps < 38) {
-    Q.level++;
-    if (Q.level === 1) { renderer.setPixelRatio(1); resize(); }
-    else { sun.castShadow = false; }
+    setQuality(Q.level + 1);
+    try { localStorage.setItem('lk-quality', Q.level); } catch (e) {}
   }
 }
 function frame(now) {
@@ -1930,7 +1943,8 @@ function frame(now) {
   if (!S.paused) adaptQuality(Math.min(rawDt, 0.5));
   playTick(Math.min(rawDt, 0.5));
   if (['map', 'boot', ...BOARD_SCREENS].includes(S.mode)) return; // plain HTML screens: no 3D work, saves battery
-  if (S.paused) { renderer.render(scene, camera); return; }
+  if (S.paused) { if (!pauseDrawn) { renderer.render(scene, camera); pauseDrawn = true; } return; }
+  pauseDrawn = false;
   S.t += dt; S.modeT += dt;
   const C = !['title', 'hub', ...BOARD_SCREENS].includes(S.mode) ? cur() : null;
 

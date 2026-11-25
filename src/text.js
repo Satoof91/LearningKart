@@ -146,7 +146,7 @@ const bubbleCache = new Map();
 // markColor (harakat mode): the vowel mark is painted in that colour, the letter stays white
 export function bubbleTexture(text, colorHex, markColor) {
   const key = text + colorHex + (markColor || '');
-  if (bubbleCache.has(key)) return bubbleCache.get(key);
+  if (bubbleCache.has(key)) { const t = bubbleCache.get(key); bubbleCache.delete(key); bubbleCache.set(key, t); return t; }
   const t = canvasTexture(256, 256, (g, w, h) => {
     const r = 118, cx = 128, cy = 128;
     const grd = g.createRadialGradient(cx - 30, cy - 40, 10, cx, cy, r);
@@ -171,6 +171,8 @@ export function bubbleTexture(text, colorHex, markColor) {
     g.fill();
   });
   bubbleCache.set(key, t);
+  // keep the newest 160: an old one frees its memory on the graphics card (three.js loads it again if a mesh still shows it)
+  if (bubbleCache.size > 160) { const [k, old] = bubbleCache.entries().next().value; bubbleCache.delete(k); old.dispose(); }
   return t;
 }
 

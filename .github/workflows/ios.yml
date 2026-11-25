@@ -21,6 +21,8 @@ jobs:
       - run: npm ci
       - run: |
           npm run build
+          # a test build (everything unlocked) must never reach a store
+          if grep -q 'window.LK_TEST_UNLOCK=true' www/index.html; then echo 'TEST BUILD: refusing to release'; exit 1; fi
           npx cap sync ios
 
       - name: Build for iOS Simulator (unsigned)

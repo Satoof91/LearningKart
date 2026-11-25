@@ -4,59 +4,70 @@ Copy these texts into Google Play Console and App Store Connect. Limits are note
 
 ## Names
 - **App name** [Play 30, Apple 30]: `LearningKart: ABC & أ ب ت`
-- **Apple subtitle** [30]: `Race to learn letters & words`
-- **Play short description** [80]: `Race a kart, catch letters, count apples and build words in Arabic and English.`
+- **Apple subtitle** [30]: `Learn to read. No subscription`
+- **Play short description** [80]: `Arabic & English letters, words and maths. No ads, no subscription, offline.`
+- **Apple promotional text** [170]: `No ads. No subscription. Nothing leaves the device. Arabic and English letters, letter shapes, vowels, words and first maths in one calm kart game.`
 
 ## Full description: English [Play 4000 / Apple 4000]
 
-LearningKart turns letters into a race! Children steer a little kart down a sunny road and catch the right letter bubble. Every letter brings a new animal friend to the zoo.
+No subscription. No ads. No accounts. Works offline.
+
+LearningKart turns reading and counting into a kart ride, in Arabic and in English. Children steer a little kart down a sunny road and catch the right letter bubble. Every letter brings a new animal friend, and every friend becomes a sticker in the child's sticker book.
 
 **What children learn**
-- 28 Arabic letters (أ to ي) and the 26 letters of the English alphabet, each with its sound and a word: «بَ، بَ، بَطَّة», "B is for bear".
-- Numbers 0 to 10: count the apples on the table, one by one.
-- First words: hear a word, collect its letters in order, and watch the word fill in, from «دب» and «كوب» to CAT and SUN.
-- Themed word packs: animals, home, market, sea and nature.
+- 28 Arabic letters (أ to ي) and the 26 English letters, each with its sound and a word: «بَ، بَ، بَطَّة», "B is for bear".
+- Arabic letter shapes: find the letter at the start, in the middle and at the end of a joined word (بـ ـبـ ـب).
+- Sound games: Arabic harakat and long vowels (madd), English short vowels.
+- The letter mailbox: hear a sound and post the right letter.
+- First words: hear a word, collect its letters in order and watch the word fill in. Themed packs: animals, home, market, sea and nature.
+- Numbers 0 to 10, then adding, taking away and the times tables with things to count, not only digits.
 
-**Made for little hands**
-- Simple steering: tap or hold the left or right side of the screen.
-- A friendly voice speaks every letter, number and word, and asks for the next one.
-- There's no game over: a missed letter just comes back.
-- Honest stars show how much help a child needed.
-- Customise the kart, the driver's hat and an animal co-pilot with stars earned by learning.
+**Built the way children learn**
+- A review stop after every four letters asks again for the letters the child found hardest.
+- There's no game over and no timer on the answers: a missed letter just comes back.
+- A friendly voice speaks every letter, number and word.
+- Honest stars show how much help was needed.
+- Stars open new karts, hats and animal co-pilots. Nothing is ever spent or lost.
 
 **For parents**
 - No ads, no tracking, no accounts. Nothing leaves the device.
-- Works offline.
-- Arabic or English menus, so either family language works.
-- Parent settings and purchases sit behind a parents-only check.
-- Letters and numbers in both languages, plus 5 words, are free. One purchase unlocks every word pack, now and in future. There are no subscriptions.
+- A play-time limit per day: when the time is used, the kart goes to sleep until tomorrow.
+- Calm mode (less motion), larger text and captions for what is spoken.
+- A report shows which letters and times-table facts need more practice.
+- Arabic or English menus. Settings and purchases sit behind a parents-only check.
+- Every letter and number in both languages is free, with the first 5 levels of every other game. One purchase unlocks all the rest, now and in future. There are no subscriptions.
 
 ## Full description: Arabic
 
-LearningKart يحوّل الحروف إلى سباق! يقود طفلك سيارة صغيرة على طريق مشمس ويلتقط فقاعة الحرف الصحيح، ومع كل حرف يأتي صديق حيوان جديد إلى حديقة الحيوان.
+بلا اشتراك. بلا إعلانات. بلا حسابات. تعمل دون إنترنت.
+
+LearningKart تحوّل القراءة والعدّ إلى رحلة بالسيارة، بالعربية والإنجليزية. يقود طفلك سيارة صغيرة على طريق مشمس ويلتقط فقاعة الحرف الصحيح، ومع كل حرف يأتي صديق حيوان جديد يصير ملصقاً في دفتر ملصقات الطفل.
 
 **ماذا يتعلّم الطفل؟**
 - الحروف العربية من أ إلى ي، والحروف الإنجليزية من A إلى Z، مع صوت كل حرف وكلمة: «بَ، بَ، بَطَّة».
-- الأرقام من ٠ إلى ١٠ بعدّ التفاح واحدة واحدة.
-- الكلمات الأولى: يسمع الطفل الكلمة ويجمع حروفها بالترتيب فتكتمل أمامه، من «دب» و«كوب» إلى CAT وSUN.
-- مجموعات كلمات: الحيوانات، البيت، السوق، البحر، والطبيعة.
+- أشكال الحرف: يجد الطفل الحرف في أول الكلمة ووسطها وآخرها (بـ ـبـ ـب).
+- ألعاب الأصوات: الحركات والمدود بالعربية، والحروف الصوتية القصيرة بالإنجليزية.
+- صندوق البريد: يسمع الصوت ويضع الحرف الصحيح.
+- الكلمات الأولى: يسمع الطفل الكلمة ويجمع حروفها بالترتيب فتكتمل أمامه. مجموعات: الحيوانات، البيت، السوق، البحر، والطبيعة.
+- الأرقام من ٠ إلى ١٠، ثم الجمع والطرح وجدول الضرب بأشياء تُعدّ، لا بالأرقام وحدها.
 
-**مصمّمة للصغار**
-- قيادة سهلة: المس يمين الشاشة أو يسارها.
+**مبنية على طريقة تعلّم الأطفال**
+- محطة مراجعة بعد كل أربعة حروف تسأل عن الحروف التي صعبت على الطفل.
+- لا خسارة ولا عدّاد وقت على الإجابة: الحرف الفائت يعود من جديد.
 - صوت لطيف ينطق كل حرف ورقم وكلمة.
-- لا خسارة في اللعبة: الحرف الفائت يعود من جديد.
 - نجوم صادقة تبيّن مقدار المساعدة.
-- تزيين السيارة والسائق ومرافق من الحيوانات بالنجوم المكتسبة من التعلّم.
+- النجوم تفتح سيارات وقبعات ومرافقين جدداً، ولا تُصرف ولا تُفقد.
 
 **للوالدين**
 - بلا إعلانات، بلا تتبّع، بلا حسابات. لا شيء يخرج من الجهاز.
-- تعمل دون إنترنت.
-- واجهة عربية أو إنجليزية.
-- الإعدادات والشراء محميّة بسؤال للوالدين.
-- الحروف والأرقام باللغتين و٥ كلمات مجانية. شراء واحد يفتح كل مجموعات الكلمات الحالية والقادمة، بلا اشتراكات.
+- مدة لعب في اليوم: إذا انتهت نامت السيارة حتى الغد.
+- وضع هادئ (حركة أقل)، وخط أكبر، وكتابة ما يُنطق.
+- تقرير يبيّن الحروف وحقائق الضرب التي تحتاج تدريباً أكثر.
+- واجهة عربية أو إنجليزية. الإعدادات والشراء محميّة بسؤال للوالدين.
+- كل الحروف والأرقام باللغتين مجانية، ومعها أول ٥ مراحل من كل لعبة أخرى. شراء واحد يفتح الباقي كله، الحالي والقادم، بلا اشتراكات.
 
 ## Keywords (Apple) [100, comma separated, no spaces]
-`arabic,alphabet,abc,letters,kids,toddler,preschool,phonics,numbers,counting,words,reading,kart,learn`
+`arabic,alphabet,abc,letters,kids,preschool,phonics,harakat,numbers,maths,times,tables,reading,kart`
 
 ## Categories and age
 - **Google Play:** Category Education. Tags: Educational, Racing. Target audience: ages 5 and under, and 6–8. Join the "Designed for Families" program. Ads: **No ads**.
@@ -75,7 +86,7 @@ LearningKart يحوّل الحروف إلى سباق! يقود طفلك سيار
 | Type | Google Play: one-time product, non-consumable. Apple: Non-Consumable |
 | Price | US $1.99 (both stores; pick the closest tier to "2 dollars") |
 | Name | Full game / اللعبة كاملة |
-| Description | Unlock every word pack: home, market, sea, nature and all future words. |
+| Description | Unlock every level of every game: words, sound games, letter shapes, mailbox and maths, now and in future. |
 | Apple review screenshot | `store/screenshots/apple-iphone-6.9in-2868x1320/en-6-word-packs.png` |
 
 ## Graphics checklist (generated by `node tools/store-shots.js`)

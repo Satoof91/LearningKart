@@ -3,6 +3,9 @@ const { chromium } = require('playwright');
 const path = require('path');
 const OUT = path.join(__dirname, 'shots'); require('fs').mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// every check prints OK or "... WRONG": the wrong ones are counted and the run fails at the end
+const wrong = [], log0 = console.log;
+console.log = (...a) => { if (a.some(x => typeof x === 'string' && /WRONG$/.test(x))) wrong.push(a.map(String).join(' ').slice(0, 200)); log0(...a); };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, hasTouch: true, isMobile: false, locale: 'ar-SA' });
@@ -12,7 +15,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.waitForFunction('window.__lk && window.__lk.S.mode === "title"', null, { timeout: 60000 });
   await wait(1500); await p.screenshot({ path: OUT + '/1-title.png' });
   // Play opens the home (hub) with the worlds as cards; the letters card opens the letters road
-  await p.click('#play', { force: true }); await wait(1200); await p.screenshot({ path: OUT + '/2-hub.png' });
+  // first run: Play goes straight into the first letter; the home (hub) comes after
+  await p.click('#play', { force: true }); await wait(1200);
+  const first = await p.evaluate(() => ({ mode: window.__lk.S.mode, kind: window.__lk.S.kind, index: window.__lk.S.index }));
+  console.log('first run play', JSON.stringify(first), ['intro', 'drive'].includes(first.mode) && first.kind === 'letter' && first.index === 0 ? 'OK' : 'FIRST RUN WRONG');
+  await p.evaluate(() => window.__lk.toHub()); await wait(1200); await p.screenshot({ path: OUT + '/2-hub.png' });
   const hub = await p.evaluate(() => ({ mode: window.__lk.S.mode, cards: [...document.querySelectorAll('.wcard')].map(c => c.dataset.world).join(',') }));
   console.log('hub', JSON.stringify(hub), hub.mode === 'hub' && hub.cards === 'letter,word,number,stickers,garage' ? 'OK' : 'HUB WRONG');
   await p.click('.wcard[data-world=letter]', { force: true }); await wait(800); await p.screenshot({ path: OUT + '/2-map.png' });
@@ -261,7 +268,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await wait(400); await p.screenshot({ path: `${OUT}/53-mul-practice-pick.png` });
   const sw = await p.evaluate(() => { const L = window.__lk, o = () => document.querySelector('#mporder .on').dataset.o; const r = [o()]; document.querySelector('#mporder [data-o="1"]').click(); r.push(o(), L.Store.data.settings.practiceMix); document.querySelector('#mporder [data-o="0"]').click(); r.push(o()); return r.join(','); });
   console.log('mul practice switch', sw, sw === '0,1,true,0' ? 'OK' : 'MUL PRACTICE SWITCH WRONG');
-  const picks = await p.evaluate(() => { const n = document.querySelectorAll('#mpgrid button').length; document.querySelector('#mpgrid [data-t="7"]').click(); return n; });
+  const picks = await p.evaluate(() => { const n = document.querySelectorAll('#mpgrid button:not(.tricky)').length; document.querySelector('#mpgrid [data-t="7"]').click(); return n; });
   let prounds = 0;
   for (let k = 0; k < 14; k++) {
     await p.waitForFunction(() => { const G = window.__lk.mg; return G.done || !G.busy; }, null, { timeout: 90000 });
@@ -276,4 +283,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('paused', paused);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();
+  if (wrong.length || errs.length) { console.error('FAIL: ' + wrong.length + ' wrong check(s), ' + errs.length + ' error(s)'); wrong.forEach(w => console.error('  ' + w)); process.exit(1); }
+  log0('ALL OK');
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
