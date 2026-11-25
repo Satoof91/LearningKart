@@ -327,6 +327,16 @@ svg{display:block}
 #vg[data-kind=choir]{background:radial-gradient(ellipse at 50% 18%,#ffe9a8 0,rgba(255,233,168,0) 45%),repeating-linear-gradient(90deg,#b5179e 0 5vw,#9d0f8a 5vw 10vw)}
 #vg[data-kind=choir]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30vh;background:linear-gradient(#a0522d,#7a3e1d);z-index:0}
 #vg[data-kind=madd]{background:linear-gradient(#bfe9ff 0 45%,#a8e07f 45%,#7cc65a)}
+#vg[data-kind=shapes]{background:linear-gradient(#e5dbff 0 62%,#d0bfff 62% 64%,#b197fc 64%)}
+/* letter shapes: the asked letter beside the picture, the word as joined tiles */
+#vg .vask{width:clamp(90px,30vh,240px);height:clamp(90px,30vh,240px);border-radius:50%;background:#fff;border:6px solid var(--purple);display:grid;place-items:center;font-weight:800;font-size:clamp(50px,19vh,150px);line-height:1;color:var(--ink);padding-bottom:.12em;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+#vg .vask.ok{background:#d3f9d8;border-color:#2f9e44}
+#vg[data-kind=shapes] #vgpick{align-items:center}
+.vshape{display:flex;direction:rtl;background:#fff;border-radius:clamp(14px,3vh,26px);padding:0 clamp(8px,2vw,24px);box-shadow:0 7px 0 #7950f2,0 12px 18px rgba(0,0,0,.2)}
+#vgpick .vsh{min-width:clamp(54px,11vw,130px);height:clamp(96px,30vh,220px);font-weight:800;font-size:clamp(54px,19vh,150px);line-height:1;padding:0 0 .14em;border-radius:12px;color:var(--ink)}
+#vgpick .vsh+.vsh{border-inline-start:2px dashed #d0bfff}
+#vgpick .vsh.ok{background:#d3f9d8;color:#2f9e44}
+#vgpick .vsh.hint{background:#fff3bf}
 #vg[data-kind=train]{background:linear-gradient(#bfe9ff 0 55%,#a8e07f 55%,#8fd06a)}
 #vg>*{z-index:1}
 #vghelp{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:calc(var(--st) + max(64px,13vh) + 40vh + 4px);font-weight:800;font-size:clamp(13px,3.2vh,24px);color:var(--ink);background:rgba(255,255,255,.85);padding:.15em .8em .25em;border-radius:999px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;z-index:2}

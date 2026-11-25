@@ -184,10 +184,38 @@ function basketsLevel(i) {
   return { baskets: bs, rounds: shuffle(first.concat(rest)).slice(0, VOWEL_ROUNDS).map(w => ({ ...w, ans: w.m })) };
 }
 
-export const VOWEL_KINDS = ['houses', 'swap', 'choir', 'madd', 'train', 'baskets'];
-export const VOWEL_LANG = { houses: 'en', swap: 'en', choir: 'en', madd: 'ar', train: 'ar', baskets: 'ar' };
+// ---- Arabic letter shapes: a letter looks different at the start, in the middle and at the end of a word ----
+// The word is shown as tiles, each letter in the shape it has inside this word (a zero width joiner on the
+// joined side keeps the shape when the letter stands alone on its tile). The child finds the asked letter.
+// Only words whose letters are all taught letters, without «لا», and nothing new is spoken: the word, the
+// question «أين الحرف…؟» and «هذا حرف…» already have clips.
+const NO_JOIN = 'أدذرزو', ZWJ = '\u200d';
+export const shapeTiles = word => [...word].map((c, i, a) => (i > 0 && !NO_JOIN.includes(a[i - 1]) ? ZWJ : '') + c + (i < a.length - 1 && !NO_JOIN.includes(c) ? ZWJ : ''));
+const AR_CHS = LETTERS.map(L => L.ch);
+export const SHAPE_WORDS = [...WORDS, ...LETTERS].filter((w, i, a) => a.findIndex(x => x.word === w.word) === i && !w.word.includes('لا') && [...w.word].every(c => AR_CHS.includes(c)))
+  .map(w => ({ pic: w.animal, word: w.word, say: w.say }));
+const SHAPE_POS = ['start', 'start', 'end', 'end', 'mid', 'mid', 'any', 'any', 'any', 'any'];
+function shapesLevel(i) {
+  const want = SHAPE_POS[i], all = [];
+  for (const w of SHAPE_WORDS) {
+    const cs = [...w.word];
+    cs.forEach((c, at) => {
+      const pos = at === 0 ? 'start' : at === cs.length - 1 ? 'end' : 'mid';
+      if ((want === 'any' || want === pos) && cs.indexOf(c) === cs.lastIndexOf(c)) all.push({ ...w, at, ch: c, pos, ans: at });
+    });
+  }
+  shuffle(all);
+  // five different words that ask for five different letters
+  const rounds = [];
+  for (const r of all) { if (rounds.length < VOWEL_ROUNDS && !rounds.some(x => x.word === r.word || x.ch === r.ch)) rounds.push(r); }
+  for (const r of all) { if (rounds.length < VOWEL_ROUNDS && !rounds.some(x => x.word === r.word)) rounds.push(r); }
+  return { rounds };
+}
+
+export const VOWEL_KINDS = ['houses', 'swap', 'choir', 'madd', 'train', 'baskets', 'shapes'];
+export const VOWEL_LANG = { houses: 'en', swap: 'en', choir: 'en', madd: 'ar', train: 'ar', baskets: 'ar', shapes: 'ar' };
 export const VOWEL_LEVELS = 10;
-const MAKE = { houses: housesLevel, swap: swapLevel, choir: choirLevel, madd: caterLevel, train: trainLevel, baskets: basketsLevel };
+const MAKE = { houses: housesLevel, swap: swapLevel, choir: choirLevel, madd: caterLevel, train: trainLevel, baskets: basketsLevel, shapes: shapesLevel };
 export const vowelLevel = (kind, i) => MAKE[kind](i);
 
 // the clips these games add (voice.js and tools/make-voice.js read them next to voiceLines() in data.js)

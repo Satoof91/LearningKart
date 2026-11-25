@@ -889,7 +889,7 @@ const NEW_MODES = ['mailbox', 'add', 'sub', 'mul', ...VOWEL_KINDS];
 const isNewMode = m => NEW_MODES.includes(m) && !Store.data.seen.includes(m) && Store.learnStars() > 0;
 function worldModes(world, lang) {
   // the vowel games: English short vowels; Arabic madd (the caterpillar and train use the stretched clips, behind MADD_ENABLED)
-  if (world === 'letter') return lang === 'en' ? ['letter', 'mailbox', 'houses', 'swap', 'choir'] : ['letter', ...(HARAKA_ENABLED ? ['haraka'] : []), 'mailbox', ...(MADD_ENABLED ? ['madd', 'train'] : []), 'baskets'];
+  if (world === 'letter') return lang === 'en' ? ['letter', 'mailbox', 'houses', 'swap', 'choir'] : ['letter', ...(HARAKA_ENABLED ? ['haraka'] : []), 'mailbox', 'shapes', ...(MADD_ENABLED ? ['madd', 'train'] : []), 'baskets'];
   if (world === 'number') return ['number', 'add', 'sub', ...(MUL_ENABLED ? ['mul'] : [])];
   return ['word'];
 }
@@ -1444,7 +1444,7 @@ $('mail').style.backgroundImage = bgUrl(STREET);
 $('add').style.backgroundImage = bgUrl(ORCHARD);
 $('vg').style.setProperty('--street', bgUrl(STREET)); $('vg').style.setProperty('--orchard', bgUrl(ORCHARD)); $('mg').style.setProperty('--orchard', bgUrl(ORCHARD));
 // the vowel games (src/vgames.js) get the board helpers from here
-const MODE_ICON = { mul: '✖️', houses: '🏠', swap: '🔁', choir: '🎵', madd: '🐛', train: '🚂', baskets: '🧺' };
+const MODE_ICON = { mul: '✖️', houses: '🏠', swap: '🔁', choir: '🎵', madd: '🐛', train: '🚂', baskets: '🧺', shapes: '🧩' };
 function prepBoard(kind, index, mode) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
   S.kind = kind; S.index = index; S.paused = false;

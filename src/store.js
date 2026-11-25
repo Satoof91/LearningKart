@@ -7,7 +7,7 @@ import { WORDS, EN_WORDS } from './data.js';
 const KEY = 'learningkart_v1';
 // a test build (LK_TEST_UNLOCK=1 in build.js) opens the whole game: full game + every level, on a new or an old save
 const TEST_UNLOCK = typeof window !== 'undefined' && !!window.LK_TEST_UNLOCK;
-const VOWEL_KEYS = ['houses', 'swap', 'choir', 'madd', 'train', 'baskets'];
+const VOWEL_KEYS = ['houses', 'swap', 'choir', 'madd', 'train', 'baskets', 'shapes'];
 const DEFAULT = () => ({
   v: 4, ...(TEST_UNLOCK ? { full: true, unlockAll: true } : {}), look: DEFAULT_LOOK(), letters: Array(28).fill(0), numbers: Array(11).fill(0), totalStars: 0, kart: 1,
   // garage items an older save bought with stars (ids per kind): they stay open. Since v4 items open at thresholds
@@ -34,7 +34,7 @@ const DEFAULT = () => ({
   // multiplication facts the child got wrong: { '3x7': n } (smaller factor first). +2 for a miss, -1 for a right answer
   mulMiss: {},
   // vowel games (10 levels each): English houses / swap / choir, Arabic madd (caterpillar) / train / baskets
-  houses: Array(10).fill(0), swap: Array(10).fill(0), choir: Array(10).fill(0), madd: Array(10).fill(0), train: Array(10).fill(0), baskets: Array(10).fill(0),
+  houses: Array(10).fill(0), swap: Array(10).fill(0), choir: Array(10).fill(0), madd: Array(10).fill(0), train: Array(10).fill(0), baskets: Array(10).fill(0), shapes: Array(10).fill(0),
   // game modes the child has opened (a new mode shows a NEW tag until then)
   seen: [],
   settings: { sfx: true, music: true, voice: true, haptics: true, hint: true, tilt: false, flip: false, speed: 'normal', voiceName: '', voiceRate: 'normal', uiLang: 'ar', practiceMix: false }

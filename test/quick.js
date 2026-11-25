@@ -140,6 +140,15 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   await wait(1200); await shot('garage-trail');
   await ev(() => { const L = window.__lk, d = L.Store.data; d.letters.fill(0); d.words.fill(0); d.numbers.fill(0); d.look.trail = 'none'; d.look.body = 'classic'; L.Store.save(); L.closeGarage(); });
 
+  // ---- Arabic letter shapes: find the letter inside the word ----
+  const sh0 = await ev(() => { const L = window.__lk; L.toMap('letter'); const chip = !!document.querySelector('[data-mode="shapes"]'); L.startLevel('shapes', 4, 'ar'); const g = L.vg, r = g.lv.rounds[0]; const tiles = [...document.querySelectorAll('#vgpick .vsh')];
+    return { chip, mode: L.S.mode, rounds: g.lv.rounds.length, mid: g.lv.rounds.every(x => x.pos === 'mid' && [...x.word][x.at] === x.ch), tiles: tiles.length === [...r.word].length, zwj: tiles[r.at].textContent.startsWith('‍') || 'أدذرزو'.includes([...r.word][r.at - 1]), ask: document.querySelector('#vgstage .vask').textContent === r.ch, words: new Set(g.lv.rounds.map(x => x.word)).size }; });
+  check('letter shapes: five words, the asked letter in the middle, one tile per letter', sh0.mode === 'vg' && sh0.rounds === 5 && sh0.mid && sh0.tiles && sh0.zwj && sh0.ask && sh0.words === 5, JSON.stringify(sh0));
+  await wait(2500); await shot('shapes');
+  const sh1 = await ev(async () => { const L = window.__lk, g = L.vg; for (let n = 0; n < 40 && g.busy; n++) await new Promise(r => setTimeout(r, 250)); const r = g.lv.rounds[0]; const el = document.querySelector(`#vgpick .vsh[data-k="${r.ans}"]`); el.click(); await new Promise(r => setTimeout(r, 300)); return { ok: el.classList.contains('ok'), busy: g.busy }; });
+  check('letter shapes: the right tile turns green', sh1.ok, JSON.stringify(sh1));
+  await ev(() => window.__lk.toMap('letter'));
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }

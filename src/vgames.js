@@ -2,7 +2,7 @@
 // The flow is the one of the other board games (mailbox, addition): 5 rounds, a guided first round with the
 // hand, help after two mistakes, a celebration that stays 2 s on screen (owner), stars on the shared end card.
 // Each game below only says how a round looks, what it says, and what a right or wrong tap does.
-import { vowelLevel, VOWEL_LINES, MADD_LINES, MASCOT, VOWELS, morphOf, syl, MADD_OF } from './vowels.js';
+import { vowelLevel, VOWEL_LINES, MADD_LINES, MASCOT, VOWELS, morphOf, syl, MADD_OF, shapeTiles } from './vowels.js';
 import { MADD_ENABLED } from './data.js';
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
@@ -16,6 +16,7 @@ const live = run => G && run === G.run && X.S.mode === 'vg';
 const R = () => G.lv.rounds[G.round];
 const btn = (cls, k, html, aria) => `<button class="${cls}" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${html}</button>`;
 const letterLine = ch => X.TR().lines.wrong(X.TR().letters.find(L => L.ch === ch)); // "That is the letter A."
+const letterOf = ch => X.TR().letters.find(L => L.ch === ch);
 const nameLine = ch => X.TR().letters.find(L => L.ch === ch).name;              // "Letter A"
 // a bell for each vowel (pentatonic, so any order of found singers sounds like a tune)
 const BELL = { A: 523, E: 587, I: 659, O: 784, U: 880 };
@@ -191,6 +192,26 @@ const GAMES = {
       await X.sleep(600);
     },
     guide: async (r, my) => { X.guide.handTo(document.querySelector('#vgstage .vparcel')); await X.sleep(2200); return my; }
+  },
+
+  // ---- Arabic: find the letter inside the word, in the shape it has there (بـ ـبـ ـب) ----
+  shapes: {
+    noIntro: true,
+    render(r) {
+      $('vgstage').innerHTML = parcel(X.thumb(r.pic)) + `<div class="vask enter">${r.ch}</div>`;
+      $('vgpick').innerHTML = `<div class="vshape">${shapeTiles(r.word).map((t, i) => btn('vsh', i, t, [...r.word][i])).join('')}</div>`;
+    },
+    // «جَمَل» ... «أين الحرف ميم؟»
+    prompt: r => Voice.say([r.say, X.TR().lines.find(letterOf(r.ch))], { gap: 350 }),
+    hear: r => Voice.say([r.say, X.TR().lines.find(letterOf(r.ch))], { gap: 350 }),
+    // the tapped letter says its own name, then the question again
+    wrong: (r, k) => Voice.say([letterLine([...r.word][+k]), X.TR().lines.find(letterOf(r.ch))], { gap: 350 }),
+    async right(r, el) {
+      el.classList.add('ok');
+      document.querySelector('#vgstage .vask').classList.add('ok');
+      await Promise.all([Voice.say([nameLine(r.ch), r.say], { gap: 350 }), X.sleep(1200)]);
+    },
+    guide: async (r, my) => { X.guide.handTo(document.querySelector('#vgstage .vask')); await X.sleep(2200); return my; }
   }
 };
 
@@ -222,11 +243,12 @@ export function startVowel(kind, index) {
   $('vgpick').innerHTML = '';
   if (GAMES[kind].setup) GAMES[kind].setup(G.lv);
   const lang = X.TR().lang;
-  $('vgbook').classList.toggle('hidden', !introAvail(lang));
+  const intro = introAvail(lang) && !GAMES[kind].noIntro;
+  $('vgbook').classList.toggle('hidden', !intro);
   X.showScreen('vg');
   Sound.startMusic();
   // the first vowel game of a language starts with its short lesson (once; 📖 plays it again)
-  if (introAvail(lang) && !Store.data.seen.includes('intro:vowels-' + lang)) { G.busy = true; const run = G.run; playIntro(lang, run).then(on => { if (on) round(); }); }
+  if (intro && !Store.data.seen.includes('intro:vowels-' + lang)) { G.busy = true; const run = G.run; playIntro(lang, run).then(on => { if (on) round(); }); }
   else round();
 }
 
