@@ -12,6 +12,8 @@ export const PRODUCT_ID = 'full_game';
 export const FREE_WORDS = 5;
 const FALLBACK_PRICE = '$1.99';
 
+const isPaid = p => p.purchaseState === undefined || p.purchaseState === '1' || p.purchaseState === 'PURCHASED';
+
 export const Purchase = {
   price: FALLBACK_PRICE, available: false, busy: false, onChange: null,
   isFull() { return !!Store.data.full; },
@@ -36,20 +38,24 @@ export const Purchase = {
   // ask the store what this account owns (no network = keep the cached value)
   async refresh() {
     const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.INAPP });
-    const owned = (purchases || []).some(p => p.productIdentifier === PRODUCT_ID && (p.purchaseState === undefined || p.purchaseState === '1' || p.purchaseState === 'PURCHASED'));
+    const mine = (purchases || []).filter(p => p.productIdentifier === PRODUCT_ID && isPaid(p));
+    const owned = mine.length > 0;
+    // a purchase that was pending and got accepted later (cash, a parent's approval): Google refunds it after
+    // 3 days unless the app acknowledges it
+    for (const p of mine) if (p.isAcknowledged === false && p.purchaseToken) { try { await NativePurchases.acknowledgePurchase({ purchaseToken: p.purchaseToken }); } catch (e) { console.warn('acknowledge', e); } }
     // only ever unlock here: an empty answer (signed out, store hiccup) must not lock a paid family out
     if (owned) this._set(true);
     return owned;
   },
-  // returns 'ok' | 'cancel' | 'unavailable' | 'error'
+  // returns 'ok' | 'pending' | 'cancel' | 'unavailable' | 'busy' | 'error'
   async buy() {
     if (!isNative || !this.available) return 'unavailable';
-    if (this.busy) return 'error';
+    if (this.busy) return 'busy';
     this.busy = true;
     try {
       const t = await NativePurchases.purchaseProduct({ productIdentifier: PRODUCT_ID, productType: PURCHASE_TYPE.INAPP, quantity: 1, isConsumable: false });
-      if (t && (t.purchaseState === undefined || t.purchaseState === '1' || t.purchaseState === 'PURCHASED')) { this._set(true); return 'ok'; }
-      return 'error'; // pending (e.g. cash payment on Android): unlocked on a later start once it completes
+      if (t && isPaid(t)) { this._set(true); return 'ok'; }
+      return 'pending'; // e.g. cash payment or a parent's approval: unlocked on a later start once it completes
     } catch (e) {
       const msg = String((e && (e.message || e.code)) || e).toLowerCase();
       return msg.includes('cancel') ? 'cancel' : 'error';
@@ -57,6 +63,8 @@ export const Purchase = {
   },
   async restore() {
     if (!isNative || !this.available) return 'unavailable';
-    try { await NativePurchases.restorePurchases(); return (await this.refresh()) ? 'ok' : 'none'; } catch (e) { return 'error'; }
+    if (this.busy) return 'busy';
+    this.busy = true;
+    try { await NativePurchases.restorePurchases(); return (await this.refresh()) ? 'ok' : 'none'; } catch (e) { return 'error'; } finally { this.busy = false; }
   }
 };

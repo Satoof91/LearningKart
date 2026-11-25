@@ -223,7 +223,14 @@ function drawWordHud() {
   g.clearRect(0, 0, cv.width, cv.height);
   drawWordProgress(g, W.word, S.collected, cv.width / 2, cv.height / 2 + 6, W.word.length > 3 ? 96 : 112, '#e4ddfb', '#ff4d6d');
 }
+// the stars of an end card light up one by one; leaving the card stops the ones still to come
+let starTs = [];
+function starPops(row, stars, t0) {
+  starTs.forEach(clearTimeout);
+  starTs = [...row.children].slice(0, stars).map((el, i) => setTimeout(() => { el.classList.add('on'); Sound.star(); }, t0 + i * 300));
+}
 function clearLevel() {
+  starTs.forEach(clearTimeout); starTs = []; clearTimeout(M && M.idleT);
   for (const p of S.pickups) removePickup(p);
   S.pickups = [];
   if (S.arch) { scene.remove(S.arch.group); disposeOwned(S.arch.group); S.arch = null; }
@@ -235,7 +242,7 @@ function startLevel(kind, index, lang) {
   if ((kind === 'madd' || kind === 'train') && !MADD_ENABLED) return toMap('letter');
   if (kind === 'mul' && !MUL_ENABLED) return toMap('number');
   // paid words lead to the parents' unlock screen instead (never straight into a store dialog)
-  if (!Purchase.canPlay(kind, index)) { if (S.mode !== 'map') toMap(); openPaywall(); return; }
+  if (!Purchase.canPlay(kind, index)) { if (S.mode !== 'map') toMap(); askGrownup(); return; }
   clearLevel();
   if (lang) TR = TRACKS[lang];
   if (kind === 'haraka') TR = TRACKS.ar; // the harakat are an Arabic-only mode
@@ -270,7 +277,7 @@ function startLevel(kind, index, lang) {
   // intro card
   if (kind === 'haraka') $('introglyph').innerHTML = sylImgs(index); else $('introglyph').textContent = kind === 'letter' && C.card ? C.card : glyph;
   $('introglyph').style.color = kind === 'number' ? 'var(--org)' : 'var(--pink)';
-  $('introtext').textContent = kind === 'letter' ? ui().collect(C) : kind === 'word' ? ui().buildWord(C) : kind === 'haraka' ? ui().harakaCollect(C) : (C.n ? ui().apples(glyph) : ui().zero);
+  $('introtext').textContent = kind === 'letter' ? ui().collect(C) : kind === 'word' ? ui().buildWord(C) : kind === 'haraka' ? ui().harakaCollect(C) : (C.n ? ui().apples(glyph, C.n) : ui().zero);
   $('introtext').dir = ui().dir;
   // show the animal from the start: letter -> sound -> animal is the memory hook
   const img = $('introimg');
@@ -392,7 +399,7 @@ function praise() {
   return TR.praise[i];
 }
 // a big red ✕ for a wrong pick, in every mode (the voice still names what was picked)
-function showX() { const el = $('xmark'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+function showX() { $('praise').classList.remove('show'); const el = $('xmark'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
 function hitPickup(p) {
   p.alive = false;
   const wp = p.obj.position.clone(); wp.y += 2.5;
@@ -718,7 +725,7 @@ function celebrate() {
   drawCard();
   const cs = $('cstars'); cs.innerHTML = '';
   for (let i = 0; i < 3; i++) { cs.insertAdjacentHTML('beforeend', ICON.star); }
-  [...cs.children].forEach((el, i) => { if (i < stars) setTimeout(() => { el.classList.add('on'); Sound.star(); }, 500 + i * 300); });
+  starPops(cs, stars, 500);
   $('friend').textContent = S.kind === 'word' ? ui().wordDone : isHaraka() ? ui().harakaDone : first && S.kind === 'letter' ? ui().friend : '';
   if (gifts.length) $('friend').textContent += `  🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}`;
   $('friend').dir = ui().dir;
@@ -978,12 +985,13 @@ function renderMap() {
     } else {
       el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' ? ' word' : ''}">${glyph}</span>`);
       if (paid) el.insertAdjacentHTML('beforeend', '<div class="lock gold">★</div>');
-      else if (unlocked) { el.insertAdjacentHTML('beforeend', `<div class="pin">${kartSvg(KART_COLORS[Store.data.kart])}</div>`); if (!currentEl) currentEl = el; }
+      // one kart only, on the next level: «this is me, this is where I go» (every open level had one: a swarm)
+      else if (unlocked) { if (!currentEl) { currentEl = el; el.classList.add('next'); el.insertAdjacentHTML('beforeend', `<div class="pin">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="go"><svg viewBox="0 0 24 24"><path fill="#fff" d="M8 5v14l11-7z"/></svg></div>`); } }
       else el.insertAdjacentHTML('beforeend', `<div class="lock">${ICON.lock}</div>`);
     }
     el.addEventListener('click', () => {
       Sound.init();
-      if (paid) { Sound.click(); openPaywall(); return; }
+      if (paid) { Sound.click(); askGrownup(); return; }
       if (!unlocked && !done) { Sound.lock(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
       Sound.click(); haptic('tick');
       startLevel(tKind, i, tLang);
@@ -1009,7 +1017,7 @@ function openPractice() {
   $('mpgrid').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-t="${i + 1}"><i>×</i>${tr.digits(i + 1)}</button>`).join('') + `<button data-t="0" class="mix" aria-label="${ui().practiceMix}">🔀</button>`;
   pick.classList.remove('hidden');
 }
-$('mprac').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); if (!Purchase.isFull()) return openPaywall(); openPractice(); });
+$('mprac').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); if (!Purchase.isFull()) return askGrownup(); openPractice(); });
 $('mporder').addEventListener('click', e => {
   const b = e.target.closest('[data-o]'); if (!b) return;
   Sound.click(); haptic('tick'); set().practiceMix = b.dataset.o === '1'; Store.save(); practiceOrder();
@@ -1030,7 +1038,7 @@ function startMail(index) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
   S.kind = 'mailbox'; S.index = index; S.paused = false;
   S.mode = 'mail'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
-  M = { ...mailLevel(TR.lang, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, guide: !Store.data.seen.includes('guide:mailbox') };
+  M = { ...mailLevel(TR.lang, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, guide: !Store.data.seen.includes('guide:mailbox'), run: (M ? M.run : 0) + 1 };
   $('mlhelp').textContent = ui().mailHint; $('mlhelp').dir = ui().dir;
   const boxes = $('mlboxes'); boxes.innerHTML = '';
   M.boxes.forEach((L, k) => {
@@ -1055,7 +1063,7 @@ function mailRound() {
   clearTimeout(M.idleT);
   if (M.guide) mailGuide();
   // a child who does not know what to do yet: show the right box after a while (first parcel of the first level)
-  else if (S.index === 0 && M.round === 0) M.idleT = setTimeout(() => { if (S.mode === 'mail' && !M.busy) mailHint(); }, 7000);
+  else if (S.index === 0 && M.round === 0) { const run = M.run; M.idleT = setTimeout(() => { if (S.mode === 'mail' && M.run === run && !M.busy && !M.done) mailHint(); }, 7000); }
 }
 // the guide: the hand taps the parcel (the word plays), then moves to the right box and keeps tapping it
 async function mailGuide() {
@@ -1070,7 +1078,7 @@ function mailHint() { const b = document.querySelector(`.mbox[data-k="${M.parcel
 async function mailTap(k) {
   if (!M || M.busy || M.done || S.mode !== 'mail') return;
   Sound.init(); clearTimeout(M.idleT);
-  const P = M.parcels[M.round], box = document.querySelector(`.mbox[data-k="${k}"]`);
+  const P = M.parcels[M.round], box = document.querySelector(`.mbox[data-k="${k}"]`), run = M.run;
   if (k !== P.box && M.guide) { Sound.wrong(); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); return; } // the guided round costs nothing
   if (k !== P.box) {
     M.errs++; M.wrongNow++; Sound.wrong(); haptic('tick');
@@ -1089,7 +1097,7 @@ async function mailTap(k) {
   pc.classList.add('fly'); box.classList.add('ok', 'got'); box.classList.remove('hint');
   const said = Voice.say(P.sound, { gap: 350 });
   await Promise.all([said, new Promise(res => setTimeout(res, 1300))]);
-  if (S.mode !== 'mail') return;
+  if (S.mode !== 'mail' || run !== M.run) return; // the level was left or started again meanwhile
   M.round++;
   if (M.round < M.parcels.length) mailRound(); else mailEnd();
 }
@@ -1110,7 +1118,7 @@ function boardEnd(errs, assisted) {
   const gifts = newlyAffordable(before, Store.data.totalStars, Store.data.owned);
   const card = $('bend');
   const st = card.querySelector('.st'); st.innerHTML = [0, 1, 2].map(() => ICON.star).join('');
-  [...st.children].forEach((el, i) => { if (i < stars) setTimeout(() => { el.classList.add('on'); Sound.star(); }, 400 + i * 300); });
+  starPops(st, stars, 400);
   const pi = (Math.random() * TR.praise.length) | 0;
   card.querySelector('.pr').textContent = TR.praiseShow[pi];
   card.querySelector('.gift').textContent = gifts.length ? `🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}` : '';
@@ -1446,7 +1454,8 @@ function setPaused(p) {
 }
 // Android back button: pause a level instead of closing the app; step back from other screens
 function onBack() {
-  if (!$('pgate').classList.contains('hidden')) { $('pgate').classList.add('hidden'); return; }
+  if (!$('pgate').classList.contains('hidden')) { clearInterval(Gate.timer); $('pgate').classList.add('hidden'); return; }
+  if (!$('askgu').classList.contains('hidden')) { $('askgu').classList.add('hidden'); return; }
   if (!$('settings').classList.contains('hidden')) { $('settings').classList.add('hidden'); if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); return; }
   if (['drive', 'intro', 'arrive'].includes(S.mode)) { if (!S.paused) setPaused(true); return; }
   if (!$('paywall').classList.contains('hidden')) { closePaywall(); return; }
@@ -1468,24 +1477,48 @@ function onBack() {
   });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) gear.addEventListener(ev, cancel);
 }
-// parent gate: after the long press, tap two digits in the order written (a pre-reader cannot follow the sentence)
+// parent gate: a sum for an adult («١٣ × ٧»: beyond the tables this game teaches), typed on a number pad.
+// Three wrong answers lock the gate for 30 seconds, so it cannot be guessed.
+const Gate = { fails: 0, until: 0, timer: null, ans: 0 };
 function openGate(onPass = openSettings) {
   Sound.click();
-  const a = 1 + ((Math.random() * 9) | 0); let b = 1 + ((Math.random() * 9) | 0); if (b === a) b = (a % 9) + 1;
-  $('pgq').textContent = ui().gate(a, b);
-  const pad = $('pgpad'); pad.innerHTML = ''; let step = 0;
-  const order = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
-  for (const n of order) {
-    const k = document.createElement('button'); k.className = 'cbtn blue pgk'; k.textContent = ui().gateDigit(n);
+  const u = ui(), D = u.gateDigit, pad = $('pgpad'), inp = $('pgin'); let typed = '';
+  const close = () => { clearInterval(Gate.timer); $('pgate').classList.add('hidden'); };
+  const ask = () => {
+    const a = 12 + ((Math.random() * 8) | 0), b = 3 + ((Math.random() * 7) | 0);
+    Gate.ans = a * b; typed = ''; inp.textContent = '';
+    $('pgq').textContent = u.gate(D(a), D(b)); pad.classList.remove('off');
+  };
+  const wait = () => {
+    clearInterval(Gate.timer); pad.classList.add('off'); inp.textContent = '';
+    const tick = () => { const s = Math.ceil((Gate.until - Date.now()) / 1000); if (s <= 0) { clearInterval(Gate.timer); Gate.fails = 0; ask(); } else $('pgq').textContent = u.gateWait(D(s)); };
+    Gate.timer = setInterval(tick, 500); tick();
+  };
+  pad.innerHTML = '';
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓']) {
+    const k = document.createElement('button'); k.className = 'cbtn pgk ' + (n === '✓' ? 'green' : n === '⌫' ? 'pink' : 'blue'); k.textContent = typeof n === 'number' ? D(n) : n === '⌫' ? '←' : n; k.dataset.k = n;
     k.addEventListener('click', () => {
+      if (Date.now() < Gate.until) return;
       Sound.click();
-      if (n === (step === 0 ? a : b)) { step++; k.classList.add('ok'); if (step === 2) { $('pgate').classList.add('hidden'); onPass(); } }
-      else { Sound.lock(); $('pgate').classList.add('hidden'); }
+      if (n === '⌫') typed = typed.slice(0, -1);
+      else if (n !== '✓') { if (typed.length < 3) typed += n; }
+      else if (typed && +typed === Gate.ans) { Gate.fails = 0; close(); onPass(); return; }
+      else { Sound.lock(); if (++Gate.fails >= 3) { Gate.until = Date.now() + 30000; wait(); return; } ask(); }
+      inp.textContent = [...typed].map(c => D(+c)).join('');
     });
     pad.appendChild(k);
   }
+  if (Date.now() < Gate.until) wait(); else ask();
   $('pgate').classList.remove('hidden');
 }
+// a locked level: the child sees «ask a grown-up» with no price; the offer comes after the gate
+function askGrownup() {
+  const u = ui();
+  $('agtitle').textContent = u.askGrown; $('agbtn').textContent = '🔒 ' + u.askBtn; $('askgu').dir = u.dir;
+  $('askgu').classList.remove('hidden');
+}
+$('agclose').addEventListener('click', () => { Sound.click(); $('askgu').classList.add('hidden'); });
+$('agbtn').addEventListener('click', () => { $('askgu').classList.add('hidden'); openGate(() => openPaywall(true)); });
 // ---------- full-game unlock (parents) ----------
 function openPaywall(fromSettings) {
   const u = ui(), full = Purchase.isFull();
@@ -1508,14 +1541,15 @@ async function storeAction(kind) {
   const u = ui(), msg = $('pwmsg');
   msg.textContent = '…';
   const r = kind === 'buy' ? await Purchase.buy() : await Purchase.restore();
-  msg.textContent = { ok: u.pwOk, cancel: u.pwCancel, none: u.pwNone, unavailable: u.pwWeb, error: u.pwFail }[r] || u.pwFail;
+  if (r === 'busy') return; // a second tap while the store is still answering
+  msg.textContent = { ok: u.pwOk, pending: u.pwPending, cancel: u.pwCancel, none: u.pwNone, unavailable: u.pwWeb, error: u.pwFail }[r] || u.pwFail;
   if (r === 'ok') { Sound.fanfare(); $('pwbuy').classList.add('hidden'); $('pwrestore').classList.add('hidden'); $('pwtitle').textContent = u.pwOwned; }
 }
 $('pwbuy').addEventListener('click', gated(() => storeAction('buy')));
 $('pwrestore').addEventListener('click', gated(() => storeAction('restore')));
 $('pwclose').addEventListener('click', () => { Sound.click(); closePaywall(); });
 $('spw').addEventListener('click', () => { Sound.click(); $('settings').classList.add('hidden'); openPaywall(true); });
-$('pgclose').addEventListener('click', () => { Sound.click(); $('pgate').classList.add('hidden'); });
+$('pgclose').addEventListener('click', () => { Sound.click(); clearInterval(Gate.timer); $('pgate').classList.add('hidden'); });
 const OPTS = ['sfx', 'music', 'voice', 'haptics', 'hint', 'tilt', 'flip', 'speed', 'voiceRate', 'voiceName'];
 // a short sample in the track the child is learning
 const voiceSample = () => (TR.lang === 'en' ? ['Letter A', TR.lines.sound(TR.letters[0])] : [TR.letters[0].name, TR.letters[0].say]);
@@ -1707,6 +1741,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

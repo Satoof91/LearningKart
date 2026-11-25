@@ -97,7 +97,8 @@ export const Store = {
     try { localStorage.setItem(KEY, s); } catch (e) { /* ignore */ }
     if (isNative) { try { Preferences.set({ key: KEY, value: s }).catch(() => {}); } catch (e) { /* ignore */ } }
   },
-  reset() { const k = this.data.kart, st = this.data.settings; this.data = DEFAULT(); this.data.kart = k; this.data.settings = st; keepInUse(this.data); this.save(); },
+  // reset clears the child's progress only: the paid unlock, the kart and the settings stay
+  reset() { const k = this.data.kart, st = this.data.settings, full = this.data.full; this.data = DEFAULT(); this.data.kart = k; this.data.settings = st; this.data.full = full; keepInUse(this.data); this.save(); },
   // learning stars: the sum of the 1-3 stars of every finished level in every track (the map's progress)
   learnStars() { return learnStarsOf(this.data); },
   // spend stars on a garage item: false when it is not affordable; owning it again costs nothing

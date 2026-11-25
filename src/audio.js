@@ -21,7 +21,7 @@ export const Sound = {
   // also recovers iOS's 'interrupted' state (after a call / Siri)
   resume() { try { if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {}); } catch (e) { /* ignore */ } },
   setSfx(on) { this.sfxOn = on; if (this.sfxBus) this.sfxBus.gain.value = on ? 1 : 0; },
-  setMusic(on) { this.musicOn = on; this._musicLevel(); },
+  setMusic(on) { this.musicOn = on; this._musicLevel(); this._musicTimer(); },
   setDuck(on) {
     this.duck = on ? 0.3 : 1; this._musicLevel();
     // effects step back a little too while someone is speaking, so words stay clear
@@ -66,12 +66,15 @@ export const Sound = {
   // ---- music: I-V-vi-IV in C, bouncy bass + arpeggio + light percussion ----
   startMusic() {
     if (!this.ctx) return;
-    this.musicPlaying = true; this._musicLevel();
-    if (this._timer) return;
-    this._next = this.ctx.currentTime + 0.1; this._step = 0;
-    this._timer = setInterval(() => this._schedule(), 60);
+    this.musicPlaying = true; this._musicLevel(); this._musicTimer();
   },
-  stopMusic() { this.musicPlaying = false; this._musicLevel(); if (this._timer) { clearInterval(this._timer); this._timer = null; } },
+  stopMusic() { this.musicPlaying = false; this._musicLevel(); this._musicTimer(); },
+  // the scheduler only runs while there is music to hear (it used to tick all session, even with Music off)
+  _musicTimer() {
+    const want = !!this.ctx && this.musicOn && this.musicPlaying;
+    if (want && !this._timer) { this._next = this.ctx.currentTime + 0.1; this._timer = setInterval(() => this._schedule(), 60); }
+    else if (!want && this._timer) { clearInterval(this._timer); this._timer = null; }
+  },
   _schedule() {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const spb = 60 / 116 / 2; // eighth notes at 116 bpm

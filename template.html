@@ -465,6 +465,9 @@ svg{display:block}
 .node .stars svg{width:clamp(16px,5vh,26px);height:clamp(16px,5vh,26px)}
 .node.current{background:radial-gradient(circle at 40% 35%,#fff,#ffd6e0);border-color:var(--pink);animation:pulse 1.2s infinite}
 .node.current .glyph{color:var(--pink)}
+.node .go{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);min-width:42%;padding:.05em .5em;border-radius:999px;background:var(--pink);color:#fff;border:3px solid #fff;line-height:0;direction:ltr}
+.node .go svg{width:clamp(14px,3.8vh,22px);height:clamp(14px,3.8vh,22px)}
+.node.current:not(.next){animation:none}
 .node .pin{position:absolute;top:-58%;left:50%;transform:translateX(-50%);width:62%;animation:bounce .5s infinite alternate}
 .node.locked{background:#e7ecf3;border-color:#cfd8e3}
 .node.locked .glyph{color:#a0aec0}
@@ -535,8 +538,13 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 #pgate{z-index:40}
 #pgate .box{width:min(92vw,560px)}
 #pgq{font-size:clamp(20px,6vh,34px);text-align:center}
-#pgpad{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vh;direction:ltr}
-.pgk{width:clamp(54px,14vh,84px);height:clamp(54px,14vh,84px);padding:0;font-size:clamp(26px,8vh,46px);border-radius:22px}
+#pgpad{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh;direction:ltr}
+#pgpad.off{opacity:.3;pointer-events:none}
+#pgin{min-width:4.2em;height:1.5em;line-height:1.5em;text-align:center;font-weight:800;font-size:clamp(24px,7vh,40px);color:var(--purple);background:#f1edff;border-radius:16px;direction:ltr}
+.pgk{width:clamp(46px,11.5vh,76px);height:clamp(46px,11.5vh,76px);padding:0;font-size:clamp(22px,6.5vh,40px);border-radius:20px}
+#askgu .box{text-align:center;max-width:min(92vw,520px)}
+#askgu .agart{font-size:clamp(40px,13vh,84px)}
+#agbtn{font-size:clamp(16px,4.4vh,24px)}
 .pgk.ok{background:linear-gradient(#6ee787,#22a845)}
 /* garage */
 #garagebtn{font-size:clamp(18px,5vh,30px);padding:.25em 1em}
@@ -731,8 +739,18 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <div id="pgate" class="overlay hidden">
   <button id="pgclose" class="cbtn pink round" data-icon="close" data-aria="close" aria-label="close"></button>
   <div class="box">
-    <h2 id="pgq"></h2>
+    <h2 id="pgq" dir="auto"></h2>
+    <div id="pgin"></div>
     <div id="pgpad"></div>
+  </div>
+</div>
+
+<div id="askgu" class="overlay hidden">
+  <button id="agclose" class="cbtn pink round" data-icon="close" data-aria="close" aria-label="close"></button>
+  <div class="box">
+    <div class="agart">👨‍👩‍👧 🔒</div>
+    <h2 id="agtitle"></h2>
+    <button id="agbtn" class="cbtn blue"></button>
   </div>
 </div>
 
