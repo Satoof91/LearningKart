@@ -786,7 +786,7 @@ function celebrate() {
   for (let i = 0; i < 3; i++) { cs.insertAdjacentHTML('beforeend', ICON.star); }
   starPops(cs, stars, 500);
   $('friend').textContent = S.kind === 'word' ? ui().wordDone : isHaraka() ? ui().harakaDone : first && S.kind === 'letter' ? ui().friend : '';
-  if (gifts.length) { setTimeout(() => sayMenu('gift', { interrupt: false }), 1500); $('friend').textContent += `  🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}`; }
+  if (gifts.length) { giftFlag(true); setTimeout(() => sayMenu('gift', { interrupt: false }), 1500); $('friend').textContent += `  🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}`; }
   $('friend').dir = ui().dir;
   $('celebrate').classList.remove('hidden');
   $('hud').classList.add('hidden');
@@ -860,7 +860,7 @@ canvas.addEventListener('pointerdown', e => {
 
 // ---------- screens ----------
 function showScreen(name) {
-  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv']) $(id).classList.toggle('hidden', id !== name);
+  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk']) $(id).classList.toggle('hidden', id !== name);
   $('bend').classList.add('hidden'); $('mpick').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
@@ -882,7 +882,7 @@ const BOARD_SCREENS = ['mail', 'add', 'vg', 'mg', 'rv'];
 const isVowel = kind => VOWEL_KINDS.includes(kind);
 const isNumbered = kind => isMath(kind) || isVowel(kind) || kind === 'mul';
 const isMath = kind => kind === 'add' || kind === 'sub';
-const lastMode = { letter: 'letter', number: 'number' };
+const lastMode = { letter: 'letter', number: 'number' }, lastSound = {};
 // modes added after the first release: a NEW tag (hub card) and a dot (chip) until the child opens them once.
 // Only for children who already played: on a first start everything is new anyway.
 const NEW_MODES = ['mailbox', 'add', 'sub', 'mul', ...VOWEL_KINDS];
@@ -893,6 +893,8 @@ function worldModes(world, lang) {
   if (world === 'number') return ['number', 'add', 'sub', ...(MUL_ENABLED ? ['mul'] : [])];
   return ['word'];
 }
+// the letters world shows few chips: the sound games (harakat, vowels, madd) sit behind one 🎵 chip
+const soundGroup = lang => worldModes('letter', lang).filter(m => m === 'haraka' || (isVowel(m) && m !== 'shapes'));
 function toMap(tab) {
   const fromLevel = ['intro', 'drive', 'arrive', 'celebrate', ...BOARD_SCREENS].includes(S.mode);
   if (!tab && fromLevel && S.lang) { mapTab = (S.lang === 'en' ? 'en' : '') + (S.kind === 'review' ? 'letter' : S.kind); if (S.kind === 'word') wordPack = cur().pack || 'zoo'; }
@@ -909,6 +911,41 @@ function toMap(tab) {
   Sound.startMusic();
 }
 // home: the worlds as big picture cards over the live zoo (same 3D scene as the title)
+// a new garage prize is remembered until the garage is opened (the hub card bounces with a 🎁)
+function giftFlag(on) {
+  const s = Store.data.seen, i = s.indexOf('gift!');
+  if (on === (i >= 0)) return;
+  if (on) s.push('gift!'); else s.splice(i, 1);
+  Store.save();
+}
+// ---------- sticker book: a sticker for every finished letter and word of the track, gold with 3 stars ----------
+function stickerItems(lang) {
+  const tr = TRACKS[lang], out = [];
+  const add = (x, stars) => { const o = out.find(y => y.id === x.animal); if (o) o.stars = Math.max(o.stars, stars); else out.push({ id: x.animal, say: x.say, stars }); };
+  tr.letters.forEach((x, i) => add(x, Store.prog('letter', lang)[i] || 0));
+  tr.words.forEach((x, i) => add(x, Store.prog('word', lang)[i] || 0));
+  return out;
+}
+let stkRun = 0;
+function openStickers() {
+  const lang = trackLang(), items = stickerItems(lang), got = items.filter(x => x.stars > 0), run = ++stkRun;
+  S.mode = 'stickers';
+  showScreen('stk');
+  $('stkn').textContent = `${got.length} / ${items.length}`;
+  const grid = $('stkgrid'); grid.scrollTop = 0;
+  grid.innerHTML = items.map((x, i) => x.stars > 0
+    ? `<button class="stk${x.stars >= 3 ? ' gold' : ''}" data-i="${i}"><img alt="" data-thumb="${x.id}">${x.stars >= 3 ? '<i>⭐</i>' : ''}</button>`
+    : '<div class="stk empty">?</div>').join('');
+  grid.onclick = e => {
+    const b = e.target.closest('button.stk'); if (!b) return;
+    Sound.init(); haptic('tick'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    Voice.say(items[+b.dataset.i].say);
+  };
+  // the pictures are drawn a few per frame, so a full book does not freeze the page
+  const imgs = [...grid.querySelectorAll('img[data-thumb]')];
+  const step = () => { if (run !== stkRun || S.mode !== 'stickers') return; imgs.splice(0, 4).forEach(img => { img.src = thumb(img.dataset.thumb); }); if (imgs.length) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function toHub() {
   clearLevel(); Voice.stop(); Sound.engineHum(0, false); populateZoo(-1, true);
   S.mode = 'hub'; S.paused = false; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
@@ -934,15 +971,19 @@ function renderHub() {
     letter: () => { const l = tr.letters.find(x => ['lion', 'bear'].includes(x.animal)) || tr.letters[0]; return `<div class="gl">${spans(tr.letters.slice(0, 3).map(x => x.ch))}</div><img alt="" data-thumb="${l.animal}">`; },
     word: () => { const w = tr.words.find(x => isAnimal(x.animal)) || tr.words[0]; return `<div class="word">${w.word}</div><img alt="" data-thumb="${w.animal}">`; },
     number: () => `<div class="gl">${spans(tr.numbers.slice(1, 4).map(n => n.digit))}</div><div class="icons">🍎 ➕ ➖</div>`,
-    garage: () => `<div class="kart">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="icons">🛠️</div>`
+    garage: () => `<div class="kart">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="icons">🛠️</div>`,
+    stickers: () => { const it = stickerItems(lang), got = it.filter(x => x.stars > 0); return (got.length ? `<img alt="" data-thumb="${got[got.length - 1].id}">` : '<div class="icons big">📒</div>') + `<div class="cnt">${got.length}/${it.length}</div>`; }
   };
+  const side = w => w === 'garage' || w === 'stickers';
   const cards = $('cards'); cards.innerHTML = '';
-  for (const w of [...WORLDS, 'garage']) {
+  for (const w of [...WORLDS, 'stickers', 'garage']) {
     const b = document.createElement('button'); b.className = 'wcard w-' + w; b.dataset.world = w;
-    b.innerHTML = `<div class="win">${art[w]()}</div><div class="name">${u.worlds[w]}</div>` + (w !== 'garage' ? `<div class="stb">${ICON.star}${stars(w)}</div>` : '')
-      + (w !== 'garage' && worldModes(w, lang).some(isNewMode) ? `<div class="newtag">${u.isNew}</div>` : '');
+    b.innerHTML = `<div class="win">${art[w]()}</div><div class="name">${u.worlds[w]}</div>` + (!side(w) ? `<div class="stb">${ICON.star}${stars(w)}</div>` : '')
+      + (!side(w) && worldModes(w, lang).some(isNewMode) ? `<div class="newtag">${u.isNew}</div>` : '')
+      + (w === 'garage' && Store.data.seen.includes('gift!') ? '<div class="giftb">🎁</div>' : '');
+    if (w === 'garage' && Store.data.seen.includes('gift!')) b.classList.add('gift');
     b.setAttribute('aria-label', u.worlds[w]);
-    b.addEventListener('click', () => { Sound.init(); haptic('tick'); if (w === 'garage') openGarage('hub'); else { Sound.click(); openWorld(w); } sayMenu(w); });
+    b.addEventListener('click', () => { Sound.init(); haptic('tick'); if (w === 'garage') openGarage('hub'); else if (w === 'stickers') { Sound.click(); openStickers(); } else { Sound.click(); openWorld(w); } sayMenu(w); });
     cards.appendChild(b);
   }
   // animal pictures are rendered once and cached; draw them after the cards are on screen
@@ -953,6 +994,7 @@ document.querySelectorAll('#trackpill button').forEach(b => b.addEventListener('
   setLang(b.dataset.track);
 }));
 $('mhome').addEventListener('click', () => { Sound.click(); toHub(); });
+$('stkback').addEventListener('click', () => { Sound.click(); Voice.stop(); toHub(); });
 
 // animal thumbnails for the map (rendered once with a small second renderer)
 let thumbR = null; const thumbs = new Map();
@@ -989,9 +1031,15 @@ function renderMap() {
     const paid = !ids.some(i => Purchase.canPlay('word', i));
     const got = ids.filter(i => arr[i] > 0).length;
     chip(PACK_ICON[pk], `${ui().packs[pk]}<small>${paid ? '🔒' : `${got}/${ids.length}`}</small>`, pk === wordPack, () => { wordPack = pk; renderMap(); });
-  } else for (const m of worldModes(world, tLang)) {
+  } else {
+    const group = world === 'letter' ? soundGroup(tLang) : [], inGroup = group.includes(tKind), pre = tLang === 'en' ? 'en' : '';
+    if (inGroup) chip('↩', ui().worlds.letter, false, () => { lastMode.letter = 'letter'; mapTab = pre + 'letter'; renderMap(); });
+    for (const m of worldModes(world, tLang).filter(m => group.includes(m) === inGroup)) {
     const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : m === 'add' ? '➕' : m === 'sub' ? '➖' : MODE_ICON[m] || '🍎';
     chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m === 'letter' || m === 'haraka', isNewMode(m));
+    }
+    if (group.length && !inGroup) { const m0 = group.includes(lastSound[tLang]) ? lastSound[tLang] : group[0]; chip('🎵', ui().soundGames, false, () => { lastMode.letter = m0; mapTab = pre + m0; renderMap(); }, false, group.some(isNewMode)).dataset.group = 'sound'; }
+    if (inGroup) lastSound[tLang] = tKind;
   }
   requestAnimationFrame(() => { const on = chips.querySelector('.on'); if (on && chips.scrollWidth > chips.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   const idx = list.map((_, i) => i).filter(i => (tKind !== 'word' || list[i].pack === wordPack) && (tKind !== 'mailbox' || mailPlayable(tLang, i)));
@@ -1200,7 +1248,7 @@ function boardEnd(errs, assisted) {
   starPops(st, stars, 400);
   const pi = (Math.random() * TR.praise.length) | 0;
   card.querySelector('.pr').textContent = TR.praiseShow[pi];
-  if (gifts.length) setTimeout(() => sayMenu('gift', { interrupt: false }), 1200);
+  if (gifts.length) { giftFlag(true); setTimeout(() => sayMenu('gift', { interrupt: false }), 1200); }
   card.querySelector('.gift').textContent = gifts.length ? `🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}` : '';
   card.dir = ui().dir;
   card.classList.remove('hidden');
@@ -1497,7 +1545,7 @@ function metAnimals() {
 let gTab = 'body', gFrom = 'title';
 function openGarage(from) {
   Sound.init(); Sound.click(); haptic('tick');
-  gFrom = from || 'title';
+  gFrom = from || 'title'; giftFlag(false);
   clearLevel(); Voice.stop();
   showScreen('none');
   S.mode = 'garage'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
@@ -1635,7 +1683,7 @@ function onBack() {
   if (!$('paywall').classList.contains('hidden')) { closePaywall(); return; }
   if (S.mode === 'celebrate' || BOARD_SCREENS.includes(S.mode)) { toMap(); return; }
   if (S.mode === 'garage') { closeGarage(); return; }
-  if (S.mode === 'map') { toHub(); return; }
+  if (S.mode === 'map' || S.mode === 'stickers') { toHub(); return; }
   if (S.mode === 'hub') { toTitle(); return; }
   if (S.mode === 'title') exitApp();
 }
@@ -1949,6 +1997,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

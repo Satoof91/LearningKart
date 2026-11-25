@@ -14,7 +14,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // Play opens the home (hub) with the worlds as cards; the letters card opens the letters road
   await p.click('#play', { force: true }); await wait(1200); await p.screenshot({ path: OUT + '/2-hub.png' });
   const hub = await p.evaluate(() => ({ mode: window.__lk.S.mode, cards: [...document.querySelectorAll('.wcard')].map(c => c.dataset.world).join(',') }));
-  console.log('hub', JSON.stringify(hub), hub.mode === 'hub' && hub.cards === 'letter,word,number,garage' ? 'OK' : 'HUB WRONG');
+  console.log('hub', JSON.stringify(hub), hub.mode === 'hub' && hub.cards === 'letter,word,number,stickers,garage' ? 'OK' : 'HUB WRONG');
   await p.click('.wcard[data-world=letter]', { force: true }); await wait(800); await p.screenshot({ path: OUT + '/2-map.png' });
   await p.click('.node.current', { force: true }); await wait(1200); await p.screenshot({ path: OUT + '/3-intro.png' });
   // the kart must not start while the intro line is still being spoken (real time: the time scale is set below)
@@ -232,7 +232,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   }
   // the vowel chips: English and Arabic letter worlds
   const vchips = await p.evaluate(() => { const L = window.__lk, c = () => [...document.querySelectorAll('#chips .chip .cl')].length; L.toMap('enletter'); const en = c(); L.toMap('letter'); return { en, ar: c() }; });
-  console.log('vowel chips', JSON.stringify(vchips), vchips.en === 5 && vchips.ar >= 5 ? 'OK' : 'CHIPS WRONG');
+  console.log('vowel chips', JSON.stringify(vchips), vchips.en === 3 && vchips.ar === 4 ? 'OK' : 'CHIPS WRONG');
   // multiplication («الضرب»): the twenty levels in Arabic, some in English (a table level plays its lesson first).
   // One wrong tap, then the right answers; the missed question comes back once (6 rounds, 9 in the hero level);
   // every spoken line must be a recorded clip

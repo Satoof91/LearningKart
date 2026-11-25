@@ -243,8 +243,8 @@ export const TRACKS = {
 // They are only spoken when a recorded clip exists (Voice.hasClip), so the menus stay silent until the clips
 // are generated and checked; the device voice is never used for them.
 export const MENU_SAY = {
-  ar: { letter: 'الْحُرُوف', word: 'الْكَلِمَات', number: 'الْأَرْقَام', garage: 'الْمَرْآب', gift: 'هَدِيَّةٌ جَدِيدَةٌ فِي الْمَرْآب', steer: 'اِضْغَطْ هُنَا، ثُمَّ هُنَا' },
-  en: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage', gift: 'A new garage prize!', steer: 'Press here, then here' }
+  ar: { letter: 'الْحُرُوف', word: 'الْكَلِمَات', number: 'الْأَرْقَام', garage: 'الْمَرْآب', stickers: 'مُلْصَقَاتِي', gift: 'هَدِيَّةٌ جَدِيدَةٌ فِي الْمَرْآب', steer: 'اِضْغَطْ هُنَا، ثُمَّ هُنَا' },
+  en: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage', stickers: 'My stickers', gift: 'A new garage prize!', steer: 'Press here, then here' }
 };
 // Every sentence the game speaks, with a stable file name. Recorded/generated clips go in
 // assets/voice/<id>.mp3 and are used automatically instead of the phone's text-to-speech.

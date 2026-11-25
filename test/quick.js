@@ -149,6 +149,23 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('letter shapes: the right tile turns green', sh1.ok, JSON.stringify(sh1));
   await ev(() => window.__lk.toMap('letter'));
 
+  // ---- hub: sticker book, gift news on the garage card, few chips ----
+  const hb = await ev(() => { const L = window.__lk, d = L.Store.data; d.letters.fill(0); d.words.fill(0); d.letters[0] = 3; d.letters[1] = 1; d.words[2] = 2; d.seen.push('gift!'); L.toHub();
+    return { cards: [...document.querySelectorAll('.wcard')].map(c => c.dataset.world).join(','), gift: !!document.querySelector('.wcard.w-garage.gift .giftb'), wide: document.getElementById('cards').scrollWidth <= innerWidth, cnt: document.querySelector('.w-stickers .cnt').textContent }; });
+  check('hub: five cards fit, the garage card carries the gift', hb.cards === 'letter,word,number,stickers,garage' && hb.gift && hb.wide && /^3\//.test(hb.cnt), JSON.stringify(hb));
+  await wait(700); await shot('hub5');
+  const sk = await ev(async () => { const L = window.__lk; document.querySelector('.wcard.w-stickers').click(); await new Promise(r => setTimeout(r, 600));
+    return { mode: L.S.mode, got: document.querySelectorAll('#stkgrid button.stk').length, gold: document.querySelectorAll('#stkgrid .stk.gold').length, empty: document.querySelectorAll('#stkgrid .stk.empty').length, drawn: [...document.querySelectorAll('#stkgrid img')].every(i => i.src.startsWith('data:') || i.src.startsWith('blob:')) }; });
+  check('sticker book: finished letters and words are stickers, 3 stars is gold', sk.mode === 'stickers' && sk.got === 3 && sk.gold === 1 && sk.empty > 30 && sk.drawn, JSON.stringify(sk));
+  await shot('stickers');
+  const gf = await ev(() => { const L = window.__lk; document.getElementById('stkback').click(); const hub = L.S.mode; L.openGarage('hub'); L.closeGarage(); return { hub, gift: L.Store.data.seen.includes('gift!'), card: !!document.querySelector('.wcard.gift') }; });
+  check('opening the garage ends the gift news', gf.hub === 'hub' && !gf.gift && !gf.card, JSON.stringify(gf));
+  const ch = await ev(() => { const L = window.__lk, c = () => [...document.querySelectorAll('#chips .chip')].length; L.toMap('letter'); const ar = c(); document.querySelector('#chips .chip[data-group=sound]').click(); const inAr = c(), tab = L.mapTab; document.querySelector('#chips .chip').click(); const back = c(); L.toMap('enletter'); const en = c(); L.toMap('letter');
+    return { ar, inAr, tab, back, en }; });
+  check('letters world: four chips, the sound games behind one', ch.ar === 4 && ch.inAr >= 2 && ch.back === 4 && ch.en === 3, JSON.stringify(ch));
+  await shot('chips');
+  await ev(() => { const d = window.__lk.Store.data; d.letters.fill(0); d.words.fill(0); window.__lk.Store.save(); });
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }
