@@ -28,9 +28,10 @@ export const UI = {
     unlock: 'فتح كل المراحل', lock: 'إغلاق المراحل', reset: 'مسح التقدم', resetConfirm: 'اضغط مرة أخرى للتأكيد', resetDone: 'تم المسح ✓',
     opts: {
       sfx: 'المؤثرات الصوتية', music: 'الموسيقى', voice: 'نطق الحروف', haptics: 'الاهتزاز', hint: 'توهج المساعدة بعد الخطأ',
-      tilt: 'القيادة بإمالة الجهاز', flip: 'عكس اتجاه الإمالة', speed: 'سرعة السيارة', voiceRate: 'سرعة النطق', voiceName: 'صوت القارئ'
+      tilt: 'القيادة بإمالة الجهاز', flip: 'عكس اتجاه الإمالة', speed: 'سرعة السيارة', voiceRate: 'سرعة النطق', voiceName: 'صوت القارئ',
+      timer: 'مدة اللعب في اليوم (دقائق)', calm: 'الوضع الهادئ (حركة أقل)', bigText: 'خط أكبر', captions: 'كتابة ما يُنطق'
     },
-    slow: 'بطيئة', normal: 'عادية',
+    slow: 'بطيئة', normal: 'عادية', timerOff: 'بلا حد', sleepTitle: 'السيارة نائمة الآن', sleepSub: 'انتهى وقت اللعب اليوم. نلعب غداً!', sleepParent: 'للوالدين: وقت إضافي',
     vClips: n => `يستخدم التطبيق تسجيلات صوتية جاهزة (${n}) ✓`,
     vOk: name => `الصوت العربي متوفر: ${name} ✓`,
     vNoneApp: 'لا يوجد صوت عربي على هذا الجهاز. ثبّت اللغة العربية من إعدادات "تحويل النص إلى كلام" في الهاتف.',
@@ -67,9 +68,10 @@ export const UI = {
     unlock: 'Unlock all levels', lock: 'Lock levels', reset: 'Reset progress', resetConfirm: 'Tap again to confirm', resetDone: 'Progress reset ✓',
     opts: {
       sfx: 'Sound effects', music: 'Music', voice: 'Spoken letters', haptics: 'Vibration', hint: 'Help glow after a mistake',
-      tilt: 'Tilt to steer', flip: 'Flip tilt direction', speed: 'Car speed', voiceRate: 'Speech speed', voiceName: 'Voice'
+      tilt: 'Tilt to steer', flip: 'Flip tilt direction', speed: 'Car speed', voiceRate: 'Speech speed', voiceName: 'Voice',
+      timer: 'Play time per day (minutes)', calm: 'Calm mode (less motion)', bigText: 'Larger text', captions: 'Captions'
     },
-    slow: 'Slow', normal: 'Normal',
+    slow: 'Slow', normal: 'Normal', timerOff: 'No limit', sleepTitle: 'The kart is sleeping', sleepSub: 'Play time is over for today. See you tomorrow!', sleepParent: 'Parents: more time',
     vClips: n => `Using the built-in recorded voice (${n} clips) ✓`,
     vOk: name => `Arabic voice available: ${name} ✓`,
     vNoneApp: 'No Arabic voice on this device. Install Arabic in the phone\'s text-to-speech settings.',

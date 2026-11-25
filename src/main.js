@@ -153,7 +153,40 @@ function applySettings() {
   Voice.rate = s.voiceRate === 'slow' ? 0.75 : 0.9;
   if (s.flip !== (Tilt.sign < 0)) Tilt.flip();
   $('hud').classList.toggle('tilting', Tilt.enabled);
+  // calm mode also follows the device's "reduce motion" setting
+  document.body.classList.toggle('calm', !!s.calm || reduceMotion.matches);
+  document.body.classList.toggle('big', !!s.bigText);
+  if (!s.captions) $('cap').classList.add('hidden');
 }
+const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', () => applySettings());
+// captions: the line being spoken, written at the bottom of the screen
+Voice.onText = t => {
+  const c = $('cap');
+  if (!t || !set().captions) { c.classList.add('hidden'); return; }
+  c.textContent = t; c.dir = /[\u0600-\u06ff]/.test(t) ? 'rtl' : 'ltr'; c.classList.remove('hidden');
+};
+// ---------- play time (parents' setting): after the minutes of the day are used, the kart sleeps ----------
+// A level is never cut off: the check runs when a level would start and on the way back to the map or the hub.
+// A parent can give more time behind the gate; the count starts again the next day.
+const today = () => new Date().toDateString();
+function playState() { const p = Store.data.play; if (!p || p.day !== today()) Store.data.play = { day: today(), used: 0 }; return Store.data.play; }
+let playSaveT = 0;
+function playTick(dt) {
+  if (!set().timer || document.hidden || S.paused || S.mode === 'boot' || S.mode === 'title' || !$('sleep').classList.contains('hidden') || !$('settings').classList.contains('hidden')) return;
+  playState().used += dt; playSaveT += dt;
+  if (playSaveT > 20) { playSaveT = 0; Store.save(); }
+}
+const timeUp = () => set().timer > 0 && playState().used >= set().timer * 60;
+function sleepCheck() {
+  if (!timeUp()) return false;
+  const u = ui(), el = $('sleep');
+  el.dir = u.dir; $('slkart').innerHTML = kartSvg(KART_COLORS[Store.data.kart]);
+  $('sltitle').textContent = u.sleepTitle; $('slsub').textContent = u.sleepSub; $('slpar').textContent = u.sleepParent;
+  el.classList.remove('hidden'); Voice.stop(); Sound.stopMusic(); Store.save();
+  return true;
+}
+function wakeUp() { playState().used = 0; Store.save(); $('sleep').classList.add('hidden'); Sound.startMusic(); }
 Voice.onStart = () => Sound.setDuck(true);
 Voice.onEnd = () => Sound.setDuck(false);
 
@@ -264,6 +297,7 @@ function startLevel(kind, index, lang) {
   if (kind === 'mul' && !MUL_ENABLED) return toMap('number');
   // paid words lead to the parents' unlock screen instead (never straight into a store dialog)
   if (!Purchase.canPlay(kind, index)) { if (S.mode !== 'map') toMap(); askGrownup(); return; }
+  if (sleepCheck()) { if (!['hub', 'map'].includes(S.mode)) toHub(); return; }
   clearLevel();
   S.tut = kind === 'letter' && index === 0 && !tutSeen() ? { l: false, r: false, t: 0, said: 0 } : null;
   if (lang) TR = TRACKS[lang];
@@ -908,6 +942,7 @@ function toMap(tab) {
   $('pause').classList.add('hidden');
   showScreen('map');
   renderMap();
+  sleepCheck();
   Sound.startMusic();
 }
 // home: the worlds as big picture cards over the live zoo (same 3D scene as the title)
@@ -953,6 +988,7 @@ function toHub() {
   showScreen('hub');
   renderHub();
   Sound.startMusic();
+  sleepCheck();
 }
 function openWorld(world) {
   const lang = trackLang();
@@ -1677,6 +1713,8 @@ function setPaused(p) {
 // Android back button: pause a level instead of closing the app; step back from other screens
 function onBack() {
   if (!$('pgate').classList.contains('hidden')) { clearInterval(Gate.timer); $('pgate').classList.add('hidden'); return; }
+  if (!$('sleep').classList.contains('hidden')) return;
+  if (!$('pgate').classList.contains('hidden')) { clearInterval(Gate.timer); $('pgate').classList.add('hidden'); return; }
   if (!$('askgu').classList.contains('hidden')) { $('askgu').classList.add('hidden'); return; }
   if (!$('settings').classList.contains('hidden')) { $('settings').classList.add('hidden'); if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); return; }
   if (['drive', 'intro', 'arrive'].includes(S.mode)) { if (!S.paused) setPaused(true); return; }
@@ -1772,7 +1810,8 @@ $('pwrestore').addEventListener('click', gated(() => storeAction('restore')));
 $('pwclose').addEventListener('click', () => { Sound.click(); closePaywall(); });
 $('spw').addEventListener('click', () => { Sound.click(); $('settings').classList.add('hidden'); openPaywall(true); });
 $('pgclose').addEventListener('click', () => { Sound.click(); clearInterval(Gate.timer); $('pgate').classList.add('hidden'); });
-const OPTS = ['sfx', 'music', 'voice', 'haptics', 'hint', 'tilt', 'flip', 'speed', 'voiceRate', 'voiceName'];
+const OPTS = ['sfx', 'music', 'voice', 'haptics', 'hint', 'tilt', 'flip', 'speed', 'voiceRate', 'voiceName', 'calm', 'bigText', 'captions', 'timer'];
+$('slpar').addEventListener('click', () => openGate(wakeUp));
 // a short sample in the track the child is learning
 const voiceSample = () => (TR.lang === 'en' ? ['Letter A', TR.lines.sound(TR.letters[0])] : [TR.letters[0].name, TR.letters[0].say]);
 function openSettings() {
@@ -1783,9 +1822,10 @@ function openSettings() {
     if ((k === 'tilt' || k === 'flip') && !Tilt.supported) continue;
     const row = document.createElement('div'); row.className = 'opt';
     row.innerHTML = `<span>${label}</span>`;
-    if (k === 'speed' || k === 'voiceRate') {
+    if (k === 'speed' || k === 'voiceRate' || k === 'timer') {
       const seg = document.createElement('div'); seg.className = 'seg';
-      for (const [v, t] of [['slow', ui().slow], ['normal', ui().normal]]) { const b = document.createElement('button'); b.textContent = t; b.classList.toggle('on', set()[k] === v); b.addEventListener('click', () => { set()[k] = v; Store.save(); applySettings(); [...seg.children].forEach(x => x.classList.toggle('on', x === b)); Sound.click(); if (k === 'voiceRate') Voice.say(voiceSample()); }); seg.appendChild(b); }
+      if (k === 'timer') row.classList.add('wide');
+      for (const [v, t] of k === 'timer' ? [[0, ui().timerOff], [10, ui().gateDigit(10)], [20, ui().gateDigit(20)], [30, ui().gateDigit(30)]] : [['slow', ui().slow], ['normal', ui().normal]]) { const b = document.createElement('button'); b.textContent = t; b.classList.toggle('on', set()[k] === v); b.addEventListener('click', () => { set()[k] = v; Store.save(); applySettings(); [...seg.children].forEach(x => x.classList.toggle('on', x === b)); Sound.click(); if (k === 'voiceRate') Voice.say(voiceSample()); }); seg.appendChild(b); }
       row.appendChild(seg);
     } else if (k === 'voiceName') {
       const names = Voice.voices();
@@ -1888,6 +1928,7 @@ function frame(now) {
   const rawDt = (now - last) / 1000;
   let dt = Math.min(0.05, rawDt) * (S.timeScale || 1); last = now;
   if (!S.paused) adaptQuality(Math.min(rawDt, 0.5));
+  playTick(Math.min(rawDt, 0.5));
   if (['map', 'boot', ...BOARD_SCREENS].includes(S.mode)) return; // plain HTML screens: no 3D work, saves battery
   if (S.paused) { renderer.render(scene, camera); return; }
   S.t += dt; S.modeT += dt;
@@ -1997,6 +2038,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

@@ -19,7 +19,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 export const Voice = {
   enabled: true, available: null, rate: 0.9, pitch: 1.05, token: 0, busy: false,
-  clipCount: BY_TEXT.size, hasClip: t => BY_TEXT.has(t), preferred: '', onStart: null, onEnd: null, _audio: null,
+  clipCount: BY_TEXT.size, hasClip: t => BY_TEXT.has(t), preferred: '', onStart: null, onEnd: null, onText: null, _audio: null,
   async init(preferredName) {
     this.preferred = preferredName || '';
     try {
@@ -63,7 +63,7 @@ export const Voice = {
     this._end();
   },
   _start() { if (!this.busy) { this.busy = true; this.onStart && this.onStart(); } },
-  _end() { if (this.busy) { this.busy = false; this.onEnd && this.onEnd(); } },
+  _end() { if (this.busy) { this.busy = false; this.onEnd && this.onEnd(); } this.onText && this.onText(''); },
   _clip(src, my) {
     return new Promise(res => {
       const a = new Audio(src); this._audio = a;
@@ -75,6 +75,7 @@ export const Voice = {
     });
   },
   async _speak(text, my) {
+    this.onText && this.onText(text); // captions
     const clip = BY_TEXT.get(text);
     if (clip) return this._clip(clip, my);
     // English lines (English track) use the device's English voice; Arabic ones never fall back to a non-Arabic voice

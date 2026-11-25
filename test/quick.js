@@ -166,6 +166,21 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   await shot('chips');
   await ev(() => { const d = window.__lk.Store.data; d.letters.fill(0); d.words.fill(0); window.__lk.Store.save(); });
 
+  // ---- parents: play time, calm mode, larger text, captions ----
+  const st0 = await ev(() => { const L = window.__lk, s = L.Store.data.settings; L.toHub(); L.openSettings(); const rows = document.querySelectorAll('#sgrid .opt').length, segs = document.querySelectorAll('#sgrid .opt.wide .seg button').length;
+    s.calm = true; s.bigText = true; s.captions = true; L.applySettings(); const cls = document.body.className; L.Voice.onText('بَطَّة'); const cap = document.getElementById('cap'); const shown = !cap.classList.contains('hidden') && cap.textContent === 'بَطَّة'; L.Voice.onText('');
+    const box = document.querySelector('#settings .box'); return { rows, segs, cls, shown, gone: cap.classList.contains('hidden'), scroll: box.scrollHeight >= box.clientHeight }; });
+  check('settings: calm mode, larger text and captions apply', st0.rows >= 11 && st0.segs === 4 && /calm/.test(st0.cls) && /big/.test(st0.cls) && st0.shown && st0.gone, JSON.stringify(st0));
+  await shot('settings-big');
+  const tm = await ev(() => { const L = window.__lk, s = L.Store.data.settings; document.getElementById('sclose').click(); s.calm = false; s.bigText = false; s.captions = false; L.applySettings();
+    s.timer = 10; L.playState().used = 599; L.toMap('letter'); const before = !document.getElementById('sleep').classList.contains('hidden'); L.playState().used = 601; L.startLevel('letter', 0, 'ar'); const mode = L.S.mode;
+    return { before, asleep: !document.getElementById('sleep').classList.contains('hidden'), mode, title: document.getElementById('sltitle').textContent }; });
+  check('play time: when the minutes are used the kart sleeps and no level starts', !tm.before && tm.asleep && ['map', 'hub'].includes(tm.mode) && tm.title.length > 3, JSON.stringify(tm));
+  await wait(300); await shot('sleep');
+  const wk = await ev(() => { const L = window.__lk; document.getElementById('slpar').click(); const gate = !document.getElementById('pgate').classList.contains('hidden'); document.getElementById('pgclose').click(); const still = !document.getElementById('sleep').classList.contains('hidden');
+    L.Store.data.settings.timer = 0; const off = !L.sleepCheck(); document.getElementById('sleep').classList.add('hidden'); L.Store.data.play = null; L.Store.save(); return { gate, still, off }; });
+  check('play time: more time only behind the parent gate', wk.gate && wk.still && wk.off, JSON.stringify(wk));
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }
