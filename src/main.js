@@ -1185,7 +1185,7 @@ function openPractice() {
     + (Store.trickyFacts().length ? `<button data-t="-1" class="mix tricky" aria-label="${ui().tricky}">💪</button>` : '');
   pick.classList.remove('hidden');
 }
-$('mprac').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); if (!Purchase.isFull()) return askGrownup(); openPractice(); });
+$('mprac').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); openPractice(); }); // practice is free for every child: no purchase, no parent check
 $('mporder').addEventListener('click', e => {
   const b = e.target.closest('[data-o]'); if (!b) return;
   Sound.click(); haptic('tick'); set().practiceMix = b.dataset.o === '1'; Store.save(); practiceOrder();

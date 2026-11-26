@@ -1,5 +1,5 @@
 // One-time "full game" unlock (non-consumable in-app purchase on Google Play and the App Store).
-// Free: all letters and numbers in both languages + the first FREE_WORDS animal words per language
+// Free: all letters and numbers in both languages, multiplication practice (any table) + the first FREE_WORDS animal words per language
 // + the first FREE_WORDS harakat letters (أ ب ت ث ج) + the first FREE_WORDS mailbox, addition and subtraction levels per language, and of each vowel game (letter shapes too).
 // The purchase is always reached through the parent gate (Families policy / Apple Kids category).
 // The entitlement is cached in the save (Store.data.full) so the game works offline; on start the
