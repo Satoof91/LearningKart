@@ -1,7 +1,7 @@
 // LearningKart — Arabic letters & numbers zoo kart game for ages 3-6.
 import * as THREE from 'three';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
-import { MENU_SAY, TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MUL_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, mathQuestion } from './data.js';
+import { MENU_SAY, TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MUL_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, MATH_LESSON, mathQuestion } from './data.js';
 import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
 import { MUL_LEVELS } from './mult.js';
 import { initMulGames, startMul, mulState, mulAnswer } from './mgames.js';
@@ -1400,34 +1400,31 @@ function startAdd(op, index) {
   $('adhelp').textContent = op === 'sub' ? ui().subHint : ui().addHint; $('adhelp').dir = ui().dir;
   showScreen('add');
   Sound.startMusic();
-  addRound();
+  // the first time: the lesson of what the sign means, then the game (📖 plays it again)
+  if (!Store.data.seen.includes(lessonSeen(op))) mathLesson().then(on => { if (on) addRound(); });
+  else addRound();
 }
 const apples = (n, from, cls = '') => {
   const cols = n <= 3 ? Math.max(1, n) : n <= 6 ? 3 : 5;
   return `<div class="ap" style="--cols:${cols}">${Array.from({ length: n }, (_, i) => `<span data-i="${from + i}"${cls ? ` class="${cls}"` : ''}>🍎</span>`).join('')}</div>`;
 };
-async function addRound() {
-  const P = A.list[A.round], run = A.run, en = TR.lang === 'en' ? ' en' : '', D = n => TR.digits(n);
-  $('adprog').innerHTML = A.list.map((_, i) => `<i class="${i < A.round ? 'on' : i === A.round ? 'now' : ''}"></i>`).join('');
-  const eq = $('adeq'); eq.dir = TR.lang === 'ar' ? 'rtl' : 'ltr';
-  const sub = A.op === 'sub';
+// the sum on the board: the apples of each number, the sign, «=» and the empty answer box
+function drawEq(P, op) {
+  const en = TR.lang === 'en' ? ' en' : '', D = n => TR.digits(n), sub = op === 'sub', eq = $('adeq');
+  eq.dir = TR.lang === 'ar' ? 'rtl' : 'ltr';
   // subtraction: the second group shows the apples taken away, crossed out (they are not counted)
   eq.innerHTML = `<div class="grp" id="adA">${apples(P.a, 0)}<div class="dg${en}">${D(P.a)}</div></div><div class="op">${sub ? '−' : '+'}</div>`
     + `<div class="grp" id="adB">${sub ? apples(P.b, 100, 'x') : apples(P.b, P.a)}<div class="dg${en}">${D(P.b)}</div></div><div class="op">=</div><div class="q${en}" id="adQ">?</div>`;
   if (TR.lang === 'ar') $('adQ').textContent = '؟';
-  const ans = $('adans'); ans.innerHTML = '';
-  P.choices.forEach(n => {
-    const b = document.createElement('button'); b.className = en.trim(); b.textContent = D(n); b.dataset.n = n;
-    b.addEventListener('click', () => addTap(n)); ans.appendChild(b);
-  });
-  A.wrongNow = 0; A.busy = true;
-  // the question, each part lighting up while it is said
-  const ops = eq.querySelectorAll('.op'), q = TR.lang === 'ar' ? mathQuestion(A.op, P.a, P.b) : '';
+}
+// the question, each part lighting up while it is said; false when the board was left meanwhile
+async function sayQuestion(P, op, live) {
+  const eq = $('adeq'), sub = op === 'sub', ops = eq.querySelectorAll('.op'), q = TR.lang === 'ar' ? mathQuestion(op, P.a, P.b) : '';
   if (MATH_SIGNS_SPOKEN && q && Voice.hasClip(q)) {
     // Arabic: one natural sentence «اثْنَان، زَائِدْ، وَاحِد، يُسَاوِي؟»; the parts light up along with it
     const said = Voice.say(q);
     for (const el of [$('adA'), ops[0], $('adB'), ops[1]]) {
-      if (run !== A.run || S.mode !== 'add') return;
+      if (!live()) return false;
       el.classList.add('say'); await sleep(el.classList.contains('op') ? 520 : 680); el.classList.remove('say');
     }
     await said;
@@ -1436,13 +1433,92 @@ async function addRound() {
     const W = MATH_WORDS.en, signs = MATH_SIGNS_SPOKEN && TR.lang === 'en';
     const parts = [[$('adA'), TR.numbers[P.a].say], ...(signs ? [[ops[0], sub ? W.minus : W.plus]] : []), [$('adB'), TR.numbers[P.b].say], ...(signs ? [[ops[1], W.equals]] : [])];
     for (const [el, line] of parts) {
-      if (run !== A.run || S.mode !== 'add') return;
+      if (!live()) return false;
       el.classList.add('say');
       await Promise.all([Voice.say(line), sleep(el.classList.contains('op') ? 200 : 380)]);
       el.classList.remove('say');
     }
   }
-  if (run !== A.run) return;
+  return live();
+}
+// ---------- the lesson before the first addition / subtraction level ----------
+// Addition: two apples, one more comes, put together and counted: «٢ + ١ = ٣». Subtraction: five apples, two are
+// taken (they fly off), the ones left are counted: «٥ − ٢ = ٣». Then the sign is named. The naming lines are written
+// on the board and spoken only from recorded clips (never the device voice); the counting and the question are clips.
+// each language has its own lesson: a child who learned «الجمع» in Arabic still hears "adding" explained in English
+const lessonSeen = op => 'lesson:' + op + '-' + (TR.lang === 'en' ? 'en' : 'ar');
+const LESSON_SUM = { add: { a: 2, b: 1, ans: 3 }, sub: { a: 5, b: 2, ans: 3 } };
+async function mathLesson() {
+  const op = A.op, sub = op === 'sub', P = LESSON_SUM[op], L = MATH_LESSON[TR.lang === 'en' ? 'en' : 'ar'][op];
+  const run = A.run, my = A.les = (A.les || 0) + 1, live = () => run === A.run && my === A.les && S.mode === 'add';
+  A.busy = true; A.inLesson = true; guideOff(); $('add').classList.add('lesson');
+  $('adprog').innerHTML = ''; $('adans').innerHTML = '';
+  drawEq(P, op);
+  const eq = $('adeq'), ops = eq.querySelectorAll('.op'), help = $('adhelp');
+  help.dir = TR.lang === 'en' ? 'ltr' : 'rtl';
+  [ops[0], $('adB'), ops[1], $('adQ')].forEach(e => e.classList.add('ghost'));
+  const show = (...els) => els.forEach(e => e.classList.remove('ghost'));
+  const line = async t => { setHelp('adhelp', t, true); await (Voice.hasClip(t) ? Voice.say(t) : sleep(1300 + t.length * 40)); return live(); };
+  const count = async idx => {
+    for (let k = 0; k < idx.length; k++) {
+      if (!live()) return false;
+      const ap = eq.querySelector(`[data-i="${idx[k]}"]`); if (ap) ap.classList.add('lit');
+      Sound.count(k);
+      await Promise.all([Voice.say(TR.numbers[k + 1].say), sleep(480)]);
+    }
+    await sleep(350); eq.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+    return live();
+  };
+  const seq = (from, n) => Array.from({ length: n }, (_, i) => from + i);
+  steps: {
+    if (!await line(L[0])) break steps;
+    if (!await line(L[1]) || !await count(seq(0, P.a))) break steps;
+    // the second number comes in: more apples (addition), or the apples taken away (subtraction)
+    show(ops[0], $('adB')); Sound.whoosh();
+    if (!await line(L[2])) break steps;
+    if (sub) {
+      if (!await count(seq(100, P.b))) break steps;
+      for (let k = P.a - P.b; k < P.a; k++) { const ap = eq.querySelector(`[data-i="${k}"]`); if (ap) ap.classList.add('out'); }
+      Sound.whoosh(); await sleep(800);
+    } else if (!await count(seq(P.a, P.b))) break steps;
+    if (!await line(L[3]) || !await count(seq(0, P.ans))) break steps;
+    // the whole sum, said, with its answer
+    show(ops[1], $('adQ'));
+    if (!await sayQuestion(P, op, live)) break steps;
+    const q = $('adQ'); q.textContent = TR.digits(P.ans); q.classList.add('done', 'win'); Sound.star();
+    await Promise.all([Voice.say(TR.numbers[P.ans].say), sleep(700)]); if (!live()) break steps;
+    // the sign is named while it is lit
+    ops[0].classList.add('say');
+    const named = await line(L[4]);
+    ops[0].classList.remove('say');
+    if (!named) break steps;
+    await sleep(900);
+  }
+  if (run !== A.run || S.mode !== 'add') return false;
+  Voice.stop();
+  A.inLesson = false; $('add').classList.remove('lesson');
+  setHelp('adhelp', op === 'sub' ? ui().subHint : ui().addHint, false); help.dir = ui().dir;
+  if (!Store.data.seen.includes(lessonSeen(op))) { Store.data.seen.push(lessonSeen(op)); Store.save(); }
+  return true;
+}
+// ⏭ ends the lesson, 📖 plays it again (then the round starts over)
+$('adskip').addEventListener('click', () => { if (!A || !A.inLesson) return; Sound.click(); A.les++; Voice.stop(); });
+$('adbook').addEventListener('click', () => {
+  if (!A || A.busy || A.done || A.inLesson) return;
+  Sound.init(); Sound.click(); guideOff(); Voice.stop();
+  mathLesson().then(on => { if (on) addRound(); });
+});
+async function addRound() {
+  const P = A.list[A.round], run = A.run, en = TR.lang === 'en' ? ' en' : '', D = n => TR.digits(n);
+  $('adprog').innerHTML = A.list.map((_, i) => `<i class="${i < A.round ? 'on' : i === A.round ? 'now' : ''}"></i>`).join('');
+  drawEq(P, A.op);
+  const ans = $('adans'); ans.innerHTML = '';
+  P.choices.forEach(n => {
+    const b = document.createElement('button'); b.className = en.trim(); b.textContent = D(n); b.dataset.n = n;
+    b.addEventListener('click', () => addTap(n)); ans.appendChild(b);
+  });
+  A.wrongNow = 0; A.busy = true;
+  if (!await sayQuestion(P, A.op, () => run === A.run && S.mode === 'add')) return;
   A.busy = false;
   if (A.guide) mathGuide();
 }
@@ -1513,7 +1589,7 @@ function boardCheer(box, cheerId, st) {
   Sound.star(); haptic('win');
   return Voice.say(TR.praise[i]);
 }
-$('adguide').addEventListener('click', () => { if (!A || A.busy || A.done) return; Sound.init(); Sound.click(); A.guide = true; mathGuide(); });
+$('adguide').addEventListener('click', () => { if (!A || A.busy || A.done || A.inLesson) return; Sound.init(); Sound.click(); A.guide = true; mathGuide(); });
 // ---------- first-round guide (board games): a hand that taps what to do, and a yellow help line ----------
 let guideRun = 0;
 function handTo(el) {

@@ -181,6 +181,21 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
     L.Store.data.settings.timer = 0; const off = !L.sleepCheck(); document.getElementById('sleep').classList.add('hidden'); L.Store.data.play = null; L.Store.save(); return { gate, still, off }; });
   check('play time: more time only behind the parent gate', wk.gate && wk.still && wk.off, JSON.stringify(wk));
 
+  // ---- addition / subtraction: a lesson of what the sign means comes before the first game, once ----
+  for (const [op, lang] of [['add', 'ar'], ['sub', 'ar'], ['add', 'en'], ['sub', 'en']]) {
+    await p.evaluate(([op, lang]) => { const L = window.__lk; L.Store.data.seen = L.Store.data.seen.filter(k => k !== `lesson:${op}-${lang}`); L.startLevel(op, 0, lang); }, [op, lang]);
+    await wait(2500);
+    const l0 = await ev(() => { const L = window.__lk; return { on: !!L.add.inLesson, cls: document.getElementById('add').className, answers: document.querySelectorAll('#adans button').length, skip: getComputedStyle(document.getElementById('adskip')).display }; });
+    if (op === 'add' && lang === 'ar') await shot('lesson-add');
+    await ev(() => document.getElementById('adskip').click());
+    await p.waitForFunction(() => { const A = window.__lk.add; return !A.inLesson && !A.busy; }, null, { timeout: 30000 });
+    const l1 = await p.evaluate(([op, lang]) => { const L = window.__lk; return { seen: L.Store.data.seen.includes(`lesson:${op}-${lang}`), answers: document.querySelectorAll('#adans button').length, cls: document.getElementById('add').className }; }, [op, lang]);
+    await p.evaluate(([op, lang]) => window.__lk.startLevel(op, 0, lang), [op, lang]); await wait(300);
+    const again = await ev(() => !!window.__lk.add.inLesson);
+    check(`${op} ${lang}: the lesson comes first, skip starts the game, and it is not shown again`, l0.on && /lesson/.test(l0.cls) && l0.answers === 0 && l0.skip !== 'none' && l1.seen && l1.answers === 3 && !/lesson/.test(l1.cls) && !again, JSON.stringify({ l0, l1, again }));
+  }
+  await ev(() => window.__lk.toHub());
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }

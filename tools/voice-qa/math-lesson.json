@@ -1,0 +1,138 @@
+[
+ {
+  "id": "math-lesson-ar-add-1",
+  "text": "الجَمْعُ: نَضَعُ الأَشْيَاءَ مَعًا، فَتَزِيد",
+  "spoken": "الجَمْعُ: نَضَعُ الأَشْيَاءَ مَعًا، فَتَزِيدْ.",
+  "rate": "-15%",
+  "heard": "الجمع نضع الأشياء معا فتزيد",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-ar-add-2",
+  "text": "نَعُدُّ التُّفَّاح",
+  "spoken": "نَعُدُّ التُّفَّاحْ.",
+  "rate": "-8%",
+  "heard": "نعد التفاح",
+  "ok": true,
+  "note": "at -15% and -22% Whisper heard «نعود» (we return); -8% is heard as «نعد»"
+ },
+ {
+  "id": "math-lesson-ar-add-3",
+  "text": "وَجَاءَ تُفَّاحٌ آخَر",
+  "spoken": "وَجَاءَ تُفَّاحٌ آخَرْ.",
+  "rate": "-15%",
+  "heard": "وجاء تفاح آخر",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-ar-add-4",
+  "text": "نَضَعُهَا مَعًا، وَنَعُدُّهَا كُلَّهَا",
+  "spoken": "نَضَعُهَا مَعًا، وَنَعُدُّهَا كُلَّهَاْ.",
+  "rate": "-15%",
+  "heard": "نضعها معا ونعدها كلها",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-ar-add-5",
+  "text": "عَلَامَةُ زَائِدْ تَعْنِي: نَجْمَع",
+  "spoken": "عَلَامَةُ زَائِدْ تَعْنِي: نَجْمَعْ.",
+  "rate": "-15%",
+  "heard": "علامة زائد تعني نجمع",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-add-1",
+  "text": "Adding means putting things together, so there are more.",
+  "rate": "+0%",
+  "heard": "Adding means putting things together, so there are more.",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-add-2",
+  "text": "Let us count the apples.",
+  "rate": "+0%",
+  "heard": "Let us count the apples.",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-add-3",
+  "text": "Here come more apples.",
+  "rate": "+0%",
+  "heard": "Here come more apples.",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-add-4",
+  "text": "Put them together and count them all.",
+  "rate": "+0%",
+  "heard": "Put them together and count them all.",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-add-5",
+  "text": "The plus sign means add.",
+  "rate": "+0%",
+  "heard": "The plus sign means add.",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-ar-sub-1",
+  "text": "الطَّرْحُ: نَأْخُذُ بَعْضَ الأَشْيَاءِ، فَتَنْقُص",
+  "spoken": "الطَّرْحُ: نَأْخُذُ بَعْضَ الأَشْيَاءِ، فَتَنْقُصْ.",
+  "rate": "-15%",
+  "heard": "الطرح نأخذ بعض الأشياء فتنقص",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-ar-sub-3",
+  "text": "نَأْخُذُ مِنْهَا",
+  "spoken": "نَأْخُذُ مِنْهَاْ.",
+  "rate": "-15%",
+  "heard": "نأخذ منهم",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-ar-sub-4",
+  "text": "نَعُدُّ مَا بَقِي",
+  "spoken": "نَعُدُّ مَا بَقِيْ.",
+  "rate": "-15%",
+  "heard": "نعد ما بقي",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-ar-sub-5",
+  "text": "عَلَامَةُ نَاقِصْ تَعْنِي: نَطْرَح",
+  "spoken": "عَلَامَةُ نَاقِصْ تَعْنِي: نَطْرَحْ.",
+  "rate": "-15%",
+  "heard": "علامة ناقص تعني نطرح",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-sub-1",
+  "text": "Taking away means some things go, so there are fewer.",
+  "rate": "+0%",
+  "heard": "Taking away means some things go, so there are fewer.",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-sub-3",
+  "text": "Now we take some away.",
+  "rate": "+0%",
+  "heard": "Now we take some away.",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-sub-4",
+  "text": "Count the apples that are left.",
+  "rate": "+0%",
+  "heard": "Count the apples that are left.",
+  "ok": true
+ },
+ {
+  "id": "math-lesson-en-sub-5",
+  "text": "The minus sign means take away.",
+  "rate": "+0%",
+  "heard": "The minus sign means take away.",
+  "ok": true
+ }
+]

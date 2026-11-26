@@ -242,6 +242,19 @@ export const TRACKS = {
 // Menu words for children who cannot read yet: the hub cards say their name, and garage news is spoken.
 // They are only spoken when a recorded clip exists (Voice.hasClip), so the menus stay silent until the clips
 // are generated and checked; the device voice is never used for them.
+// The lesson before the first addition / subtraction level: what the sign means, shown with apples
+// (2 + 1 = 3, then 5 − 2 = 3). The five lines are written on the board; each is spoken only once its clip exists
+// (new voice: the owner listens first). The counting and the question sentence already have clips.
+export const MATH_LESSON = {
+  ar: {
+    add: ['الجَمْعُ: نَضَعُ الأَشْيَاءَ مَعًا، فَتَزِيد', 'نَعُدُّ التُّفَّاح', 'وَجَاءَ تُفَّاحٌ آخَر', 'نَضَعُهَا مَعًا، وَنَعُدُّهَا كُلَّهَا', 'عَلَامَةُ زَائِدْ تَعْنِي: نَجْمَع'],
+    sub: ['الطَّرْحُ: نَأْخُذُ بَعْضَ الأَشْيَاءِ، فَتَنْقُص', 'نَعُدُّ التُّفَّاح', 'نَأْخُذُ مِنْهَا', 'نَعُدُّ مَا بَقِي', 'عَلَامَةُ نَاقِصْ تَعْنِي: نَطْرَح']
+  },
+  en: {
+    add: ['Adding means putting things together, so there are more.', 'Let us count the apples.', 'Here come more apples.', 'Put them together and count them all.', 'The plus sign means add.'],
+    sub: ['Taking away means some things go, so there are fewer.', 'Let us count the apples.', 'Now we take some away.', 'Count the apples that are left.', 'The minus sign means take away.']
+  }
+};
 export const MENU_SAY = {
   ar: { letter: 'الْحُرُوف', word: 'الْكَلِمَات', number: 'الْأَرْقَام', garage: 'الْمَرْآب', stickers: 'مُلْصَقَاتِي', gift: 'هَدِيَّةٌ جَدِيدَةٌ فِي الْمَرْآب', steer: 'اِضْغَطْ هُنَا، ثُمَّ هُنَا' },
   en: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage', stickers: 'My stickers', gift: 'A new garage prize!', steer: 'Press here, then here' }
@@ -303,6 +316,10 @@ export function voiceLines() {
     out.push({ id: `${k}-intro`, text: HLINES.intro(L), note: `حركات ${L.ch}` });
     for (const x of SYLLABLES[i]) out.push({ id: `${k}-${x.h}`, text: x.tts, note: `مقطع ${x.ch}` });
   });
+  for (const op of ['add', 'sub']) {
+    MATH_LESSON.ar[op].forEach((t, i) => out.push({ id: `math-lesson-ar-${op}-${i + 1}`, text: t, note: op === 'add' ? 'درس الجمع' : 'درس الطرح' }));
+    MATH_LESSON.en[op].forEach((t, i) => out.push({ id: `math-lesson-en-${op}-${i + 1}`, text: t, note: op + ' lesson', lang: 'en' }));
+  }
   for (const [k, t] of Object.entries(MENU_SAY.ar)) out.push({ id: `menu-${k}`, text: t, note: 'القائمة' });
   for (const [k, t] of Object.entries(MENU_SAY.en)) out.push({ id: `en-menu-${k}`, text: t, note: 'menu', lang: 'en' });
   // a text that is already spoken by another line reuses that clip (e.g. the onset «دُ» = letter-08-snd)

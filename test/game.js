@@ -166,7 +166,7 @@ console.log = (...a) => { if (a.some(x => typeof x === 'string' && /WRONG$/.test
   await p.click('#tlang', { force: true }); await wait(300);
   console.log('back to arabic', await p.evaluate(() => document.documentElement.dir));
   // mailbox («أول حرف»): one wrong pick, then the right boxes; every line it speaks must be a recorded clip
-  await p.evaluate(() => { const L = window.__lk, said = []; const o = L.Voice.say.bind(L.Voice); L.Voice.say = (t, x) => { said.push(...[t].flat(2)); return o(t, x); }; window.__said = said; L.Store.data.seen.push('guide:mailbox', 'guide:add', 'guide:sub'); /* normal play; the guides have their own check */ L.Store.data.mailbox.fill(0); L.startLevel('mailbox', 1, 'ar'); });
+  await p.evaluate(() => { const L = window.__lk, said = []; const o = L.Voice.say.bind(L.Voice); L.Voice.say = (t, x) => { said.push(...[t].flat(2)); return o(t, x); }; window.__said = said; L.Store.data.seen.push('guide:mailbox', 'guide:add', 'guide:sub', 'lesson:add-ar', 'lesson:sub-ar', 'lesson:add-en', 'lesson:sub-en'); /* the lessons have their own check in quick.js */ /* normal play; the guides have their own check */ L.Store.data.mailbox.fill(0); L.startLevel('mailbox', 1, 'ar'); });
   await wait(1200); await p.screenshot({ path: OUT + '/40-mailbox.png' });
   await p.evaluate(() => { const M = window.__lk.mail; window.__lk.mailTap([0, 1, 2].find(k => k !== M.parcels[0].box)); });
   for (let i = 0; i < 6; i++) {

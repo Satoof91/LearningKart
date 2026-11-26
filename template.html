@@ -294,6 +294,14 @@ svg{display:block}
 #mg .mtr .st i{font-style:normal;color:var(--org);font-family:LKFont,"Trebuchet MS",sans-serif}
 #mg .mtr .st b{font-weight:800}
 #mg .mtr .st em{font-style:normal;color:var(--pink)}
+/* the lesson before the first addition / subtraction level */
+#adbook{inset-inline-end:calc(22px + var(--sr) + clamp(44px,11vh,80px));font-size:clamp(20px,5.4vh,40px)}
+#add.lesson #adbook,#add.lesson #adguide,#add.lesson #adans{display:none}
+#adeq>*{transition:opacity .45s,transform .45s}
+#adeq>.ghost{opacity:0;transform:scale(.5)}
+#adskip{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(3vh + var(--sb) + clamp(4px,3vh,30px));width:clamp(52px,13vh,110px);height:clamp(52px,13vh,110px);border-radius:50%;background:#fff;box-shadow:0 5px 0 rgba(43,27,107,.25);font-size:clamp(24px,6.4vh,50px);line-height:1;z-index:2}
+#add.lesson #adskip{display:block}
+#add.lesson #adhelp{font-size:clamp(16px,4.6vh,34px);max-width:90vw;text-align:center}
 #mgbook{inset-inline-end:calc(22px + var(--sr) + clamp(44px,11vh,80px));font-size:clamp(20px,5.4vh,40px)}
 #mgpic{inset-inline-end:calc(32px + var(--sr) + 2*clamp(44px,11vh,80px));font-size:clamp(20px,5.4vh,40px);background:var(--yel);display:none;animation:pulse 1.4s infinite}
 #mg.nopic #mgpic{display:block}
@@ -740,7 +748,9 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
   <button id="adback" class="cbtn blue round bback" data-icon="home" data-aria="map" aria-label="map"></button>
   <div id="adprog" class="bprog"></div>
   <button id="adguide" class="bhelp" data-aria="help" aria-label="help">?</button>
+  <button id="adbook" class="bhelp" data-aria="lesson" aria-label="lesson">📖</button>
   <div id="adeq"></div>
+  <button id="adskip" data-aria="skip" aria-label="skip">⏭</button>
   <div id="adhelp"></div>
   <div id="adcheer"></div>
   <div id="adans"></div>

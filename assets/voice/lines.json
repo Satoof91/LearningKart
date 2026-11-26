@@ -3966,6 +3966,182 @@
     "note": "مقطع يُ"
   },
   {
+    "id": "math-lesson-ar-add-1",
+    "text": "الجَمْعُ: نَضَعُ الأَشْيَاءَ مَعًا، فَتَزِيد",
+    "note": "درس الجمع"
+  },
+  {
+    "id": "math-lesson-ar-add-2",
+    "text": "نَعُدُّ التُّفَّاح",
+    "note": "درس الجمع"
+  },
+  {
+    "id": "math-lesson-ar-add-3",
+    "text": "وَجَاءَ تُفَّاحٌ آخَر",
+    "note": "درس الجمع"
+  },
+  {
+    "id": "math-lesson-ar-add-4",
+    "text": "نَضَعُهَا مَعًا، وَنَعُدُّهَا كُلَّهَا",
+    "note": "درس الجمع"
+  },
+  {
+    "id": "math-lesson-ar-add-5",
+    "text": "عَلَامَةُ زَائِدْ تَعْنِي: نَجْمَع",
+    "note": "درس الجمع"
+  },
+  {
+    "id": "math-lesson-en-add-1",
+    "text": "Adding means putting things together, so there are more.",
+    "note": "add lesson",
+    "lang": "en"
+  },
+  {
+    "id": "math-lesson-en-add-2",
+    "text": "Let us count the apples.",
+    "note": "add lesson",
+    "lang": "en"
+  },
+  {
+    "id": "math-lesson-en-add-3",
+    "text": "Here come more apples.",
+    "note": "add lesson",
+    "lang": "en"
+  },
+  {
+    "id": "math-lesson-en-add-4",
+    "text": "Put them together and count them all.",
+    "note": "add lesson",
+    "lang": "en"
+  },
+  {
+    "id": "math-lesson-en-add-5",
+    "text": "The plus sign means add.",
+    "note": "add lesson",
+    "lang": "en"
+  },
+  {
+    "id": "math-lesson-ar-sub-1",
+    "text": "الطَّرْحُ: نَأْخُذُ بَعْضَ الأَشْيَاءِ، فَتَنْقُص",
+    "note": "درس الطرح"
+  },
+  {
+    "id": "math-lesson-ar-sub-3",
+    "text": "نَأْخُذُ مِنْهَا",
+    "note": "درس الطرح"
+  },
+  {
+    "id": "math-lesson-ar-sub-4",
+    "text": "نَعُدُّ مَا بَقِي",
+    "note": "درس الطرح"
+  },
+  {
+    "id": "math-lesson-ar-sub-5",
+    "text": "عَلَامَةُ نَاقِصْ تَعْنِي: نَطْرَح",
+    "note": "درس الطرح"
+  },
+  {
+    "id": "math-lesson-en-sub-1",
+    "text": "Taking away means some things go, so there are fewer.",
+    "note": "sub lesson",
+    "lang": "en"
+  },
+  {
+    "id": "math-lesson-en-sub-3",
+    "text": "Now we take some away.",
+    "note": "sub lesson",
+    "lang": "en"
+  },
+  {
+    "id": "math-lesson-en-sub-4",
+    "text": "Count the apples that are left.",
+    "note": "sub lesson",
+    "lang": "en"
+  },
+  {
+    "id": "math-lesson-en-sub-5",
+    "text": "The minus sign means take away.",
+    "note": "sub lesson",
+    "lang": "en"
+  },
+  {
+    "id": "menu-letter",
+    "text": "الْحُرُوف",
+    "note": "القائمة"
+  },
+  {
+    "id": "menu-word",
+    "text": "الْكَلِمَات",
+    "note": "القائمة"
+  },
+  {
+    "id": "menu-number",
+    "text": "الْأَرْقَام",
+    "note": "القائمة"
+  },
+  {
+    "id": "menu-garage",
+    "text": "الْمَرْآب",
+    "note": "القائمة"
+  },
+  {
+    "id": "menu-stickers",
+    "text": "مُلْصَقَاتِي",
+    "note": "القائمة"
+  },
+  {
+    "id": "menu-gift",
+    "text": "هَدِيَّةٌ جَدِيدَةٌ فِي الْمَرْآب",
+    "note": "القائمة"
+  },
+  {
+    "id": "menu-steer",
+    "text": "اِضْغَطْ هُنَا، ثُمَّ هُنَا",
+    "note": "القائمة"
+  },
+  {
+    "id": "en-menu-letter",
+    "text": "Letters",
+    "note": "menu",
+    "lang": "en"
+  },
+  {
+    "id": "en-menu-word",
+    "text": "Words",
+    "note": "menu",
+    "lang": "en"
+  },
+  {
+    "id": "en-menu-number",
+    "text": "Numbers",
+    "note": "menu",
+    "lang": "en"
+  },
+  {
+    "id": "en-menu-garage",
+    "text": "Garage",
+    "note": "menu",
+    "lang": "en"
+  },
+  {
+    "id": "en-menu-stickers",
+    "text": "My stickers",
+    "note": "menu",
+    "lang": "en"
+  },
+  {
+    "id": "en-menu-gift",
+    "text": "A new garage prize!",
+    "note": "menu",
+    "lang": "en"
+  },
+  {
+    "id": "en-menu-steer",
+    "text": "Press here, then here",
+    "note": "menu",
+    "lang": "en"
+  },
+  {
     "id": "madd-02-fa",
     "text": "بَا",
     "note": "مد طويل بَا (المقطع القصير ممدوداً)"
