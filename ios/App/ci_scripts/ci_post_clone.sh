@@ -21,6 +21,10 @@ if grep -q 'window.LK_TEST_UNLOCK=true' www/index.html; then
 fi
 npx cap sync ios
 
-# Xcode Cloud builds with automatic package resolution off: write Package.resolved now
+# Xcode Cloud builds with automatic package resolution off and only the versions in the committed
+# Package.resolved (capacitor-swift-pm, the one remote package; the plugins are local folders in node_modules).
+# Resolve once here so the packages are fetched; allowed just for this step, if the pin is stale it is rewritten.
 cd ios/App
+defaults write com.apple.dt.Xcode IDEPackageOnlyUseVersionsFromResolvedFile -bool NO
+defaults write com.apple.dt.Xcode IDEDisableAutomaticPackageResolution -bool NO
 xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
