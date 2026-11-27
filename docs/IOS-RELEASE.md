@@ -149,6 +149,15 @@ There is a yearly limit of registered devices per device family, so register onl
 4. When it says *Upload Successful*, wait 10 to 30 minutes. You get an email when the build finishes processing, and it appears in App Store Connect under **TestFlight → iOS Builds**.
 5. If the build shows **Missing Compliance**, click **Manage** and answer the encryption question: the app uses only standard encryption (it sets `ITSAppUsesNonExemptEncryption` to `false`, so Apple should not even ask).
 
+### 3.4 Without a Mac: Xcode Cloud (from version 1.1)
+Xcode Cloud (App Store Connect → the app → **Xcode Cloud**) builds on Apple's Macs every time `main` is pushed to GitHub. It has 25 free hours a month, and a build takes a few minutes.
+- `ios/App/ci_scripts/ci_post_clone.sh` runs on the cloud Mac right after the clone. It installs Node, runs `npm ci` and `npm run build`, and runs `npx cap sync ios`, because `www/` and `node_modules/` are not in git.
+- **Purchase lock:** the script always makes the store build. If `www/index.html` contains the test unlock (`window.LK_TEST_UNLOCK=true`), it stops with an error, so a build that opens everything can never reach TestFlight.
+- **Swift packages:** Xcode Cloud only uses the pinned versions in `ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. When `@capacitor/ios` is updated, update the `capacitor-swift-pm` pin there too: use the version from `ios/App/CapApp-SPM/Package.swift` and its commit (`git ls-remote https://github.com/ionic-team/capacitor-swift-pm.git refs/tags/<version>`).
+- **Scheme:** the shared scheme `App` is in git (`xcshareddata/xcschemes/App.xcscheme`); Xcode Cloud only sees shared schemes.
+- **Workflow** ("Default"): starts on every push to `main` and runs one action, **Archive – iOS** with the `App` scheme and Distribution Preparation **App Store Connect**. Each green build is uploaded and appears in **TestFlight → iOS Builds**. To have new builds sent to your phone automatically, create an internal tester group in TestFlight, then add the post-action **TestFlight Internal Testing** with that group. Xcode Cloud sets the build number; you set the version (`MARKETING_VERSION`) in the project.
+- **Releasing an update:** in App Store Connect click **+** next to iOS App, enter the new version (for example 1.1), choose the Xcode Cloud build under **Build**, write *What's New*, then **Add for Review**.
+
 ## 4. TestFlight: test the real build
 
 ### 4.1 Provide the test information (once)
