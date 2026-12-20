@@ -892,10 +892,11 @@ canvas.addEventListener('pointerdown', e => {
     // the tapped item: an animal with a real call makes its sound first, then the voice says its name
     let hit = null;
     for (let o = hits[0].object; o && !hit; o = o.parent) hit = S.stage.items.find(a => a.root === o) || null;
-    if (hit && Sound.hasCall(hit.id)) {
+    const callId = hit && hit.animal ? hit.animal.id : null;
+    if (callId && Sound.hasCall(callId)) {
       const tapT = S.stageT = (S.stageT || 0) + 1;
       Voice.stop();
-      Sound.animalCall(hit.id).then(d => setTimeout(() => { if (S.stageT === tapT && S.mode === 'celebrate') Voice.say(line); }, Math.min(d, 1.8) * 1000 + 120));
+      Sound.animalCall(callId).then(d => setTimeout(() => { if (S.stageT === tapT && S.mode === 'celebrate') Voice.say(line); }, Math.min(d, 1.8) * 1000 + 120));
     } else { Sound.pop(); Voice.say(line); }
     confetti.burst(hits[0].point, 16, 7);
   }
