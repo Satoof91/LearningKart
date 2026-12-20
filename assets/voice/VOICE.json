@@ -7,6 +7,9 @@
  "arabic_clips": 729,
  "remade_takes": {
   "haraka-08-fa": "takes-fix/haraka-08-fa__bare__2.wav",
+  "haraka-16-da": "takes-fix4\\cut/haraka-16-da__hatha_long__dd2.0_t0.5_9422.wav",
+  "haraka-16-ki": "takes-fix4\\cut/haraka-16-ki__bare_long__dd2.0_t0.5_9061.wav",
+  "haraka-18-fa": "takes-fix3/haraka-18-fa__bareT9__4.wav",
   "haraka-27-ki": "takes-fix/haraka-27-ki__bare__13.wav",
   "letter-02-snd": "takes-fix/letter-02-snd__bare__13.wav",
   "letter-08-word": "takes-fix/letter-08-word__hatha__0.wav",
@@ -21,7 +24,16 @@
   "letter-18-snd": "takes-fix/letter-18-snd__bare__6.wav",
   "madd-03-da": "takes-fix/madd-03-da__bare__8.wav",
   "madd-03-fa": "takes-fix/madd-03-fa__bare__6.wav",
-  "madd-03-ki": "takes-fix/madd-03-ki__bare__5.wav"
+  "madd-03-ki": "takes-fix/madd-03-ki__bare__5.wav",
+  "math-ar-add-3-1": "takes-fix3/math-ar-add-3-1__bare__2.wav",
+  "math-ar-add-3-2": "takes-fix3/math-ar-add-3-2__bare__0.wav",
+  "math-ar-add-3-3": "takes-fix3/math-ar-add-3-3__bare__2.wav",
+  "math-ar-add-3-4": "takes-fix3/math-ar-add-3-4__bare__0.wav",
+  "math-ar-add-3-5": "takes-fix3/math-ar-add-3-5__bare__0.wav",
+  "mul-line-ar-j2": "takes-fix6\\cut/mul-line-ar-j2__A_30014-30064-30130.wav",
+  "mul-line-ar-j5": "takes-fix6\\cut/mul-line-ar-j5__A_30366-30397-30127.wav",
+  "num-ar-13": "takes-fix4\\cut/num-ar-13__dd1.0_t0.3_9470.wav",
+  "num-ar-3": "takes-fix3/num-ar-3__haa__4.wav"
  },
  "kept_from_game": [],
  "english_voice_ids_without_en_prefix": "num-en-*, mul-line-en-*, math-lesson-en-* are English and are not Tala",
