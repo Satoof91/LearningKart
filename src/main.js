@@ -21,6 +21,7 @@ let TR = TRACKS.ar;
 //  - from the 3rd letter on, the HUD hides the glyph: the child hears the name and has to find the shape (recall)
 //  - help (glow, then the letter straight ahead) only appears after mistakes; stars count every miss
 import { makeAnimal, ANIMAL_IDS } from './animals.js';
+import { preloadModels } from './models.js';
 import { makeFriend, isAnimal } from './friends.js';
 import { Purchase, FREE_WORDS } from './purchase.js';
 import { buildTrack, buildZoo, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowTex, blobTex, Confetti, FENCE, LANE } from './world.js';
@@ -229,7 +230,7 @@ function disposeOwned(obj) {
   // only geometry merged for this object and its own sign textures; shared caches stay alive
   obj.traverse(o => {
     if (!o.isMesh) return;
-    if (o.geometry && o.geometry.type === 'BufferGeometry') o.geometry.dispose();
+    if (o.geometry && o.geometry.type === 'BufferGeometry' && !o.geometry.userData.shared) o.geometry.dispose();
     if (o.userData.ownTex && o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
   });
 }
@@ -886,9 +887,16 @@ canvas.addEventListener('pointerdown', e => {
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
   const hits = ray.intersectObjects(S.stage.items.map(a => a.root), true);
   if (hits.length) {
-    S.happyT = 2.5; Sound.pop(); haptic('tick');
-    const C = cur();
-    Voice.say(S.kind === 'letter' ? C.say : [C.say]);
+    S.happyT = 2.5; haptic('tick');
+    const C = cur(), line = S.kind === 'letter' ? C.say : [C.say];
+    // the tapped item: an animal with a real call makes its sound first, then the voice says its name
+    let hit = null;
+    for (let o = hits[0].object; o && !hit; o = o.parent) hit = S.stage.items.find(a => a.root === o) || null;
+    if (hit && Sound.hasCall(hit.id)) {
+      const tapT = S.stageT = (S.stageT || 0) + 1;
+      Voice.stop();
+      Sound.animalCall(hit.id).then(d => setTimeout(() => { if (S.stageT === tapT && S.mode === 'celebrate') Voice.say(line); }, Math.min(d, 1.8) * 1000 + 120));
+    } else { Sound.pop(); Voice.say(line); }
     confetti.burst(hits[0].point, 16, 7);
   }
 });
@@ -1044,7 +1052,7 @@ function thumb(id) {
   s.add(new THREE.HemisphereLight(0xffffff, 0x99aa77, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(4, 8, 7); s.add(d);
   const a = makeFriend(id); a.update(0.4, 'idle'); a.root.rotation.y = 0.5; s.add(a.root);
   const box = new THREE.Box3().setFromObject(a.root), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-  const R = Math.max(sz.x * 0.9, sz.y, sz.z * 0.8) * 0.62;
+  const R = Math.max(sz.x * 0.9, sz.y, sz.z * 0.8) * 0.7;
   const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100); cam.position.set(c.x + R * 0.8, c.y + R * 0.35, c.z + R * 2.9); cam.lookAt(c);
   thumbR.render(s, cam);
   const url = thumbR.domElement.toDataURL('image/png');
@@ -2103,6 +2111,7 @@ function frame(now) {
 // ---------- boot ----------
 async function boot() {
   await loadFonts();
+  await preloadModels();
   await Store.load();
   T = buildTrack();
   ZOO = buildZoo(scene, T);

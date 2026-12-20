@@ -63,6 +63,32 @@ export const Sound = {
   count(i) { this.tone(440 * Math.pow(2, i / 12 * 2), 0.25, { type: 'triangle', vol: 0.12 }); },
   lock() { this.tone(200, 0.12, { type: 'square', vol: 0.06 }); this.tone(160, 0.15, { type: 'square', vol: 0.06, at: 0.1 }); },
 
+  // ---- real animal calls (assets/sfx/animals/<id>.mp3, inlined by build.js as window.LK_CALLS) ----
+  // Decoded once, played on the effects bus (follows the sound switch, steps back while the voice speaks).
+  // Returns the call's length in seconds (0 when the animal has no call), so the caller can wait before speaking.
+  _calls: new Map(), _callSrc: null,
+  hasCall(id) { return !!(typeof window !== 'undefined' && window.LK_CALLS && window.LK_CALLS[id]); },
+  async _callBuf(id) {
+    if (this._calls.has(id)) return this._calls.get(id);
+    const p = (async () => {
+      const s = atob(window.LK_CALLS[id]), u = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      return await new Promise((res, rej) => this.ctx.decodeAudioData(u.buffer, res, rej));
+    })().catch(() => null);
+    this._calls.set(id, p); return p;
+  },
+  animalCall(id) {
+    if (!this.ctx || !this.sfxOn || !this.hasCall(id)) return Promise.resolve(0);
+    return this._callBuf(id).then(buf => {
+      if (!buf) return 0;
+      try { if (this._callSrc) this._callSrc.stop(); } catch (e) { /* already stopped */ }
+      const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+      s.buffer = buf; g.gain.value = 0.9; s.connect(g); g.connect(this.sfxBus); s.start();
+      this._callSrc = s; s.onended = () => { if (this._callSrc === s) this._callSrc = null; };
+      return buf.duration;
+    });
+  },
+
   // ---- music: I-V-vi-IV in C, bouncy bass + arpeggio + light percussion ----
   startMusic() {
     if (!this.ctx) return;
