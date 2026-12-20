@@ -102,7 +102,9 @@ def game_quat(rot):
     q = Quaternion((1, 0, 0), gx) @ Quaternion((0, 0, 1), gy) @ Quaternion((0, -1, 0), gz)
     return q
 
+TRI_SCALE = 0.7     # one knob for the whole family's triangle budget (target: under ~6000 per animal)
 def finish(ob, tris=None):
+    if tris: tris = max(60, int(tris * TRI_SCALE))
     me = ob.data
     if tris and len(me.polygons):
         cur = sum(len(p.vertices) - 2 for p in me.polygons)
@@ -224,6 +226,31 @@ def eye(name, parent, x, y, z, r, iris=0x1b1b1b, yaw=0.0, pupil=0.62, shine=True
     for o in parts: parent_keep(o, g)
     if parent: parent_keep(g, parent)
     return g
+
+def split_chain(ob, pts, names, overlap=0.06):
+    """cut one smooth mesh into len(pts)-1 pieces with planes through the inner joints pts[1..-2]
+    (plane normal = mean path direction there). Pieces share their cut edges exactly, so the chain looks seamless
+    at rest. Returns the new objects (the source is removed). pts are game coordinates."""
+    import bmesh
+    bpy.context.view_layer.update()
+    P = [Vector(p) for p in pts]; out = []
+    Wi = ob.matrix_world.inverted()
+    for k, nm in enumerate(names):
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        for j, keep_after in ((k, True), (k + 1, False)):
+            if j == 0 or j == len(P) - 1: continue
+            d = ((P[j] - P[j - 1]).normalized() + (P[j + 1] - P[j]).normalized()).normalized()
+            co = Wi @ G(*(P[j] + d * (-overlap if keep_after else overlap))); no = (Wi.to_3x3() @ (G(*(P[j] + d)) - G(*P[j]))).normalized()
+            geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_inner=keep_after, clear_outer=not keep_after)
+        me = bpy.data.meshes.new(nm); bm.to_mesh(me); bm.free()
+        for poly in me.polygons: poly.use_smooth = True
+        o = bpy.data.objects.new(nm, me); bpy.context.collection.objects.link(o)
+        o.matrix_world = ob.matrix_world.copy()
+        for m in ob.data.materials: o.data.materials.append(m)
+        out.append(o)
+    bpy.data.objects.remove(ob, do_unlink=True)
+    return out
 
 def surface_z(ob, x, y, z_from=50.0):
     """game z where a ray going backwards (-z) from (x, y, z_from) first hits the object's surface"""

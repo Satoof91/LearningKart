@@ -45,7 +45,7 @@ paint(head, lambda p, n: mix(skin, skind, smooth(0.7, 1.0, n.y) * 0.2))
 tusks = []
 for s in (1, -1):
     tk = Blob('tusk', res=0.025, **T)
-    tk.tube([(s * 0.42, HY - 0.62, HZ + 0.72), (s * 0.5, HY - 0.95, HZ + 1.0), (s * 0.44, HY - 1.02, HZ + 1.3)], 0.09, 0.05, segs=3)
+    tk.tube([(s * 0.36, HY - 0.6, HZ + 0.88), (s * 0.42, HY - 0.85, HZ + 1.05), (s * 0.38, HY - 0.9, HZ + 1.25)], 0.14, 0.09, segs=3)
     tu = tk.mesh(160); flat(tu, TUSK); tusks.append(tu)
 cheeks = [flat(uv_sphere('cheek', s * 0.66, HY - 0.25, HZ + 0.72, 0.16, 1, 0.6, 0.4, 10, 6), 0xff9eb5) for s in (1, -1)]
 head = join([head] + tusks + cheeks, 'head'); set_mat(head, M)
@@ -64,21 +64,21 @@ for s, nm in ((1, 'ear_L'), (-1, 'ear_R')):
     paint(ear, ear_col); set_mat(ear, M); pivot(ear, s * 0.82, ey, ez + 0.25); parent_keep(ear, head)
 
 # trunk: 6 nested segments (trunk_0 at the root ... trunk_5 at the tip), a gentle forward curl at the end
-segs = []; parent = head
 pts = [Vector((0, HY - 0.5, HZ + 0.95))]
-for k in range(6):
-    p = pts[-1]
-    nxt = p + Vector((0, -0.36 + max(0, k - 3) * 0.1, 0.07 + max(0, k - 3) * 0.07))
-    r = 0.3 - k * 0.028
-    sb = Blob('trunk_%d' % k, res=0.03, **T)
-    sb.capsule(tuple(p), tuple(nxt + (nxt - p) * 0.15), r)
-    if k == 5: sb.ellipsoid(nxt.x, nxt.y - 0.02, nxt.z + 0.03, r * 1.25, r * 0.85, r * 1.25)
-    sg = sb.mesh(170)
-    paint(sg, lambda q, n: mix(skin, skind, 0.12 + 0.18 * (0.5 + 0.5 * math.cos(q.y * 24))))   # soft wrinkles
-    set_mat(sg, M); pivot(sg, p.x, p.y, p.z); parent_keep(sg, parent); segs.append(sg); parent = sg; pts.append(nxt)
-
-eye_on('eye_L', head, 0.46, HY + 0.2, 0.25, yaw=0.32)
-eye_on('eye_R', head, -0.46, HY + 0.2, 0.25, yaw=-0.32)
+for k in range(6): pts.append(pts[-1] + Vector((0, -0.36 + max(0, k - 3) * 0.1, 0.07 + max(0, k - 3) * 0.07)))
+tb = Blob('trunk', res=0.03, **T)
+tb.chain([tuple(p) for p in pts], 0.2, 0.13)                       # one smooth tapered tube...
+tb.ellipsoid(pts[-1].x, pts[-1].y - 0.02, pts[-1].z + 0.03, 0.2, 0.15, 0.2)   # ...with a soft rounded tip
+trunk = tb.mesh(1000)
+crease = lambda q: sum(math.exp(-((q.y - yy) / 0.035) ** 2) for yy in (pts[2].y, pts[3].y + 0.02))
+set_mat(trunk, M)
+segs = split_chain(trunk, pts, ['trunk_%d' % k for k in range(6)])   # trunk_0 at the root ... trunk_5 at the tip
+parent = head
+for k, sg in enumerate(segs):
+    paint(sg, lambda q, n: mix(mix(skin, skind, 0.1 + 0.25 * crease(q)), belly, smooth(0.0, -0.6, n.z) * 0.35))
+    pivot(sg, pts[k].x, pts[k].y, pts[k].z); parent_keep(sg, parent); parent = sg
+eye_on('eye_L', head, 0.4, HY + 0.12, 0.33, yaw=0.28, sink=0.35)
+eye_on('eye_R', head, -0.4, HY + 0.12, 0.33, yaw=-0.28, sink=0.35)
 
 t = Blob('tail', res=0.025, **T)
 t.tube([(0, BY + 0.55, -1.95), (0, BY + 0.05, -2.2), (0, BY - 0.6, -2.25)], 0.06, 0.05, segs=3)
