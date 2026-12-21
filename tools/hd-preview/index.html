@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearningKart HD lion</title>
+<meta name="claude:search" content="A 3D preview of an upgraded cartoon lion for a kids' kart racing game, standing in a sunny savanna meadow beside a race track. Spin the camera, switch between idle, happy and walking animations, tap the lion to make it jump, and compare it with the older lion. Bright, toy-like 3D scene with swaying grass, flowers and butterflies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b1b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff;font:16px/1.4 "Baloo Bhaijaan 2",system-ui,sans-serif;color:var(--ink)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+h1{margin:0;font-size:clamp(20px,4.6vw,34px);line-height:1.05;font-weight:800;color:#fff;text-shadow:0 2px 0 #c2410c,0 4px 14px rgba(0,0,0,.25)}
+header p{margin:4px 0 0;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);font-size:15px}
+nav{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:calc(100% - 24px)}
+button{font:800 17px/1 "Baloo Bhaijaan 2",system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:999px;color:#fff;cursor:pointer;
+  background:linear-gradient(#5cc8ff,#2f7de1);box-shadow:0 4px 0 #1b4f91,0 8px 16px rgba(0,0,0,.2);transition:transform .08s}
+button[aria-pressed=true]{background:linear-gradient(#ffb703,#fb8500);box-shadow:0 4px 0 #b45309,0 8px 16px rgba(0,0,0,.2)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #1b4f91}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#cmp{background:linear-gradient(#ff8fab,#ff4d6d);box-shadow:0 4px 0 #a3153a,0 8px 16px rgba(0,0,0,.2)}
+#cmp[aria-pressed=true]{background:linear-gradient(#6ee787,#22a845);box-shadow:0 4px 0 #137033,0 8px 16px rgba(0,0,0,.2)}
+.tag{position:fixed;left:0;top:0;padding:4px 12px;border-radius:999px;background:#fff;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+#tag-new{color:#15803d}#tag-old{color:#9a3412}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#5fb4ff,#d9f1ff);color:#fff;font-weight:800;font-size:24px;transition:opacity .5s}
+.ready #load{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><div><h1>The new lion</h1><p>Drag to spin · tap the lion</p></div></header>
+<div id="labels" hidden><span class="tag" id="tag-new">New</span><span class="tag" id="tag-old">Now in the game</span></div>
+<nav>
+  <button data-mode="idle" aria-pressed="true">Idle</button>
+  <button data-mode="happy" aria-pressed="false">Happy</button>
+  <button data-mode="walk" aria-pressed="false">Walk</button>
+  <button id="cmp" aria-pressed="false">Compare</button>
+</nav>
+<div id="load">Building the zoo…</div>
+<script src="preview.js"></script>
+</body>
+</html>
