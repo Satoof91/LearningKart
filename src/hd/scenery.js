@@ -3,33 +3,35 @@
 // Built entirely in code. Call scenery.update(t, dt) every frame.
 import * as THREE from 'three';
 import { TAU, smooth, clamp, clean, deform, paint, ellipsoid, lathe, col, mix, add, group, solid } from './kit.js';
+import { sculpt, sdEllipsoid, sdBox, smin } from './sdf.js';
+import { furMaterial, addFur } from './fur.js';
 
 const rng = seed => { let a = seed | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const noise = (x, z) => Math.sin(x * 0.11 + Math.sin(z * 0.07) * 2) * 0.5 + Math.sin(z * 0.13 + x * 0.05) * 0.35 + Math.sin((x + z) * 0.31) * 0.15;
 
-export const SUN_DIR = new THREE.Vector3(0.55, 0.62, 0.55).normalize();
-const HORIZON = col(0xd9f1ff);
+export const SUN_DIR = new THREE.Vector3(0.6, 0.42, 0.55).normalize();
+const HORIZON = col(0xd8ecf5);
 
 export function setupLights(scene, renderer) {
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  scene.fog = new THREE.Fog(HORIZON, 45, 150);
-  scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x7a9a45, 0.85));
-  const sun = new THREE.DirectionalLight(0xfff0d6, 2.8);
+  scene.fog = new THREE.Fog(HORIZON, 70, 220);
+  scene.add(new THREE.HemisphereLight(0xb5dcff, 0x8a7a3a, 0.8));
+  const sun = new THREE.DirectionalLight(0xffd49a, 3.4);
   sun.position.copy(SUN_DIR).multiplyScalar(30);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 80 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
   scene.add(sun);
-  const rim = new THREE.DirectionalLight(0xbfe0ff, 1.3); rim.position.set(-10, 7, -14); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xffe2b0, 1.6); rim.position.set(-10, 7, -14); scene.add(rim);
   return { sun, rim };
 }
 
 function sky(scene) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: col(0x3d9df0) }, mid: { value: col(0x8fd0ff) }, hor: { value: HORIZON }, sun: { value: SUN_DIR } },
+    uniforms: { top: { value: col(0x1f78d6) }, mid: { value: col(0x5fb0ee) }, hor: { value: HORIZON }, sun: { value: SUN_DIR } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }',
     fragmentShader: `uniform vec3 top, mid, hor, sun; varying vec3 vD;
       void main(){ float h = vD.y; vec3 c = mix(hor, mid, smoothstep(0.0, 0.25, h)); c = mix(c, top, smoothstep(0.25, 0.9, h));
@@ -74,7 +76,7 @@ function ground(scene) {
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); p.setY(i, smooth(30, 90, r) * (noise(x, z) * 4 + 3)); }
   g.computeVertexNormals();
-  const a = col(0x6fb545), b = col(0x9acb55), dry = col(0xd2c46e);
+  const a = col(0x3f8f2a), b = col(0x7cbf3c), dry = col(0xb9a84a);
   paint(g, (v, n, c) => { const k = noise(v.x * 1.7, v.z * 1.7); mix(a, b, k * 0.5 + 0.5, c); c.lerp(dry, smooth(0.45, 0.9, noise(v.z * 0.8 + 40, v.x * 0.8)) * 0.5); });
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); m.receiveShadow = true; scene.add(m);
 }
@@ -147,6 +149,29 @@ function acacia(parent, x, z, s, r) {
   }
   return g;
 }
+// Round storybook tree: curvy trunk and a lumpy canopy covered in leaf "fur".
+let LEAF = null, CANOPY = null, HEDGE = null;
+function leafMat() { return LEAF || (LEAF = furMaterial({ shells: 9, length: 0.42, density: 4.2, droop: 0.15, clump: 0.9, tip: 1.45, root: 0.45, rough: 0.8, wind: 0.6 })); }
+function roundTree(parent, x, z, s, r) {
+  const g = group(parent, x, 0, z); g.scale.setScalar(s); g.rotation.y = r() * TAU;
+  const bark = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 1 });
+  add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0.25, 1.6, 0.1], [-0.1, 3.2, 0]].map(a => new THREE.Vector3(...a))), 16, 0.3, 8), bark);
+  if (!CANOPY) {
+    CANOPY = sculpt(p => { let d = sdEllipsoid(p, [0, 0, 0], [2.2, 1.9, 2.2]); for (const [cx, cy, cz, rr] of [[1.4, 0.5, 0.3, 1.2], [-1.3, 0.3, -0.5, 1.3], [0.2, 1.2, -1.1, 1.1], [-0.3, -0.7, 1.4, 1.1], [0.6, 1.5, 0.9, 0.9]]) d = smin(d, sdEllipsoid(p, [cx, cy, cz], [rr, rr, rr]), 0.6); return d; }, [0, 0.3, 0], 3.4, 30);
+    paint(CANOPY, (v, n, c) => mix(col(0x2e7a2c), col(0x9ed04c), smooth(-0.6, 0.9, n.y * 0.7 + n.x * 0.3), c));
+  }
+  addFur(add(g, CANOPY, null, 0, 4.6, 0), leafMat());
+  return g;
+}
+function hedges(scene, curve) {
+  if (!HEDGE) { HEDGE = sculpt(p => sdBox(p, [0, 0.75, 0], [0.75, 0.75, 1.6], 0.45), [0, 0.75, 0], 1.9, 30); paint(HEDGE, (v, n, c) => mix(col(0x2f7a2e), col(0x8cc84a), smooth(-0.5, 1, n.y * 0.8 + 0.2), c)); }
+  const m = leafMat(), root = group(scene);
+  for (let i = 0; i < 46; i++) {
+    const u = i / 46, p = curve.getPointAt(u), t = curve.getTangentAt(u), sd = new THREE.Vector3(-t.z, 0, t.x).normalize();
+    const h = add(root, HEDGE, null, p.x - sd.x * 6.3, 0, p.z - sd.z * 6.3); h.rotation.y = Math.atan2(t.x, t.z); h.scale.set(1, 1, 1.05);
+    addFur(h, m);
+  }
+}
 function bush(parent, x, z, s, r) {
   const g = group(parent, x, 0, z); g.scale.setScalar(s);
   const a = col(0x3d8b37), b = col(0x9bd35a);
@@ -201,7 +226,9 @@ export function buildScenery(scene, opts = {}) {
   const avoid = (x, z) => distToCurve(pts, x, z) < 5 || Math.hypot(x, z) < clear;
   grass(scene, U, avoid); flowers(scene, avoid);
   const r = rng(21), props = group(scene);
-  for (const [x, z, s] of [[-22, -28, 1.2], [18, -30, 1.4], [42, -36, 1.1], [-46, -24, 1.3], [-14, 22, 1.0], [30, 18, 1.15]]) acacia(props, x, z, s, r);
+  for (const [x, z, s] of [[-46, -34, 1.3], [44, -40, 1.1]]) acacia(props, x, z, s, r);
+  for (const [x, z, s] of [[-17, -19, 1.1], [-6, -22, 1.3], [9, -21, 1.15], [22, -26, 1.3], [-30, -18, 1.2], [36, -24, 1.0], [-16, 16, 0.9], [18, 14, 1.0]]) roundTree(props, x, z, s, r);
+  hedges(scene, curve);
   for (const [x, z, s] of [[-9, 4, 1], [8.5, 3, 0.9], [-15, 12, 1.3], [16, 10, 1.1], [-6, -18, 1.2], [5, -17, 1], [24, -4, 1.2], [-26, 2, 1.4]]) bush(props, x, z, s, r);
   for (const [x, z, s] of [[-5.5, 2.2, 0.7], [6, 5.5, 0.55], [-12, 7, 1.2], [11, -2.5, 0.8], [-3, -15, 1.1]]) rock(props, x, z, s, r);
   const cl = clouds(scene, r), bf = butterflies(scene);
