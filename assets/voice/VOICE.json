@@ -33,7 +33,14 @@
   "mul-line-ar-j2": "takes-fix6\\cut/mul-line-ar-j2__A_30014-30064-30130.wav",
   "mul-line-ar-j5": "takes-fix6\\cut/mul-line-ar-j5__A_30366-30397-30127.wav",
   "num-ar-13": "takes-fix4\\cut/num-ar-13__dd1.0_t0.3_9470.wav",
-  "num-ar-3": "takes-fix3/num-ar-3__haa__4.wav"
+  "num-ar-3": "takes-fix3/num-ar-3__haa__4.wav",
+  "menu-letter": "takes-menu/cut/menu-letter__dd0.0_t0.60_40012.wav",
+  "menu-number": "takes-menu/cut/menu-number__dd0.0_t0.60_40010.wav",
+  "menu-garage": "takes-menu/cut/menu-garage__dd0.0_t0.30_40003.wav",
+  "menu-stickers": "takes-menu/cut/menu-stickers__dd0.0_t0.30_40003.wav",
+  "menu-steer": "takes-menu/cut/menu-steer__dd0.5_t0.30_40018.wav",
+  "menu-word": "takes-menu2/cut/menu-word__p3_dd+0.0_t0.80_53031.wav",
+  "menu-gift": "takes-menu2/cut/menu-gift__p0_dd-0.3_t0.80_50015.wav"
  },
  "kept_from_game": [],
  "english_voice_ids_without_en_prefix": "num-en-*, mul-line-en-*, math-lesson-en-* are English and are not Tala",
