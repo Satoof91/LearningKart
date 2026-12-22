@@ -41,9 +41,9 @@
   "menu-steer": "takes-menu/cut/menu-steer__dd0.5_t0.30_40018.wav",
   "menu-word": "takes-menu2/cut/menu-word__p3_dd+0.0_t0.80_53031.wav",
   "menu-gift": "takes-menu2/cut/menu-gift__p0_dd-0.3_t0.80_50015.wav",
-  "haraka-01-ki": "takes-fix7/cut/haraka-01-ki__p3_dd+0.3_t0.35_73132.wav",
+  "haraka-01-ki": "takes-fix7/cut/haraka-01-ki__p1_dd+0.0_t0.35_71048.wav",
   "haraka-28-da": "takes-fix7/cut/haraka-28-da__r4p5_dd+0.9_t0.95_104109_cut.wav",
-  "word-17-onset": "takes-fix7/cut/word-17-onset__r2p5_dd+0.3_t0.65_100451.wav"
+  "word-17-onset": "takes-fix7/cut/word-17-onset__r5p12_dd+0.3_t0.80_128040_k18.wav"
  },
  "kept_from_game": [],
  "english_voice_ids_without_en_prefix": "num-en-*, mul-line-en-*, math-lesson-en-* are English and are not Tala",
