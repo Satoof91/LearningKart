@@ -3,6 +3,7 @@
 // Ids are shared between the Arabic and English words (كوب / CUP -> 'cup').
 import * as THREE from 'three';
 import { toon } from './animals.js';
+import { outlineAll } from './toon.js';
 
 const TAU = Math.PI * 2;
 const G = {
@@ -397,8 +398,8 @@ export const THING_IDS = Object.keys(B);
 const BUILT = Object.fromEntries(THING_IDS.map(id => [id, wrap(id, B[id], FLOAT[id] ? { float: FLOAT[id] } : {})]));
 export function makeThing(id) {
   const f = BUILT[id]; if (!f) throw new Error('unknown thing ' + id);
-  const a = f();
-  a.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+  const a = f(); outlineAll(a.root, 0.02, 0.06);
+  a.root.traverse(o => { if (o.isMesh) { o.castShadow = !o.userData.ink; o.receiveShadow = false; } });
   // floating things report the height of their top so cameras frame them
   if (FLOAT[id]) a.height += FLOAT[id] - 1;
   return a;

@@ -805,6 +805,11 @@ function drawCard() {
     drawWord(g, C.word, cx, 350, 110, '#2b1b6b', null);
   }
 }
+// the map's little trees: puffs with a light top and an ink line, like the trees on the road
+const MAP_TREE = (() => {
+  const P = [[50, 34, 26], [28, 52, 21], [72, 52, 21], [50, 58, 22]], c = (k, dx, dy, a) => P.map(([x, y, r]) => `<circle cx="${x + dx}" cy="${y + dy}" r="${r * k}" ${a}/>`).join('');
+  return `<svg viewBox="0 0 100 124"><path d="M43 74h14l2 34 8 12H33l8-12z" fill="#9a6238" stroke="#2a1a1e" stroke-width="4" stroke-linejoin="round"/>${c(1, 0, 0, 'stroke="#2a1a1e" stroke-width="7"')}<g fill="var(--c)">${c(1, 0, 0, '')}</g><g fill="#fff8a0" opacity=".32">${c(0.72, -4, -5, '')}</g></svg>`;
+})();
 function celebrate() {
   const C = cur();
   S.mode = 'celebrate'; S.modeT = 0; S.countQ = null;
@@ -1110,7 +1115,7 @@ function renderMap() {
   const firstOpen = idx.findIndex(i => !isRev(i) && !arr[i]);
   const doneUntil = firstOpen < 0 ? pts.length - 1 : firstOpen;
   $('trail').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  $('trail').innerHTML = `<path d="${dstr}" fill="none" stroke="#f3e2b3" stroke-width="${H * 0.11}" stroke-linecap="round"/><path d="${dstr}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="14 16" stroke-linecap="round" opacity=".9"/>`;
+  $('trail').innerHTML = `<path d="${dstr}" fill="none" stroke="#2a1a1e" stroke-width="${H * 0.11 + 7}" stroke-linecap="round"/><path d="${dstr}" fill="none" stroke="#f3e2b3" stroke-width="${H * 0.11}" stroke-linecap="round"/><path d="${dstr}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="14 16" stroke-linecap="round" opacity=".9"/>`;
   // decorations
   const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   for (let i = 0; i < Math.max(6, idx.length) * 2.2; i++) {
@@ -1118,7 +1123,7 @@ function renderMap() {
     const x = rnd() * W, y = H * (top ? 0.1 + rnd() * 0.08 : 0.86 + rnd() * 0.1);
     const el = document.createElement('div'); el.className = 'deco tree';
     const s = 26 + rnd() * 34; el.style.cssText = `left:${x}px;top:${y - s}px;--s:${s}px;--c:${['#3fae4a', '#2f9e44', '#58c25a', '#7bd36a'][(rnd() * 4) | 0]}`;
-    el.innerHTML = '<div class="top"></div><div class="trunk"></div>'; wEl.appendChild(el);
+    el.innerHTML = MAP_TREE; wEl.appendChild(el);
   }
   // nodes
   let currentEl = null;
@@ -1651,7 +1656,7 @@ function setKart() {
   if (look.pilot && metAnimals().includes(look.pilot)) {
     try {
       const a = makeAnimal(look.pilot);
-      a.root.scale.multiplyScalar(1.55 / Math.max(0.5, a.height)); a.root.rotation.y = 0;
+      a.root.scale.multiplyScalar(1.85 / Math.max(0.5, a.height)); a.root.rotation.y = 0;
       kart.pilot.add(a.root); kart.pilotAnimal = a;
     } catch (e) { /* unknown animal: ride alone */ }
   }
@@ -2091,8 +2096,12 @@ function frame(now) {
 
   // animals: animate the ones near the camera
   const cp = camera.position;
+  // outlines are thinner than a pixel far away: skip them there
+  for (const m of ZOO.lines) { const s = m.geometry.boundingSphere; m.visible = s.center.distanceTo(cp) - s.radius < 100; }
   for (const h of S.slotHabs) if (h && h.group.visible) {
-    const near = h.group.position.distanceToSquared(cp) < 170 * 170;
+    const near = h.group.position.distanceToSquared(cp) < 130 * 130;
+    const line = h.group.position.distanceToSquared(cp) < 100 * 100;
+    if (h.line !== line) { h.line = line; h.group.traverse(o => { if (o.userData.ink) o.visible = line; }); }
     for (const a of h.animals) { a.root.visible = near; if (near) a.update(S.t, 'idle', dt); }
   }
   if (S.stage) {

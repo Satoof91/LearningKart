@@ -10,16 +10,16 @@ const wash = '<rect width="1600" height="900" fill="#fff" opacity=".22"/>';
 
 function house(x, w, h, wall, roof) {
   const y = 640 - h;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}" rx="6"/>
+  return `<g stroke="#2a1a1e" stroke-width="4" stroke-linejoin="round"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}" rx="6"/>
 <path d="M${x - 14} ${y + 4} L${x + w / 2} ${y - h * 0.55} L${x + w + 14} ${y + 4}Z" fill="${roof}"/>
 <rect x="${x + w * 0.38}" y="${640 - h * 0.45}" width="${w * 0.24}" height="${h * 0.45}" fill="#8a5a33" rx="4"/>
-<rect x="${x + w * 0.1}" y="${y + h * 0.18}" width="${w * 0.2}" height="${w * 0.2}" fill="#e3f6ff" stroke="#fff" stroke-width="4"/>
-<rect x="${x + w * 0.7}" y="${y + h * 0.18}" width="${w * 0.2}" height="${w * 0.2}" fill="#e3f6ff" stroke="#fff" stroke-width="4"/>`;
+<rect x="${x + w * 0.1}" y="${y + h * 0.18}" width="${w * 0.2}" height="${w * 0.2}" fill="#e3f6ff"/>
+<rect x="${x + w * 0.7}" y="${y + h * 0.18}" width="${w * 0.2}" height="${w * 0.2}" fill="#e3f6ff"/></g>`;
 }
 function tree(x, s) {
-  return `<rect x="${x - 10 * s}" y="${640 - 90 * s}" width="${20 * s}" height="${90 * s}" fill="#8a5a33" rx="5"/>
+  return `<g stroke="#2a1a1e" stroke-width="4" stroke-linejoin="round"><rect x="${x - 10 * s}" y="${640 - 90 * s}" width="${20 * s}" height="${90 * s}" fill="#8a5a33" rx="5"/>
 <circle cx="${x}" cy="${640 - 120 * s}" r="${62 * s}" fill="#58b84f"/><circle cx="${x - 45 * s}" cy="${640 - 95 * s}" r="${40 * s}" fill="#4caf50"/><circle cx="${x + 45 * s}" cy="${640 - 95 * s}" r="${40 * s}" fill="#4caf50"/>
-<g fill="#ff4d4d"><circle cx="${x - 30 * s}" cy="${640 - 130 * s}" r="${9 * s}"/><circle cx="${x + 20 * s}" cy="${640 - 150 * s}" r="${9 * s}"/><circle cx="${x + 35 * s}" cy="${640 - 100 * s}" r="${9 * s}"/><circle cx="${x - 10 * s}" cy="${640 - 100 * s}" r="${9 * s}"/><circle cx="${x - 55 * s}" cy="${640 - 90 * s}" r="${8 * s}"/></g>`;
+<g fill="#ff4d4d"><circle cx="${x - 30 * s}" cy="${640 - 130 * s}" r="${9 * s}"/><circle cx="${x + 20 * s}" cy="${640 - 150 * s}" r="${9 * s}"/><circle cx="${x + 35 * s}" cy="${640 - 100 * s}" r="${9 * s}"/><circle cx="${x - 10 * s}" cy="${640 - 100 * s}" r="${9 * s}"/><circle cx="${x - 55 * s}" cy="${640 - 90 * s}" r="${8 * s}"/></g></g>`;
 }
 const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">${sky}${body}${wash}</svg>`;
 

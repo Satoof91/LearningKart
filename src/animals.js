@@ -1,32 +1,12 @@
 // Low-poly cartoon animals built from primitives (no external models, fully offline).
 // Every animal faces +Z, stands on y = 0 and exposes update(t, mode) with mode 'idle' | 'happy'.
 import * as THREE from 'three';
+import { cel, outlineAll } from './toon.js';
 
 const TAU = Math.PI * 2;
 
 // ---------- materials / geometry caches ----------
-let GRAD = null;
-function gradMap() {
-  if (GRAD) return GRAD;
-  GRAD = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
-  GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true;
-  return GRAD;
-}
-const MATS = new Map();
-export function toon(color, map) {
-  const key = color + '|' + (map ? map.uuid : '');
-  let m = MATS.get(key);
-  if (!m) { m = new THREE.MeshToonMaterial({ color, gradientMap: gradMap(), map: map || null }); MATS.set(key, m); }
-  return m;
-}
-// the same cartoon shading for materials that come from model files (map / vertex colours kept)
-const MATS_EXT = new Map();
-export function toonFrom(color, map, vertexColors) {
-  const key = (color ? color.getHexString() : 'fff') + '|' + (map ? map.uuid : '') + '|' + (vertexColors ? 1 : 0);
-  let m = MATS_EXT.get(key);
-  if (!m) { m = new THREE.MeshToonMaterial({ color: color ? color.clone() : 0xffffff, gradientMap: gradMap(), map: map || null, vertexColors: !!vertexColors }); MATS_EXT.set(key, m); }
-  return m;
-}
+export const toon = (color, map) => cel(color, { map: map || null });
 const BASIC = new Map();
 const basic = c => { let m = BASIC.get(c); if (!m) { m = new THREE.MeshBasicMaterial({ color: c }); BASIC.set(c, m); } return m; };
 
@@ -648,8 +628,9 @@ export function setModelFactory(fn) { modelFactory = fn; }
 export function makeAnimal(id) {
   const b = BUILDERS[id];
   if (!b) throw new Error('unknown animal ' + id);
-  const a = (modelFactory && modelFactory(id)) || b();
-  const sc = SCALE[id] || 1; a.root.scale.setScalar(sc); a.height *= sc;
-  a.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+  const made = modelFactory && modelFactory(id), a = made || b();
+  if (!made) outlineAll(a.root, 0.02, 0.06);
+  const sc = made ? 1 : SCALE[id] || 1; a.root.scale.setScalar(sc); a.height *= sc;
+  a.root.traverse(o => { if (o.isMesh) { o.castShadow = !o.userData.ink; o.receiveShadow = false; } });
   return a;
 }
