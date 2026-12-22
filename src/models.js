@@ -8,8 +8,8 @@ import { cel, outline } from './toon.js';
 
 const TPL = new Map();
 // how tall each friend is in the game (the models are all drawn at the same size)
-const TALL = { giraffe: 6, elephant: 5.4, camel: 5.2, horse: 5, llama: 5, reindeer: 5, deer: 4.9, kangaroo: 4.9, rhino: 4.8, bear: 4.8, lion: 4.7, gazelle: 4.6, tiger: 4.5, wolf: 4.4, peacock: 4.4, goat: 4.2, chimp: 4.2, crocodile: 4.2, fox: 4.1, monkey: 4.1, sheep: 4, turtle: 3.7, falcon: 3.6, hoopoe: 3.8, duck: 3.3, frog: 3.3, dove: 3.2, sparrow: 3.1 };
-const KIND = { duck: 'bird', sparrow: 'bird', dove: 'bird', falcon: 'bird', hoopoe: 'bird', peacock: 'bird', frog: 'hopper', kangaroo: 'hopper' };
+const TALL = { giraffe: 6, elephant: 5.4, camel: 5.2, horse: 5, llama: 5, reindeer: 5, deer: 4.9, kangaroo: 4.9, rhino: 4.8, bear: 4.8, lion: 4.7, gazelle: 4.6, tiger: 4.5, wolf: 4.4, peacock: 4.4, goat: 4.2, chimp: 4.2, crocodile: 4.2, fox: 4.1, monkey: 4.1, sheep: 4, turtle: 3.7, falcon: 3.6, hoopoe: 3.8, duck: 3.3, frog: 3.3, dove: 3.2, sparrow: 3.1, unicorn: 5.3, zebra: 5, ox: 4.9, yak: 4.9, jaguar: 4.4, vulture: 4.1, dog: 4, pig: 4, iguana: 3.9, cat: 3.8, owl: 3.7, hen: 3.6, quail: 3.5, newt: 3.4 };
+const KIND = { duck: 'bird', sparrow: 'bird', dove: 'bird', falcon: 'bird', hoopoe: 'bird', peacock: 'bird', owl: 'bird', quail: 'bird', vulture: 'bird', hen: 'bird', frog: 'hopper', kangaroo: 'hopper' };
 
 function bytes(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
 function parse(buf) {

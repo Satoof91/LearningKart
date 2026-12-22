@@ -5,7 +5,7 @@
 import bpy, sys, os, re, math, numpy as np
 from mathutils import Vector, Matrix
 argv = sys.argv[sys.argv.index('--') + 1:]; OUT = argv[0]; SIZE = 1024
-TRIS = dict(body=2600, head=4200, tail=500, ear=260, wing=420, trunk=600, eye=130); TAILS = dict(peacock=4200, fox=700, wolf=700); HEADS = dict(lion=7600, tiger=5400, fox=5000, wolf=5400, sheep=5000, llama=5000)
+TRIS = dict(body=2600, head=4200, tail=500, ear=260, wing=420, trunk=600, eye=130); TAILS = dict(peacock=4200, fox=700, wolf=700); HEADS = dict(lion=7600, tiger=5400, fox=5000, wolf=5400, sheep=5000, llama=5000, unicorn=6000, yak=6000, zebra=5200, jaguar=4600, iguana=4600); BODIES = dict(yak=6000, unicorn=3400, zebra=3400)
 def group(n):
     b = re.sub(r'\.\d+$', '', n); side = 1 if n.endswith('.001') else 0
     if b == 'Eye': return 'eye_%d' % side
@@ -64,13 +64,13 @@ def run(aid, path):
     if aid == 'peacock':                # the eye spots are baked onto the fan
         for o in [o for o in parts['tail'] if o.name.startswith('TailSpots')]: parts['tail'].remove(o); bpy.data.objects.remove(o)
     for g, objs in parts.items():
-        want = TAILS.get(aid) if g == 'tail' and aid in TAILS else HEADS[aid] if g == 'head' and aid in HEADS else TRIS[g.split('_')[0]]; tot = sum(len(o.data.polygons) ** .5 * (6 if re.match('Head$|Body$|HeadWool|Wool|Shell|ManeForm', o.name.split('.')[0]) else 1) for o in objs)
+        want = TAILS.get(aid) if g == 'tail' and aid in TAILS else BODIES[aid] if g == 'body' and aid in BODIES else HEADS[aid] if g == 'head' and aid in HEADS else TRIS[g.split('_')[0]]; tot = sum(len(o.data.polygons) ** .5 * (6 if re.match('Head$|Body$|HeadWool|Wool|Shell|ManeForm', o.name.split('.')[0]) else 1) for o in objs)
         for o in objs:
             base = o.name.split('.')[0]; k = 6 if re.match('Head$|Body$|HeadWool|Wool|Shell|ManeForm', base) else 1
             n = max(60, want * len(o.data.polygons) ** .5 * k / tot); tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
             if base in ('Smile', 'Whiskers', 'Lashes'): n = max(n, 200)
             if tris > n: simplify(o, n, tris, base)
-            for a in [a for a in o.data.attributes if a.name in ('Col', 'bk')]: o.data.attributes.remove(a)
+            for a in [a for a in o.data.attributes if a.name in ('Col', 'bk', 'spc', 'spr')]: o.data.attributes.remove(a)
             while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
             unwrap(o, base)
         only(objs); 

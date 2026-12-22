@@ -6,7 +6,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
   await p.evaluate(() => {
     const L = window.__lk; for (let i = 0; i < 28; i++) L.Store.data.letters[i] = 3; L.Store.data.look.pilot = 'fox'; L.setKart(); L.S.noAdapt = true;
     window.__type = ['video/mp4;codecs=avc1.4d0028', 'video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
-    window.__rec = new MediaRecorder(L.renderer.domElement.captureStream(30), { mimeType: window.__type, videoBitsPerSecond: 5e6 }); window.__ch = []; __rec.ondataavailable = e => __ch.push(e.data); __rec.start(); __rec.pause();
+    window.__rec = new MediaRecorder(L.renderer.domElement.captureStream(30), { mimeType: window.__type, videoBitsPerSecond: 2.2e6 }); window.__ch = []; __rec.ondataavailable = e => __ch.push(e.data); __rec.start(); __rec.pause();
   });
   let first = true;
   for (const l of [0, 19, 24]) {

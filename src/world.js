@@ -399,7 +399,8 @@ export function makeHabitat(biomeName, animalIds, sign, opts = {}) {
     const name = props[k % props.length]; const f = BIOME_PROP[name];
     if (!f) continue;
     const a = Math.PI * (0.55 + r() * 0.9), d = R * (0.45 + r() * 0.42);
-    const x = Math.sin(a) * d, z = Math.cos(a) * d;
+    let x = Math.sin(a) * d; const z = Math.cos(a) * d;
+    if (sign && opts.signBack && Math.abs(x + R * 0.45) < 5 && z > -R * 0.62) x = -x; // keep the name sign in view
     if (name === 'pine' && biomeName === 'snow') PROPS.snowPine(b, x, z, 0.75 + r() * 0.3);
     else f(b, x, z, ['acacia', 'pine', 'palm', 'round'].includes(name) ? 0.75 + r() * 0.3 : 0.8 + r() * 0.5);
   }
