@@ -239,7 +239,7 @@ console.log = (...a) => { if (a.some(x => typeof x === 'string' && /WRONG$/.test
   }
   // the vowel chips: English and Arabic letter worlds
   const vchips = await p.evaluate(() => { const L = window.__lk, c = () => [...document.querySelectorAll('#chips .chip .cl')].length; L.toMap('enletter'); const en = c(); L.toMap('letter'); return { en, ar: c() }; });
-  console.log('vowel chips', JSON.stringify(vchips), vchips.en === 3 && vchips.ar === 4 ? 'OK' : 'CHIPS WRONG');
+  console.log('vowel chips', JSON.stringify(vchips), vchips.en === 4 && vchips.ar === 5 ? 'OK' : 'CHIPS WRONG');
   // multiplication («الضرب»): the twenty levels in Arabic, some in English (a table level plays its lesson first).
   // One wrong tap, then the right answers; the missed question comes back once (6 rounds, 9 in the hero level);
   // every spoken line must be a recorded clip
