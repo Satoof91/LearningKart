@@ -516,7 +516,7 @@ function hitPickup(p) {
     else Voice.say([C.name, praise(), askNext(p)], { gap: 300 });
     p.pop = 0;
   } else if (p.kind === 'wrong') {
-    S.wrong++; S.wobble = 0.6; S.recentWrong = true;
+    S.wrong++; S.wobble = 0.6; S.recentWrong = true; S.missStreak++; // wrong picks lead to help too, not only missed letters
     if (p.pair) p.pair.handled = true; // its target will pass behind the kart: already counted as this mistake
     const T0 = p.pair && p.pair.letter ? p.pair.letter : C;
     addMissNow();
@@ -527,6 +527,7 @@ function hitPickup(p) {
     // word mode: the letter still missing (this pair's target is about to be passed, not yet counted as missed)
     const want = isWord() ? nextLetter() : isHaraka() ? sylAt(0) : nx && nx.letter ? nx.letter : T0;
     if (nx) nx.asked = true;
+    if (S.missStreak >= 3 && nx !== p.pair) assistPair(nx);
     S.askedCh = want.ch; S.askedT = S.t;
     if (isHaraka()) retarget(); // the marks on the road get their colours back straight away
     // harakat: spell what was picked («بَاءْ، كَسْرَة، بِ»), then ask for the wanted one
@@ -539,7 +540,10 @@ function hitPickup(p) {
     Sound.collect(n); haptic('tick'); confetti.burst(wp, 20, 6, [0xff3b3b, 0xffd60a, 0x51cf66, 0xffffff], 0.45);
     flyToSlot(wp, `<span style="font-size:.8em">${TR.digits(n + 1)}</span>`, n, '#ff4d4d');
     const num = TR.numbers[n + 1] ? TR.numbers[n + 1].say : '';
-    if (S.collected >= S.need) { S.quiz = 'ask'; setChip(TR.lang === 'ar' ? '؟' : '?', 'var(--org)'); pingChip(); Voice.say([num, digitAsk()], { gap: 600 }); }
+    if (S.collected >= S.need) {
+      // apples still on the road go away: one more pick would count past the number being taught
+      for (const q of S.pickups) if (q.kind === 'apple' && q !== p && q.alive) { q.alive = false; q.pop = 0; }
+      S.quiz = 'ask'; setChip(TR.lang === 'ar' ? '؟' : '?', 'var(--org)'); pingChip(); Voice.say([num, digitAsk()], { gap: 600 }); }
     else Voice.say(num);
     p.pop = 0;
   } else if (p.kind === 'digit') {
