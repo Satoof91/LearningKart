@@ -7,6 +7,7 @@ import { makeFriend } from './friends.js';
 import { BIOMES } from './data.js';
 import { canvasTexture, signTexture, bubbleTexture, FONT } from './text.js';
 import { arDigits } from './data.js';
+import { buildSky, buildHills, buildClouds } from './sky.js';
 
 const TAU = Math.PI * 2;
 const V3 = THREE.Vector3;
@@ -71,6 +72,10 @@ const G = {
   // one tier of a pine: a bell with a wavy hem
   tier: bend(lathe([[0, 0.02], [0.55, 0.0], [1, -0.02], [0.92, 0.16], [0.6, 0.48], [0.3, 0.8], [0.09, 0.98], [0, 1]], 20), (x, y, z) => { const r = Math.hypot(x, z), a = Math.atan2(z, x), k = Math.max(0, r - 0.5) * 2; const f = 1 + 0.09 * k * Math.cos(a * 5); return [x * f, y - 0.09 * k * Math.cos(a * 5), z * f]; }),
   leaf: bend(new THREE.SphereGeometry(1, 10, 6), (x, y, z) => { const u = (x + 1) / 2, w = Math.sin(Math.PI * Math.pow(u, 0.7)); return [x + 1, y * 0.17 + 0.30 * Math.sin(u * 2.2) - 1.15 * u * u, z * 0.42 * (0.35 + 0.65 * w)]; }),
+  // cheap shapes for the flowers and the flag strings
+  blade: new THREE.ConeGeometry(1, 1, 4, 1, true).translate(0, 0.5, 0), stem: new THREE.CylinderGeometry(1, 1, 1, 3, 1, true).translate(0, 0.5, 0),
+  daisy: bend(new THREE.ConeGeometry(1, 0.3, 15, 1, true), (x, y, z) => { const k = Math.round(Math.atan2(x, z) / Math.PI * 7.5 + 15) % 3 ? 1 : 0.55; return [x * k, y, z * k]; }),
+  flag: new THREE.CylinderGeometry(1, 0.02, 1, 3).rotateY(Math.PI / 2).scale(1, 1, 0.12).translate(0, -0.5, 0),
   hill: lathe([[1, 0], [0.93, 0.16], [0.78, 0.42], [0.56, 0.72], [0.3, 0.93], [0.1, 0.995], [0, 1]], 22)
 };
 const FAR = new Map([[G.ico, new THREE.SphereGeometry(1, 7, 5)], [G.sph, new THREE.SphereGeometry(1, 7, 5)], [G.trunk, lathe([[0.95, 0], [0.46, 0.3], [0.52, 1]], 5)],
@@ -129,6 +134,18 @@ export const PROPS = {
   mushroom(b, x, z, s = 1) { b.add(G.post, 0xfff3e0, x, 0, z, 0, 0, 0, 0.24 * s, 0.9 * s, 0.24 * s); b.add(G.sph, 0xf0504a, x, 0.85 * s, z, 0, 0, 0, 0.66 * s, 0.42 * s, 0.66 * s); for (let k = 0; k < 5; k++) b.dab(G.ico0, 0xfffaf2, x + Math.cos(k * 1.26 + 0.5) * 0.44 * s, 1.08 * s, z + Math.sin(k * 1.26 + 0.5) * 0.44 * s, 0, 0, 0, 0.13 * s, 0.1 * s, 0.13 * s); },
   hay(b, x, z, s = 1) { b.add(G.cyl, 0xf6ca58, x, 0.8 * s, z, 0, 0.4, Math.PI / 2, 0.8 * s, 1.6 * s, 0.8 * s); for (const e of [0.45, -0.45]) b.add(G.cyl, 0xd99a3a, x + e * Math.cos(0.4) * s, 0.8 * s, z - e * Math.sin(0.4) * s, 0, 0.4, Math.PI / 2, 0.83 * s, 0.12 * s, 0.83 * s); },
   flower(b, x, z, s = 1, col = 0xff6b9e) { b.dab(G.cyl6, 0x55a83a, x, 0.42 * s, z, 0, 0, 0, 0.055, 0.84 * s, 0.055); for (let k = 0; k < 5; k++) { const a = k * 1.2566 + x; b.add(G.ico0, col, x + Math.cos(a) * 0.23 * s, 0.9 * s, z + Math.sin(a) * 0.23 * s, 0, 0, 0, 0.2 * s, 0.13 * s, 0.2 * s); } b.dab(G.ico0, 0xffd43b, x, 0.98 * s, z, 0, 0, 0, 0.16 * s); },
+  // a clump of daisies in a tuft of leaves; few triangles, because there are hundreds along the road
+  clump(b, x, z, s = 1, col = 0xff6b9e) {
+    for (let k = 0; k < 3; k++) { const a = x + k * 2.1; b.dab(G.blade, k % 2 ? 0x4fa83c : 0x66bf48, x + Math.cos(a) * 0.3 * s, 0, z + Math.sin(a) * 0.3 * s, Math.sin(a) * 0.45, 0, -Math.cos(a) * 0.45, 0.3 * s, 0.85 * s, 0.3 * s); }
+    for (let k = 0; k < 4; k++) { const a = x * 3 + k * 1.9, d = k ? 0.68 * s : 0, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, h = (k ? 0.72 + (k % 2) * 0.22 : 1.12) * s, r = (k ? 0.36 : 0.46) * s; b.dab(G.stem, 0x4fa83c, X, 0, Z, 0, 0, 0, 0.06, h, 0.06); b.add(G.daisy, col, X, h, Z, 0.45, a, 0, r, r, r); b.dab(G.blade, col === 0xffd23f ? 0xff8a3d : 0xffd23f, X, h + 0.1 * r, Z + 0.1 * r, 0.45, a, 0, r * 0.42, r * 0.42, r * 0.42); }
+  },
+  // a little house in a mushroom; it faces the direction `ry`
+  house(b, x, z, s = 1, ry = 0, cap = 0xff5c7a) {
+    const put = (f, g, c, X, Y, Z, rx, sx, sy, sz, r2 = 0) => b[f](g, c, x + (X * Math.cos(ry) + Z * Math.sin(ry)) * s, Y * s, z + (Z * Math.cos(ry) - X * Math.sin(ry)) * s, rx, ry + r2, 0, sx * s, sy * s, sz * s);
+    shade0(b, x, z, 2.7 * s); put('add', G.trunk, 0xfff0d2, 0, 0, 0, 0, 2.3, 2.5, 2.3); put('add', G.sph, 0xffe0b0, 0, 2.25, 0, 0, 2.1, 0.35, 2.1); put('add', G.hill, cap, 0, 2.2, 0, 0, 2.75, 2.1, 2.75);
+    for (let k = 0; k < 9; k++) { const q = k * 2.4, e = [0.25, 0.62, 0.86][k % 3], n = 0.40 - (k % 3) * 0.04; put('dab', G.sph, 0xfff6e3, Math.sin(q) * e * 2.68, 2.2 + 2.1 * Math.pow(1 - e * e, 0.6), Math.cos(q) * e * 2.68, 0, n, n * 0.8, n); }
+    put('add', G.post, 0x9a6238, 0, 0, 1.12, 0, 0.55, 1.45, 0.24); put('dab', G.sph, 0xffd23f, 0.26, 0.72, 1.4, 0, 0.09, 0.09, 0.09); put('add', G.cyl, 0xe58a5a, -1.05, 3.8, -0.5, 0, 0.27, 1.3, 0.27);
+  },
   bush(b, x, z, s = 1, col = 0x4fb54a) { shade0(b, x, z, 1.9 * s); PROPS.crown(b, x, 0.75 * s, z, s, col, [[0, 0.15, 0, 1.1], [0.95, 0, 0.2, 0.8], [-0.95, 0, 0.15, 0.85], [0.1, 0, 0.75, 0.7]]); for (let k = 0; k < 4; k++) b.add(G.ico0, 0xff6b8b, x + Math.cos(k * 1.6 + x) * 0.98 * s, (1.0 + (k % 2) * 0.35) * s, z + Math.sin(k * 1.6 + x) * 0.98 * s, 0, 0, 0, 0.14 * s); },
   snowman(b, x, z, s = 1) { b.add(G.sph, 0xffffff, x, 0.9 * s, z, 0, 0, 0, 0.9 * s); b.add(G.sph, 0xffffff, x, 2.1 * s, z, 0, 0, 0, 0.65 * s); b.add(G.cone, 0xff922b, x, 2.1 * s, z + 0.8 * s, Math.PI / 2, 0, 0, 0.12 * s, 0.5 * s, 0.12 * s); for (const e of [1, -1]) b.dab(G.ico0, 0x1c1216, x + e * 0.24 * s, 2.28 * s, z + 0.6 * s, 0, 0, 0, 0.09 * s); b.add(G.cyl, 0xf0504a, x, 1.62 * s, z, 0, 0, 0, 0.6 * s, 0.22 * s, 0.6 * s); b.add(G.cyl, 0x4a4560, x, 2.68 * s, z, 0, 0, 0, 0.7 * s, 0.1 * s, 0.7 * s); b.add(G.cyl, 0x4a4560, x, 2.95 * s, z, 0, 0, 0, 0.45 * s, 0.55 * s, 0.45 * s); },
   birdhouse(b, x, z, s = 1) { b.add(G.post, 0x9a6238, x, 0, z, 0, 0, 0, 0.16, 3 * s, 0.16); b.add(G.box, 0xffc145, x, 3.3 * s, z, 0, 0, 0, 1.1 * s, 1.1 * s, 1 * s); b.dab(G.sph, 0x4a2a1a, x, 3.35 * s, z + 0.47 * s, 0, 0, 0, 0.24 * s, 0.24 * s, 0.08 * s); b.add(G.cone, 0xf0504a, x, 4.15 * s, z, 0, Math.PI / 4, 0, 1.1 * s, 0.8 * s, 1.1 * s); },
@@ -143,7 +160,7 @@ const BIOME_PROP = {
 };
 
 // ---------- track ----------
-export const HALF_W = 8.5, CURB = 1.3, FENCE = 14, LANE = 6.4;
+export const HALF_W = 8.5, CURB = 1.3, FENCE = 14, LANE = 6.4, GATE_U = 8;      // GATE_U = where the entrance gate stands
 const CP = [[0, -160], [95, -150], [165, -95], [175, -15], [125, 40], [160, 110], [100, 170], [10, 150], [-60, 185], [-150, 150], [-180, 65], [-125, 5], [-175, -70], [-115, -145]];
 
 export function buildTrack() {
@@ -224,18 +241,11 @@ export function buildZoo(scene, T) {
   let setBanner = () => {};
   const R = rng(4242);
   const C = h => new THREE.Color(h);
-  // sky dome
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 12), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: C(0x3fa9f5) }, mid: { value: C(0x9edcff) }, bot: { value: C(0xe8f8ff) } },
-    vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying float h; void main(){ vec3 c = h > 0.15 ? mix(mid, top, smoothstep(0.15, 0.7, h)) : mix(bot, mid, smoothstep(-0.05, 0.15, h)); gl_FragColor = vec4(c,1.0); }'
-  }));
-  sky.renderOrder = -10; scene.add(sky);
+  buildSky(scene);
   // ground
   // painted grass: flat patches of two greens with little tufts, one tile = 36 units
   const grassTex = canvasTexture(1024, 1024, (g, w, h) => {
-    g.fillStyle = '#92da66'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#92da66'; g.fillRect(0, 0, w, h); g.fillStyle = '#8ad65f'; for (let k = 0; k < 2; k++) g.fillRect(k * w / 2, 0, w / 4, h);      // mown in two tones
     const r = rng(9), wrap = (x, y, R, f) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) if (x + dx > -R && x + dx < w + R && y + dy > -R && y + dy < h + R) { g.save(); g.translate(x + dx, y + dy); f(); g.restore(); } };
     for (let i = 0; i < 16; i++) { const R = 60 + r() * 90, n = 9, a = Array.from({ length: n }, () => R * (0.75 + r() * 0.3)), c = i % 2 ? '#88d15c' : '#9de373'; wrap(r() * w, r() * h, R * 1.2, () => { g.fillStyle = c; g.beginPath(); for (let k = 0; k <= n; k++) { const q = k / n * TAU, q0 = (k - 0.5) / n * TAU, R1 = a[k % n]; k ? g.quadraticCurveTo(Math.cos(q0) * R1 * 1.12, Math.sin(q0) * R1 * 0.8, Math.cos(q) * R1, Math.sin(q) * R1 * 0.72) : g.moveTo(R1, 0); } g.fill(); }); }
     for (let i = 0; i < 70; i++) { const s = 9 + r() * 8, c = i % 3 ? '#6fbd4a' : '#b5ee8b'; wrap(r() * w, r() * h, 40, () => { g.fillStyle = c; for (const t of [-0.6, 0, 0.6]) { g.save(); g.rotate(t); g.beginPath(); g.moveTo(-s * 0.2, 0); g.quadraticCurveTo(-s * 0.12, -s, s * 0.12, -s * 1.35); g.quadraticCurveTo(s * 0.26, -s * 0.6, s * 0.2, 0); g.fill(); g.restore(); } }); }
@@ -266,7 +276,7 @@ export function buildZoo(scene, T) {
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; scene.add(m);
   }
 
-  const env = new Batch(), far = new Batch();
+  const env = new Batch();
   // wooden fence along both sides: round-topped posts and soft planks
   const step = 4;
   for (let u = 0; u < T.L; u += step) {
@@ -280,9 +290,9 @@ export function buildZoo(scene, T) {
   }
   // lamps + flowers along the verge
   for (let u = 20; u < T.L; u += 70) { const s = ((u / 70) | 0) % 2 ? 1 : -1; const p = T.pos(u, s * (FENCE + 1.6)); PROPS.lamp(env, p.x, p.z); }
-  for (let i = 0; i < 520; i++) {
-    const u = R() * T.L, s = R() < 0.5 ? 1 : -1, p = T.pos(u, s * (FENCE + 1 + R() * 3));
-    PROPS.flower(env, p.x, p.z, 0.9 + R() * 0.6, [0xff6b9e, 0xffd60a, 0xffffff, 0xc77dff, 0xff924c][(R() * 5) | 0]);
+  for (let i = 0; i < 170; i++) {
+    const u = R() * T.L, s = R() < 0.5 ? 1 : -1, p = T.pos(u, s * (FENCE + 1.6 + R() * 3.4));
+    PROPS.clump(env, p.x, p.z, 0.95 + R() * 0.5, [0xff6b9e, 0xffd23f, 0xffffff, 0xc77dff, 0xff924c][(R() * 5) | 0]);
   }
 
   // enclosure slots (filled per level with the animals the child already met)
@@ -301,12 +311,34 @@ export function buildZoo(scene, T) {
   }
   const nearSlot = (x, z, r) => slots.some(s => (s.x - x) ** 2 + (s.z - z) ** 2 < r * r);
 
+  // mushroom houses set well back, each with a small garden; flag strings along the outside of the fence
+  // (each one is its own group in `decor`, so it can step aside when a level's stage is built on its spot)
+  const homes = [], decor = [], decorInk = [];
+  const place = (e, p) => { const g = new THREE.Group(); g.userData.at = p; decorInk.push(...e.build(g, { cast: false, ink: [0.02, 0.06] }).filter(m => m.userData.ink)); scene.add(g); decor.push(g); };
+  for (let k = 0; k < 9; k++) for (const [d, s] of [[21, 1], [21, -1], [27, 1], [27, -1]]) {
+    const u = 62 + k * T.L / 9, p = T.pos(u, s * (FENCE + d)); if (T.clearance(p.x, p.z) < FENCE + d - 5 || nearSlot(p.x, p.z, 19)) continue;
+    const q = T.pos(u - 22, 0), e = new Batch(); homes.push(p); PROPS.house(e, p.x, p.z, 1.35 + (k % 3) * 0.15, Math.atan2(q.x - p.x, q.z - p.z), [0xff5c7a, 0x8a5cf6, 0xffa53d][k % 3]);
+    for (let j = 0; j < 4; j++) { const a = j * 1.7 + k; PROPS.clump(e, p.x + Math.cos(a) * 4.6, p.z + Math.sin(a) * 4.6, 1.3, [0xffd23f, 0xff6b9e, 0xffffff][j % 3]); }
+    place(e, p); break;
+  }
+  for (let k = 0; k < 10; k++) {
+    const u0 = 36 + k * T.L / 10, s = k % 2 ? 1 : -1, H = 4.6, W = 15, n = 7, y = t => H - 4.6 * t * (1 - t), e = new Batch();
+    const pole = p => { e.add(G.post, 0xfff0d2, p.x, 0, p.z, 0, 0, 0, 0.17, H + 0.25, 0.17); e.add(G.stone, 0xffd23f, p.x, H + 0.4, p.z, 0, 0, 0, 0.3); };
+    for (let j = 0; j < 2; j++) {
+      const a = T.pos(u0 + j * W, s * (FENCE + 2.4)), b = T.pos(u0 + (j + 1) * W, s * (FENCE + 2.4)), dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz);
+      if (!j) pole(a); pole(b);
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, dy = y((i + 1) / n) - y(i / n); e.dab(G.plank, 0xfff0d2, a.x + dx * t, y(t), a.z + dz * t, -Math.atan2(dy, L / n), ry, 0, 0.07, 0.07, Math.hypot(L / n, dy)); e.add(G.flag, [0xff5c7a, 0xffd23f, 0x5db8ff, 0x7fd35f, 0x8a5cf6][i % 5], a.x + dx * t, y(t), a.z + dz * t, 0, ry + Math.PI / 2, 0, 0.62, 1.15, 0.62); }
+    }
+    place(e, T.pos(u0 + W, s * (FENCE + 2.4)));
+  }
+  const nearHome = (x, z) => homes.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 64);
+
   // trees / bushes / rocks across the park (outside the road and enclosures)
   let placed = 0;
   for (let tries = 0; tries < 9000 && placed < 340; tries++) {
     const x = (R() - 0.5) * 760, z = (R() - 0.5) * 760;
     const cl = T.clearance(x, z);
-    if (cl < FENCE + 5 || nearSlot(x, z, 17)) continue;
+    if (cl < FENCE + 5 || nearSlot(x, z, 17) || nearHome(x, z)) continue;
     if (x * x + z * z > 420 * 420) continue;
     const k = R(), s = 0.8 + R() * 0.7; env.far = cl > FENCE + 22;
     if (k < 0.45) PROPS.roundTree(env, x, z, s, [0x5fc24a, 0x4fb54a, 0x7acb55, 0x45ad5e][(R() * 4) | 0]);
@@ -320,49 +352,38 @@ export function buildZoo(scene, T) {
   // entrance arch at the start
   const arch = new THREE.Group();
   {
-    const b = new Batch();
+    // candy-striped posts and a curved banner, high enough that it leaves the screen before it reaches the HUD
+    const b = new Batch(), X = FENCE - 0.6, W = X * 2 - 1.6, HB = 4.1, arc = x => 11.4 + 2 * (1 - (x / (W / 2)) ** 2);
     for (const s of [1, -1]) {
-      b.add(G.box, 0xffb703, s * (FENCE - 1), 4.5, 0, 0, 0, 0, 2.4, 9, 2.4);
-      b.add(G.box, 0xfb8500, s * (FENCE - 1), 9.3, 0, 0, 0, 0, 3, 0.8, 3);
-      b.add(G.sph, 0xff4d6d, s * (FENCE - 1), 10.6, 0, 0, 0, 0, 1.2);
-      PROPS.balloons(b, s * (FENCE + 2.5), 2, 1.1);
+      b.add(G.cyl, 0x8a5cf6, s * X, 0.45, 0, 0, 0, 0, 1.75, 0.9, 1.75); b.add(G.cyl, 0xff5c7a, s * X, 6.6, 0, 0, 0, 0, 1.14, 11.6, 1.14);
+      for (let k = 0; k < 4; k++) b.dab(G.cyl, 0xfff6e3, s * X, 2.1 + k * 2.9, 0, 0, 0, 0, 1.16, 1.4, 1.16);
+      b.add(G.cyl, 0xffd23f, s * X, 12.6, 0, 0, 0, 0, 1.5, 0.6, 1.5); b.add(G.sph, 0xffd23f, s * X, 13.9, 0, 0, 0, 0, 1.25); for (const e of [1, -1]) b.dab(G.sph, 0xfff6e3, s * X - 0.4, 14.35, e * 0.92, 0, 0, 0, 0.3, 0.38, 0.2);
+      PROPS.balloons(b, s * (FENCE + 3), 1.5, 1.2);
     }
+    const bow = g => bend(g, (x, y, z) => [x, y + arc(x), z]);
+    b.add(bow(new THREE.BoxGeometry(W + 0.8, HB + 0.8, 0.5, 24)), 0xfff6e3, 0, 0, 0);
     b.build(arch);
     // the banner text follows the interface language (redrawn by setBanner)
     const drawBanner = (g, w, h, text) => {
-      const grd = g.createLinearGradient(0, 0, w, 0); ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'].forEach((c, i) => grd.addColorStop(i / 4, c));
-      g.fillStyle = grd; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(i * 37, (i % 3) * 70 + 20, 14, 0, TAU); g.fill(); }
-      const ar = /[؀-ۿ]/.test(text);
-      g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${ar ? 120 : 104}px ${FONT}, sans-serif`;
-      g.lineWidth = 16; g.lineJoin = 'round'; g.strokeStyle = '#3a0ca3'; g.strokeText(text, w / 2, h / 2 + (ar ? 12 : 8));
-      g.fillStyle = '#fff'; g.fillText(text, w / 2, h / 2 + (ar ? 12 : 8));
+      ['#ff5c7a', '#ff9d45', '#ffc93f', '#7fd35f', '#5db8ff', '#8a5cf6'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); const q = w / 6, l = i ? 25 : -9; g.moveTo(i * q + l, 0); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(i * q - (i ? 25 : 0), h); g.fill(); });
+      const ar = /[؀-ۿ]/.test(text), y = h / 2 + (ar ? 12 : 8);
+      g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${ar ? 136 : 124}px ${FONT}, sans-serif`;
+      g.lineJoin = 'round'; g.lineWidth = 32; g.strokeStyle = '#1c1216'; g.strokeText(text, w / 2, y + 4);
+      g.fillStyle = '#fff'; g.fillText(text, w / 2, y);
     };
-    const tex = canvasTexture(1024, 200, (g, w, h) => drawBanner(g, w, h, 'حديقة الحروف'));
+    const tex = canvasTexture(1024, 176, (g, w, h) => drawBanner(g, w, h, 'حديقة الحروف'));
     setBanner = text => { const c = tex.image; drawBanner(c.getContext('2d'), c.width, c.height, text); tex.needsUpdate = true; };
-    const banner = new THREE.Mesh(new THREE.BoxGeometry(FENCE * 2 + 1, 3.6, 0.6), [lam(0x3a0ca3), lam(0x3a0ca3), lam(0x3a0ca3), lam(0x3a0ca3), new THREE.MeshBasicMaterial({ map: tex }), new THREE.MeshBasicMaterial({ map: tex })]);
-    banner.position.y = 8.4; banner.castShadow = true; arch.add(banner);
-    const p = T.pos(8, 0); arch.position.set(p.x, 0, p.z); arch.rotation.y = T.heading(8) + Math.PI;
+    const cloth = new THREE.MeshBasicMaterial({ map: tex }), sheet = bow(new THREE.PlaneGeometry(W, HB, 24, 1));
+    for (const s of [1, -1]) { const m = new THREE.Mesh(sheet, cloth); if (s < 0) m.rotation.y = Math.PI; m.position.z = s * 0.27; arch.add(m); }
+    const p = T.pos(GATE_U, 0); arch.position.set(p.x, 0, p.z); arch.rotation.y = T.heading(GATE_U) + Math.PI;
     scene.add(arch);
   }
-  // distant hills: soft domes, some with a snow cap; round clouds
-  for (let i = 0; i < 30; i++) {
-    const a = i / 30 * TAU + R() * 0.15, r = 520 + R() * 160, h = 50 + R() * 95, w = 95 + R() * 75, x = Math.cos(a) * r, z = Math.sin(a) * r, c = [0x7fd162, 0x6cc45c, 0x93dc6d][i % 3];
-    far.add(G.hill, c, x, -2, z, 0, R() * 3, 0, w, h, w);
-    for (let k = 0; k < 5; k++) { const q = a + Math.PI + (k - 2) * 0.42, e = 0.55 + (k % 2) * 0.2; far.dab(G.ico, k % 2 ? tint(c, 0.3) : tint(c, -0.16), x + Math.cos(q) * w * e, h * (0.72 - e * 0.55) + (k % 3) * 3, z + Math.sin(q) * w * e, 0, -q, 0.6, 5, 9, 14); }
-  }
-  far.build(scene, { cast: false, ink: [0.02, 1.3] });
+  buildHills(scene, rng(77));
   const lines = env.build(scene, { cast: false, cell: 80, ink: [0.02, 0.06] }); // scenery doesn't cast shadows: big saving on phones
   outlineAll(arch);
 
-  const clouds = new THREE.Group();
-  const cb = new Batch();
-  for (let i = 0; i < 18; i++) {
-    const a = R() * TAU, r = 150 + R() * 350, y = 95 + R() * 60, n = 4 + ((R() * 2) | 0), x = Math.cos(a) * r, z = Math.sin(a) * r, tx = -Math.sin(a), tz = Math.cos(a);
-    for (let k = 0; k < n; k++) { const e = (k - (n - 1) / 2), q = 1 - Math.abs(e) / n * 1.1, s = 13 * q + R() * 3; cb.add(G.sph, 0xffffff, x + tx * e * 11, y + s * 0.35, z + tz * e * 11, 0, 0, 0, s, s * 0.78, s); }
-  }
-  cb.build(clouds, { cast: false, ink: [0.02, 1.0] }); scene.add(clouds);
-  return { slots, clouds, arch, setBanner, lines: lines.filter(m => m.userData.ink) };
+  const clouds = buildClouds(scene, rng(31));
+  return { slots, clouds, arch, setBanner, decor, lines: lines.filter(m => m.userData.ink).concat(decorInk) };
 }
 
 // ---------- habitat (enclosure with animals + sign) ----------
@@ -597,9 +618,17 @@ export function makeStar() {
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.45 : 1, a = i / 10 * TAU + Math.PI / 2; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? s.lineTo(x, y) : s.moveTo(x, y); }
     STAR_GEO = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 1 });
     STAR_GEO.center();
+    // paint and ink in one mesh (one draw call per coin): the shell is the same star, a little bigger and turned inside out
+    const g = smoothNormals(STAR_GEO), n = g.attributes.position.count, out = {}, A = k => g.attributes[k].array, gold = new THREE.Color(0xffd60a).toArray(), ink = new THREE.Color(INK).toArray();
+    for (const k of ['position', 'normal', 'color']) out[k] = new Float32Array(n * 6);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
+      const p = i * 3 + k, q = (n + i - i % 3 + 2 - i % 3) * 3 + k;
+      out.position[p] = A('position')[p]; out.normal[p] = out.normal[q] = A('normal')[p]; out.color[p] = gold[k]; out.position[q] = A('position')[p] + A('sn')[p] * 0.07; out.color[q] = ink[k];
+    }
+    STAR_GEO = new THREE.BufferGeometry(); for (const k in out) STAR_GEO.setAttribute(k, new THREE.BufferAttribute(out[k], 3));
   }
-  const m = new THREE.Mesh(STAR_GEO, toon(0xffd60a)); m.castShadow = true;
-  return outlineAll(m, 0.022, 0.07);
+  const m = new THREE.Mesh(STAR_GEO, cel(0xffffff, { vertexColors: true })); m.castShadow = true; m.userData.inked = true;
+  return m;
 }
 let PAD_TEX = null;
 export function makeBoostPad() {

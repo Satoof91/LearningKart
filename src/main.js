@@ -24,7 +24,8 @@ import { makeAnimal, ANIMAL_IDS } from './animals.js';
 import { preloadModels } from './models.js';
 import { makeFriend, isAnimal } from './friends.js';
 import { Purchase, FREE_WORDS } from './purchase.js';
-import { buildTrack, buildZoo, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowTex, blobTex, Confetti, FENCE, LANE } from './world.js';
+import { buildTrack, buildZoo, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowTex, blobTex, Confetti, FENCE, LANE, GATE_U } from './world.js';
+import { HAZE } from './sky.js';
 import { loadFonts, bubbleTexture, drawWord, drawWordProgress, drawSyllable, syllableURL, FONT, roundRect } from './text.js';
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
@@ -60,6 +61,8 @@ const ICON = {
 function kartSvg(color) {
   return `<svg viewBox="0 0 64 48"><rect x="8" y="22" width="48" height="14" rx="6" fill="${color}"/><rect x="22" y="12" width="18" height="14" rx="4" fill="#2b2d42"/><circle cx="31" cy="11" r="8" fill="#ffd6a5"/><path d="M23 10a8 8 0 0 1 16 0z" fill="${color}"/><circle cx="16" cy="38" r="7" fill="#222"/><circle cx="48" cy="38" r="7" fill="#222"/><circle cx="16" cy="38" r="3" fill="#ffd60a"/><circle cx="48" cy="38" r="3" fill="#ffd60a"/></svg>`;
 }
+// the logo: every letter hops on its own; an ink copy lies behind, so no outline covers its neighbour
+document.querySelectorAll('.logo').forEach(el => { const w = [...el.children].map((l, r) => '<div>' + [...l.textContent].map((c, i) => `<i style="--i:${i + r * 4};--r:${[-5, 4, -3, 5, -4, 3, -5, 4][(i + r) % 8]}deg;--y:${[0, -0.05, 0.03, -0.03][(i + r) % 4]}em">${c}</i>`).join('') + '</div>').join(''); el.innerHTML = `<div class="lk ink" aria-hidden="true">${w}</div><div class="lk" aria-hidden="true">${w}</div>`; });
 document.querySelectorAll('[data-icon]').forEach(el => { el.insertAdjacentHTML('afterbegin', ICON[el.dataset.icon]); });
 $('gear').insertAdjacentHTML('afterbegin', ICON.gear);
 
@@ -69,7 +72,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xd6f1ff, 160, 560);
+scene.fog = new THREE.Fog(HAZE, 190, 640);
 const camera = new THREE.PerspectiveCamera(58, 1, 0.5, 2000);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x7fb860, 1.35));
 const sun = new THREE.DirectionalLight(0xfff0d0, 1.9);
@@ -207,6 +210,7 @@ function slotPlan(excludeIdx) {
   }
   return plan;
 }
+const FAR_HAB = 190;      // how far away an enclosure is still drawn
 function populateZoo(excludeIdx = -1, showcase = false) {
   let plan = slotPlan(excludeIdx);
   if (showcase && plan.filter(p => p && p.known).length < 3) {
@@ -270,7 +274,7 @@ function clearLevel() { if (S.tut) { S.tut = null; $('hud').classList.remove('tu
   for (const p of S.pickups) removePickup(p);
   S.pickups = [];
   if (S.arch) { scene.remove(S.arch.group); disposeOwned(S.arch.group); S.arch = null; }
-  if (S.stage) { scene.remove(S.stage.group); disposeOwned(S.stage.group); S.stage = null; }
+  if (S.stage) { scene.remove(S.stage.group); disposeOwned(S.stage.group); S.stage = null; for (const g of ZOO.decor) g.visible = true; }
   Voice.stop();
 }
 // menu words are spoken only from recorded clips (none yet: see MENU_SAY in data.js)
@@ -313,7 +317,7 @@ function startLevel(kind, index, lang) {
   S.kind = kind; S.index = index; S.paused = false;
   const C = cur();
   populateZoo(kind === 'letter' ? index : -1);
-  S.u = T.L - 34; S.d = 0; S.vd = 0; S.speed = 0; S.boostT = 0; S.camH = T.heading(S.u);
+  S.u = GATE_U + 32; S.d = 0; S.vd = 0; S.speed = 0; S.boostT = 0; S.camH = T.heading(S.u);
   S.collected = 0; S.wrong = 0; S.coins = 0; S.spawned = 0; S.need = kind === 'letter' ? 5 : kind === 'word' ? C.parts.length : kind === 'haraka' ? 6 : C.n;
   S.seq = [0, 1, 2].concat([0, 1, 2].sort(() => Math.random() - 0.5));
   S.nextU = S.u + 85; S.missStreak = 0; S.countQ = null;
@@ -756,7 +760,8 @@ function buildStage() {
     if (!best || cl > best.cl) best = { c, cl, side };
   }
   S.stageC.copy(best.c);
-  // hide nearby enclosures so the stage is clear
+  // hide nearby enclosures, mushroom houses and flag strings so the stage is clear
+  for (const g of ZOO.decor) g.visible = g.userData.at.distanceTo(best.c) > 34;
   for (const h of S.slotHabs) if (h) h.group.visible = h.group.position.distanceTo(best.c) > 34;
   const ids = S.kind !== 'number' ? [C.animal] : [];
   const hab = makeHabitat(C.biome, ids, S.kind === 'word' ? { big: C.word, word: '' } : isHaraka() ? { big: sylRow(S.index), word: '' } : { big: S.kind === 'letter' ? C.ch : C.digit, word: C.word }, { radius: 12, animalScale: 1.35, seed: 99 + S.index, signBack: true });
@@ -913,14 +918,53 @@ canvas.addEventListener('pointerdown', e => {
 
 // ---------- screens ----------
 function showScreen(name) {
+  showPoster(name === 'title');
   for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk']) $(id).classList.toggle('hidden', id !== name);
   $('bend').classList.add('hidden'); $('mpick').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
 }
+// ---------- title poster ----------
+// The kart stands in front of the gate with a few friends who look at the child; the menu column takes the side the
+// language starts on (right in Arabic), so the whole picture is mirrored with it. A squarer screen (tablet) has the
+// logo above and the buttons below instead, with the picture in the middle.
+const POSTER = [['lion', 3.9, 0.5, 1.0], ['elephant', -3.9, -2.2, 1.0], ['monkey', -2.9, 1.6, 0.72]];      // who, to the side of the kart, ahead of it, size
+let poster = null;
+const menuSide = () => (document.documentElement.dir === 'rtl' ? 1 : -1);
+function showPoster(on) {
+  if (on && !poster) {
+    poster = { group: new THREE.Group(), pals: [] }; scene.add(poster.group);
+    for (const [id, x, z, k] of POSTER) { const a = makeFriend(id); a.root.scale.multiplyScalar(k); a.root.traverse(o => { o.castShadow = false; }); poster.group.add(a.root);
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(5.4 * k, 4.6 * k).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false })); poster.group.add(b);      // a soft spot instead of a real shadow: a third fewer triangles
+      poster.pals.push({ a, b, x, z }); }
+  }
+  if (poster) poster.group.visible = on;
+}
+function menuCamera(dt) {
+  const title = S.mode === 'title', side = menuSide(), wide = camera.aspect > 1.5, still = document.body.classList.contains('calm') ? 0 : 1, sway = Math.sin(S.t * 0.35) * still;
+  const c = T.pos(S.u, 0), h = T.heading(S.u), ahead = (a, d, y) => new THREE.Vector3(c.x + Math.sin(h + a) * d, y, c.z + Math.cos(h + a) * d);
+  if (title) {
+    const back = wide ? 9.8 * Math.pow(Math.max(1, 2.16 / camera.aspect), 0.7) : 15, a = side * -0.08 + sway * 0.05;
+    camPos.copy(ahead(a, back, 2.5 + sway * 0.12)); camLook.set(c.x, wide ? 2.95 : 4.4, c.z);
+    // slide the picture into the part of the screen the menu leaves free
+    const r = new THREE.Vector3(-Math.cos(h + a), 0, Math.sin(h + a)).multiplyScalar(side * (wide ? back * Math.tan(camera.fov * Math.PI / 360) * camera.aspect * 0.42 : 0));
+    camPos.sub(r); camLook.sub(r);
+  } else {
+    // behind the hub cards: open road, hills and clouds, nothing cut off by a card
+    camPos.copy(ahead(0.25 + sway * 0.03, 34, 9)); camLook.copy(ahead(0.25 + sway * 0.03, 90, 12));
+  }
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  if (title && poster) poster.pals.forEach(({ a, b, x, z }, i) => {
+    const X = x * side, s = Math.sin(h), k = Math.cos(h);
+    a.root.position.set(c.x + k * X + s * z, 0.05, c.z - s * X + k * z);
+    b.position.copy(a.root.position).setY(0.13);
+    a.root.rotation.y = Math.atan2(camPos.x - a.root.position.x, camPos.z - a.root.position.z);
+    a.update(S.t, still && (S.t * 0.22 + i / 3) % 1 < 0.22 ? 'happy' : 'idle', dt);      // they jump for joy one after the other
+  });
+}
 function toTitle() {
   clearLevel(); populateZoo(-1, true);
-  S.mode = 'title'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
+  S.mode = 'title'; S.modeT = 0; S.u = GATE_U + 15; S.d = 0; S.speed = 0; syncKart(0);
   showScreen('title');
 }
 let mapTab = 'letter', wordPack = 'zoo';
@@ -2043,10 +2087,7 @@ function frame(now) {
   const C = !['title', 'hub', ...BOARD_SCREENS].includes(S.mode) ? cur() : null;
 
   if (['title', 'hub', ...BOARD_SCREENS].includes(S.mode)) {
-    const c = T.pos(30, 0), a = S.t * 0.12;
-    camera.position.set(c.x + Math.sin(a) * 46, 18 + Math.sin(S.t * 0.3) * 3, c.z + Math.cos(a) * 46);
-    camera.lookAt(c.x, 4, c.z); camPos.copy(camera.position); camLook.set(c.x, 4, c.z);
-    syncKart(dt); followSun(c);
+    menuCamera(dt); syncKart(dt); if (S.mode === 'title') kart.root.rotation.y += menuSide() * (camera.aspect > 1.5 ? 0.68 : 0.42); followSun(kart.root.position);
   } else if (S.mode === 'garage') {
     garageCamera(dt); syncKart(dt); followSun(kart.root.position); kartTrail(dt, false);
   } else if (S.mode === 'intro') {
@@ -2101,10 +2142,11 @@ function frame(now) {
   // animals: animate the ones near the camera
   const cp = camera.position;
   // outlines are thinner than a pixel far away: skip them there
-  for (const m of ZOO.lines) { const s = m.geometry.boundingSphere; m.visible = s.center.distanceTo(cp) - s.radius < 100; }
+  for (const m of ZOO.lines) { const s = m.geometry.boundingSphere; m.visible = s.center.distanceTo(cp) - s.radius < (S.mode === 'title' ? 30 : 100); }
   for (const h of S.slotHabs) if (h && h.group.visible) {
-    const near = h.group.position.distanceToSquared(cp) < 130 * 130;
-    const line = h.group.position.distanceToSquared(cp) < 100 * 100;
+    const dist = h.group.position.distanceTo(cp), near = dist < 130, line = dist < 100, rise = clamp(((S.mode === 'title' ? 55 : FAR_HAB) - dist) / 25, 0, 1);
+    // beyond FAR_HAB an enclosure is not drawn; it grows out of the grass on the way in, a few pixels tall, so nothing pops
+    if (h.rise !== rise) { if (!h.rise !== !rise) { for (const o of h.group.children) o.visible = rise > 0; h.line = null; } h.rise = rise; h.group.scale.y = Math.max(rise, 0.01); }
     if (h.line !== line) { h.line = line; h.group.traverse(o => { if (o.userData.ink) o.visible = line; }); }
     for (const a of h.animals) { a.root.visible = near; if (near) a.update(S.t, 'idle', dt); }
   }
