@@ -203,7 +203,7 @@ export class CallRace {
     const tp = R.tp = this.bubbleFor(R.who, u, side * 5.3, true, cols[k]), wp = R.wp = this.bubbleFor(R.other, u, -side * 5.3, false, cols[1 - k]);
     tp.pair = wp; wp.pair = tp; g.Sound.pop();
     if (tp.glow && (this.guide || (g.hintOn() && (S.missStreak >= 1 || S.recentWrong)))) tp.glow.visible = true;
-    if (S.missStreak >= 3) { g.assist(tp); wp.d = -side * 7.4; }
+    if (S.missStreak >= (S.assisted > 0 ? 1 : 3)) { /* a child who needed help once gets it sooner */ g.assist(tp); wp.d = -side * 7.4; }
     for (let i = 0; i < 3; i++) g.spawnCoin(T.wrapU(R.bush.u + 10 + i * 9), (this.i % 2 ? 1 : -1) * (i - 1) * 2.4);
   }
   // how fast the kart goes: it slows down to listen, and gives time to choose
@@ -220,7 +220,7 @@ export class CallRace {
     const R = this.R, du = T.delta(S.u, R.bush.u), b = R.bush;
     this.quiet = Voice.busy || this.sayWait ? 0 : this.quiet + dt;
     if (this.phase === 'go' && du < CALL_AT && this.quiet > 0.25) { this.phase = 'shake'; this.t = 0; b.shake = 9; g.Sound.rustle(); this.leaves(b, 5); if (this.guide) g.hand('target'); }
-    else if (this.phase === 'shake' && this.t > 0.45) { this.phase = 'call'; this.t = 0; b.shake = 9; this.play(R.who.id); if (this.c.silent) this.peep(R); }
+    else if (this.phase === 'shake' && this.t > 0.45) { this.phase = 'call'; this.t = 0; b.shake = 9; this.play(R.who.id); if (this.c.silent && !b.peep) this.peep(R); }
     else if (this.phase === 'call' && this.c && this.c.ended) {
       if (this.c.silent && !b.peep) { this.peep(R); this.t = 0; }
       if (!Voice.busy && this.t > (b.peep ? 0.9 : 0.1)) { b.shake = 0.3; this.phase = 'choose'; this.t = 0; this.pair(); g.hand(null); }

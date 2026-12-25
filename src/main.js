@@ -795,19 +795,19 @@ function spawnGate() {
 }
 function buildStage() {
   const C = cur();
-  S.stageU = T.wrapU(S.archU + 32);
-  const road = T.pos(S.stageU, 0), nrm = T.normal(S.stageU);
-  let best = null;
-  for (const side of [1, -1]) {
-    const c = road.clone().addScaledVector(nrm, side * (FENCE + 18));
-    const cl = T.clearance(c.x, c.z, S.stageU, 45);
-    if (!best || cl > best.cl) best = { c, cl, side };
+  const number = S.kind === 'number', wide = number ? Math.max(6, (C.n > 6 ? Math.ceil(C.n / 2) : C.n) * (C.n > 5 ? 1.9 : 2.3) + 1.8) : 0;       // the table's width (makeAppleTable)
+  // the place with a free view: away from other parts of the road, no tree in front of the camera, close to the gate
+  let best = null; const F = finish.frame(number, wide);
+  for (const du of [32, 38, 26, 44, 50]) for (const side of [1, -1]) {
+    const u = T.wrapU(S.archU + du), at = T.pos(u, 0), c = at.clone().addScaledVector(T.normal(u), side * (FENCE + 18));
+    const cost = finish.hidden(c, at.clone().sub(c).setY(0).normalize(), F, ZOO.trees) * 10 - Math.min(T.clearance(c.x, c.z, u, 45), 40) + Math.abs(du - 32) * 0.2;
+    if (!best || cost < best.cost) best = { c, cost, side, u, at };
   }
+  S.stageU = best.u; const road = best.at;
   S.stageC.copy(best.c);
   // hide nearby enclosures, mushroom houses and flag strings so the stage is clear
   for (const g of ZOO.decor) g.visible = g.userData.at.distanceTo(best.c) > 34;
   for (const h of S.slotHabs) if (h) h.group.visible = h.group.position.distanceTo(best.c) > 34;
-  const number = S.kind === 'number', wide = number ? Math.max(6, (C.n > 6 ? Math.ceil(C.n / 2) : C.n) * (C.n > 5 ? 1.9 : 2.3) + 1.8) : 0;       // the table's width (makeAppleTable)
   const hab = makeHabitat(C.biome, [], null, { radius: 12, seed: 99 + S.index, clear: finish.plan(number, wide) });
   hab.group.position.copy(best.c); hab.group.rotation.y = Math.atan2(road.x - best.c.x, road.z - best.c.z);
   // the new friend is one skinned mesh, like the parade's: 3 draw calls instead of about 17, and legs for its pose
@@ -882,7 +882,7 @@ function celebrate() {
 }
 function sayCelebration(first) {
   const C = cur();
-  if (isCall()) { const my = S.stageT = (S.stageT || 0) + 1; setTimeout(() => { if (S.stageT === my && S.mode === 'celebrate') race.tell(praise()); }, 1300); return; } // after the fanfare
+  if (isCall()) { const my = S.stageT = (S.stageT || 0) + 1; setTimeout(() => { if (S.stageT === my && S.mode === 'celebrate') { race.tell(praise()); $('praise').classList.remove('show'); } }, 1300); return; } // after the fanfare
   if (isHaraka()) {
     Voice.say([HLINES.chant(S.index), praise()], { gap: 500 });
   } else if (S.kind === 'word') {
@@ -955,7 +955,11 @@ canvas.addEventListener('pointerdown', e => {
 });
 
 // ---------- screens ----------
+// a second quick tap must not land on whatever the new screen shows under the finger (a child taps twice)
+let screenAt = -1e9;
+document.addEventListener('click', e => { if (e.isTrusted && performance.now() - screenAt < 420) { e.stopPropagation(); e.preventDefault(); } }, true);
 function showScreen(name) {
+  screenAt = performance.now();
   showPoster(name === 'title');
   for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk']) $(id).classList.toggle('hidden', id !== name);
   $('bend').classList.add('hidden'); $('mpick').classList.add('hidden'); guideOff();
@@ -1225,7 +1229,7 @@ function renderMap(back) {
   const doneUntil = firstOpen < 0 ? pts.length - 1 : firstOpen;
   // the kart stands on the road just before its level
   const park = j => plan.stop[j] - PARK, spot = s => { const p = roadAt(plan, s); return { x: X(p.x), y: p.y * u }; };
-  const pin = (el, j) => { const p = spot(park(j)); el.insertAdjacentHTML('beforeend', `<div class="pin" style="transform:translate(${p.x - pts[j].x}px,${p.y - pts[j].y}px)"><div class="pk${rtl ? '' : ' flip'}" ></div></div><div class="go${rtl ? ' l' : ''}"><svg viewBox="0 0 24 24"><path fill="#fff" stroke="#2a1a1e" stroke-width="2" stroke-linejoin="round" d="M8 5v14l11-7z"/></svg></div>`); };
+  const pin = (el, j, go = true) => { const p = spot(park(j)); el.insertAdjacentHTML('beforeend', `<div class="pin" style="transform:translate(${p.x - pts[j].x}px,${p.y - pts[j].y}px)"><div class="pk${rtl ? '' : ' flip'}" ></div></div>` + (go ? `<div class="go${rtl ? ' l' : ''}"><svg viewBox="0 0 24 24"><path fill="#fff" stroke="#2a1a1e" stroke-width="2" stroke-linejoin="round" d="M8 5v14l11-7z"/></svg></div>` : '')); };
   // pictures come one by one, the ones on screen first
   const pics = [], pic = (el, id, cls, j) => { const img = document.createElement('img'); img.alt = ''; img.className = cls; el.appendChild(img); pics.push({ img, id, j }); };
   let nextJ = -1;
@@ -1237,7 +1241,8 @@ function renderMap(back) {
       el.className = 'node review ' + (st > 0 ? 'done' : open ? 'current' : 'locked');
       el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
       el.innerHTML = `<div class="disc"><span class="glyph">${MAPICON.review}</span></div>` + (st > 0 ? `<div class="stars">${[0, 1, 2].map(q => (q < st ? ICON.star : ICON.starOff)).join('')}</div>` : open ? '' : `<div class="lock">${MAPICON.lock}</div>`);
-      if (open && !st && !currentEl) { currentEl = el; nextJ = j; el.classList.add('next'); pin(el, j); }
+      if (open && !st && !currentEl && !(arr[idx[j + 1]] > 0)) {   // a stop the child has driven past stays open, but the kart goes on
+        currentEl = el; nextJ = j; el.classList.add('next'); pin(el, j); }
       el.setAttribute('aria-label', ui().review);
       el.addEventListener('click', () => {
         Sound.init();
@@ -1285,7 +1290,7 @@ function renderMap(back) {
     wEl.appendChild(el);
   });
   const key = mapTab + (tKind === 'word' ? wordPack : ''), was = kartWas[key], fJ = nextJ >= 0 ? nextJ : Math.min(doneUntil, idx.length - 1), left = x => Math.max(0, Math.min(plan.W * u - view, x - view / 2));
-  if (nextJ >= 0) kartWas[key] = nextJ;
+  if (nextJ >= 0) kartWas[key] = nextJ; else if (wEl.children.length) pin(wEl.querySelectorAll('.node')[fJ], fJ, false);     // all done, or the next one is not free: the kart waits there
   const calm = document.body.classList.contains('calm'), go = back && was != null && nextJ > was && !calm;
   // back from a finished level: the kart drives along the road to the new one while the picture follows
   if (go) {
@@ -2331,6 +2336,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { parade, race, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

@@ -81,6 +81,15 @@ export class Finish {
   }
   // called before the enclosure is planted: nothing may grow where the stage, the kart or the friends will stand
   plan(number, wide) { this.f = this.frame(number, wide); const k = this.kartSpot(number), w = number ? wide / 2 + 2.6 : 4.6; return (x, z) => Math.abs(x) < w || Math.hypot(x - k.x, z - k.z) < 4.4; }
+  // how many trees would stand between the camera and a stage at c (dir: from the stage to the road), or on the stage
+  hidden(c, dir, F, trees) {
+    const w = TAN * this.g.camera.aspect, mid = -(2 * F.hero - 1) * w * F.D; let n = 0;
+    for (const t of trees) {
+      const x = t.x - c.x, z = t.z - c.z, far = x * dir.x + z * dir.z, side = x * dir.z - z * dir.x;
+      if (x * x + z * z < 100 || (far > 0 && far < F.D + 2 && Math.abs(side - mid) < w * Math.max(0, F.D - far) + 3.5)) n++;
+    }
+    return n;
+  }
   kartSpot(number) { const t = this.f.tall; return number ? this.at(0.905, -0.8) : this.at(t ? 0.865 : 0.868, t ? -0.6 : -2.9); }
 
   // hero: the friend or thing of the level (null on number levels)

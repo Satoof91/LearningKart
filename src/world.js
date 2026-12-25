@@ -289,7 +289,8 @@ export function buildZoo(scene, T) {
     }
   }
   // lamps + flowers along the verge
-  for (let u = 20; u < T.L; u += 70) { const s = ((u / 70) | 0) % 2 ? 1 : -1; const p = T.pos(u, s * (FENCE + 1.6)); PROPS.lamp(env, p.x, p.z); }
+  const trees = [];      // where trees and lamps stand, so that a finish scene never ends up behind one
+  for (let u = 20; u < T.L; u += 70) { const s = ((u / 70) | 0) % 2 ? 1 : -1; const p = T.pos(u, s * (FENCE + 1.6)); PROPS.lamp(env, p.x, p.z); trees.push({ x: p.x, z: p.z }); }
   for (let i = 0; i < 170; i++) {
     const u = R() * T.L, s = R() < 0.5 ? 1 : -1, p = T.pos(u, s * (FENCE + 1.6 + R() * 3.4));
     PROPS.clump(env, p.x, p.z, 0.95 + R() * 0.5, [0xff6b9e, 0xffd23f, 0xffffff, 0xc77dff, 0xff924c][(R() * 5) | 0]);
@@ -346,6 +347,7 @@ export function buildZoo(scene, T) {
     else if (k < 0.85) PROPS.bush(env, x, z, s);
     else if (k < 0.93) PROPS.rock(env, x, z, s);
     else PROPS.palm(env, x, z, s);
+    if (k < 0.7 || k >= 0.93) trees.push({ x, z });
     placed++;
   }
   env.far = false;
@@ -383,7 +385,7 @@ export function buildZoo(scene, T) {
   outlineAll(arch);
 
   const clouds = buildClouds(scene, rng(31));
-  return { slots, clouds, arch, setBanner, decor, lines: lines.filter(m => m.userData.ink).concat(decorInk) };
+  return { slots, clouds, arch, setBanner, decor, trees, lines: lines.filter(m => m.userData.ink).concat(decorInk) };
 }
 
 // ---------- habitat (enclosure with animals + sign) ----------
@@ -647,16 +649,18 @@ export function makeAppleTable(n, digits = arDigits, ltr = false) {
     b.add(G.cyl, 0x7f5539, 0, top + 1.62, 0, 0, 0, 0, 1.55, 0.06, 1.55);
     const h = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.14, 8, 24, Math.PI), toon(0xb08968)); h.position.set(0, top + 1.6, 0); h.castShadow = true; g.add(h);
   }
+  // two rows: the back one stands on a step, so every apple can be seen and counted
+  const step = rows > 1 ? 2.3 : 0; if (step) { b.add(G.box, 0xc68b59, 0, top + 0.22 + step / 2, -sp * 0.62, 0, 0, 0, W - 0.7, step, sp * 1.02); b.add(G.box, 0xfff3e0, 0, top + 0.24 + step, -sp * 0.62, 0, 0, 0, W - 0.9, 0.05, sp * 0.9); }
   b.build(g, { cast: true, receive: true });
   const apples = [];
   for (let i = 0; i < n; i++) {
     const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols);
     // count from right to left (Arabic reading order)
     const x = (ltr ? c - (inRow - 1) / 2 : (inRow - 1) / 2 - c) * sp, z = rows === 1 ? 0 : (r === 0 ? sp * 0.62 : -sp * 0.62);
-    const root = new THREE.Group(); root.position.set(x, top + 0.3 + as, z);
+    const root = new THREE.Group(); root.position.set(x, top + 0.3 + as + (r > 0 ? step : 0), z);
     const a = makeApple(); a.scale.setScalar(as); root.add(a);
     const mat = new THREE.SpriteMaterial({ map: bubbleTexture(digits(i + 1), 0xff922b) });
-    const tag = new THREE.Sprite(mat); tag.scale.set(1.45 * as / 1.15 + 0.2, 1.45 * as / 1.15 + 0.2, 1); tag.position.y = 2.1 * as / 1.15 + 0.1 + (r > 0 ? 1.5 : 0); root.add(tag); // back-row tags float higher so no number hides another
+    const tag = new THREE.Sprite(mat); tag.scale.set(1.45 * as / 1.15 + 0.2, 1.45 * as / 1.15 + 0.2, 1); if (step) { tag.scale.set(1.15, 1.15, 1); tag.position.set(0, 0.12, as * 1.12); } else tag.position.y = 2.1 * as / 1.15 + 0.1; root.add(tag); // two rows: the number is on its apple
     root.visible = false; root.scale.setScalar(0.01);
     g.add(root);
     apples.push({ root, apple: a, baseScale: 1, ph: i * 0.7 });
