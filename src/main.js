@@ -59,7 +59,10 @@ const ICON = {
   apple: '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 7c-2-1.6-6.5-1.4-7 3.4-.4 4.3 2.6 9.6 5 9.6 1 0 1.3-.6 2-.6s1 .6 2 .6c2.4 0 5.4-5.3 5-9.6C18.5 5.6 14 5.4 12 7z"/><path fill="#fff" d="M12.4 6.6c.2-2 1.4-3.3 3.2-3.6-.1 1.9-1.4 3.3-3.2 3.6z"/></svg>'
 };
 function kartSvg(color) {
-  return `<svg viewBox="0 0 64 48"><rect x="8" y="22" width="48" height="14" rx="6" fill="${color}"/><rect x="22" y="12" width="18" height="14" rx="4" fill="#2b2d42"/><circle cx="31" cy="11" r="8" fill="#ffd6a5"/><path d="M23 10a8 8 0 0 1 16 0z" fill="${color}"/><circle cx="16" cy="38" r="7" fill="#222"/><circle cx="48" cy="38" r="7" fill="#222"/><circle cx="16" cy="38" r="3" fill="#ffd60a"/><circle cx="48" cy="38" r="3" fill="#ffd60a"/></svg>`;
+  // the child's own kart, drawn by the 3D kart itself (kartPic); a plain drawing if that picture fails
+  let pic = ''; try { pic = kartPic('kart'); } catch (e) { /* no second WebGL context */ }
+  if (pic) return `<svg viewBox="0 0 64 48"><image href="${pic}" x="0" y="-8" width="64" height="64"/></svg>`;
+  return `<svg viewBox="0 0 64 48"><rect x="6" y="24" width="52" height="14" rx="7" fill="${color}" stroke="#1c1216"/><circle cx="31" cy="15" r="11" fill="#ffdcbc" stroke="#1c1216"/><path d="M20 14a11 11 0 0 1 22 0z" fill="${color}" stroke="#1c1216"/><circle cx="16" cy="38" r="8" fill="#443a56"/><circle cx="48" cy="38" r="8" fill="#443a56"/><circle cx="16" cy="38" r="4" fill="#ffd23f"/><circle cx="48" cy="38" r="4" fill="#ffd23f"/></svg>`;
 }
 // the logo: every letter hops on its own; an ink copy lies behind, so no outline covers its neighbour
 document.querySelectorAll('.logo').forEach(el => { const w = [...el.children].map((l, r) => '<div>' + [...l.textContent].map((c, i) => `<i style="--i:${i + r * 4};--r:${[-5, 4, -3, 5, -4, 3, -5, 4][(i + r) % 8]}deg;--y:${[0, -0.05, 0.03, -0.03][(i + r) % 4]}em">${c}</i>`).join('') + '</div>').join(''); el.innerHTML = `<div class="lk ink" aria-hidden="true">${w}</div><div class="lk" aria-hidden="true">${w}</div>`; });
@@ -695,12 +698,18 @@ function syncKart(dt) {
   const h = T.heading(S.u) + Math.atan2(S.vd, Math.max(6, S.speed));
   m.root.position.copy(pos);
   m.root.rotation.y = h;
-  const wob = S.wobble > 0 ? Math.sin(S.wobble * 40) * S.wobble * 0.25 : 0;
+  const calm = document.body.classList.contains('calm'), show = S.mode === 'garage';
+  const wob = S.wobble > 0 && !calm ? Math.sin(S.wobble * 40) * S.wobble * 0.25 : 0;
   m.tilt.rotation.z = damp(m.tilt.rotation.z, -S.vd * 0.018 + wob, 10, dt || 0.016);
-  m.tilt.position.y = Math.sin(S.t * 18) * 0.03 * Math.min(1, S.speed / 10);
+  m.tilt.position.y = calm ? 0 : Math.sin(S.t * 18) * 0.03 * Math.min(1, S.speed / 10);
   for (const w of m.wheels) { w.spin.rotation.x += S.speed * (dt || 0) / w.r; if (w.front) w.steer.rotation.y = S.steer * 0.4; }
   m.wheel.rotation.z = S.steer * 0.8;
-  m.flag.rotation.y = Math.sin(S.t * 9) * 0.3;
+  // a right answer: the driver looks back at the child and cheers (cheerT is set where the answer is counted)
+  if (m.cheerT > (m.cheered || 0)) m.cheer();
+  m.cheered = m.cheerT || 0; if (m.cheerT > 0 && !m.pilotAnimal && !m.driverAnimal) m.cheerT -= dt || 0;
+  // in the garage the driver turns to the camera
+  let look = null; if (show) { look = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z) - h; look = Math.atan2(Math.sin(look), Math.cos(look)); }
+  m.animate(dt || 0, { turn: clamp(S.vd / 14, -1, 1), speed: S.speed, steer: S.steer, wave: show || S.mode === 'title', look, calm });
 }
 function driveKart(dt, allowSteer, targetSpeed) {
   const s = allowSteer ? steerInput() : 0;
@@ -1690,25 +1699,51 @@ initMulGames({
 // the kart as the child customised it (body, colour, hat, skin tone, animal co-pilot)
 function setKart() {
   if (kart) { scene.remove(kart.root); disposeOwned(kart.root); }
-  const look = Store.data.look;
-  kart = makeKart(KART_COLORS[Store.data.kart] || KART_COLORS[1], look);
-  kart.pilotAnimal = null; kart.driverAnimal = null;
+  kart = dressKart(Store.data.look);
+  scene.add(kart.root); syncKart(0);
+}
+function dressKart(look) {
+  const rides = !!look.pilot && metAnimals().includes(look.pilot), k = makeKart(KART_COLORS[Store.data.kart] || KART_COLORS[1], { ...look, pilot: rides ? look.pilot : '' });
+  k.pilotAnimal = null; k.driverAnimal = null;
   // an animal at the wheel (the garage's driver tab): same scaling as the co-pilot, a little bigger
-  if (kart.driverId) {
+  if (k.driverId) {
     try {
-      const a = makeAnimal(kart.driverId);
+      const a = makeAnimal(k.driverId);
       a.root.scale.multiplyScalar(2.1 / Math.max(0.5, a.height)); a.root.rotation.y = 0;
-      kart.driver.add(a.root); kart.driverAnimal = a;
-    } catch (e) { look.driver = 'boy'; return setKart(); } // unknown id in an old save: back to the child
+      k.driver.add(a.root); k.driverAnimal = a;
+    } catch (e) { disposeOwned(k.root); look.driver = 'boy'; return dressKart(look); } // unknown id in an old save: back to the child
   }
-  if (look.pilot && metAnimals().includes(look.pilot)) {
+  if (rides) {
     try {
       const a = makeAnimal(look.pilot);
       a.root.scale.multiplyScalar(1.85 / Math.max(0.5, a.height)); a.root.rotation.y = 0;
-      kart.pilot.add(a.root); kart.pilotAnimal = a;
+      k.pilot.add(a.root); k.pilotAnimal = a;
     } catch (e) { /* unknown animal: ride alone */ }
   }
-  scene.add(kart.root); syncKart(0);
+  return k;
+}
+// pictures of the kart for the garage cells, the hub card and the map pin: 'kart' (as it is now), 'body:<id>' or
+// 'hat:<id>' / 'driver:<id>' (the driver's head). Kept until the look changes; drawn with the thumbnails' renderer
+const kartPics = new Map();
+function kartPic(what) {
+  const [kind, id] = what.split(':'), look = { ...Store.data.look };
+  if (id) look[kind] = id;
+  if (kind === 'body') look.pilot = '';
+  if (kind === 'hat' && !DRIVERS.includes(look.driver)) look.driver = 'boy';
+  const key = [kind, Store.data.kart, look.body, look.hat, look.skin, look.driver, look.pilot].join();
+  if (kartPics.has(key)) return kartPics.get(key);
+  if (!thumbR) { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setSize(300, 300); thumbR.setClearColor(0x000000, 0); }
+  const s = new THREE.Scene(), k = dressKart(look), head = kind === 'hat' || kind === 'driver';
+  k.shadow.visible = false; k.flag.parent.scale.setScalar(0.001); // no flag: the kart itself fills the picture
+  k.animate(0, { steer: 0, speed: head ? 0 : 12 }); k.setFace(0); s.add(k.root);
+  for (const a of [k.pilotAnimal, k.driverAnimal]) if (a) a.update(0.4, 'idle');
+  const cam = new THREE.PerspectiveCamera(head ? 23 : 20.5, 1, 0.1, 60), y = (look.body === 'jeep' || look.body === 'rocket' ? 0.35 : look.body === 'racer' ? -0.15 : 0) + 3.2 + (look.hat === 'bunny' ? 0.32 : 0);
+  if (head) { cam.position.set(2.2, y + 0.6, 8.2); cam.lookAt(0, y, -0.4); } else { cam.position.set(9.2, 6, 11.4); cam.lookAt(0, 1.75 + (look.hat === 'bunny' ? 0.3 : 0), 0.1); }
+  thumbR.render(s, cam);
+  const url = thumbR.domElement.toDataURL('image/png');
+  disposeOwned(k.root); clearTimeout(thumbT); thumbT = setTimeout(thumbFree, 5000);
+  if (kartPics.size > 40) kartPics.delete(kartPics.keys().next().value);
+  kartPics.set(key, url); return url;
 }
 // animals the child has befriended (finished letters and words, both languages), most recent first
 function metAnimals() {
@@ -1760,15 +1795,17 @@ function renderGarage() {
     });
     box.appendChild(el);
   };
-  if (gTab === 'body') for (const it of GARAGE.body) cell(it.icon, look.body === it.id, it.cost, () => { look.body = it.id; }, 'body', it);
+  // the real thing instead of an emoji: this child's kart and hats
+  const pic = (what, icon) => { try { return `<img alt="" src="${kartPic(what)}">`; } catch (e) { return icon; } };
+  if (gTab === 'body') for (const it of GARAGE.body) cell(pic('body:' + it.id, it.icon), look.body === it.id, it.cost, () => { look.body = it.id; }, 'body', it);
   if (gTab === 'trail') for (const it of GARAGE.trail) cell(it.icon, (look.trail || 'none') === it.id, it.cost, () => { look.trail = it.id; }, 'trail', it);
-  if (gTab === 'hat') for (const it of GARAGE.hat) cell(it.icon, look.hat === it.id, it.cost, () => { look.hat = it.id; }, 'hat', it);
+  if (gTab === 'hat') for (const it of GARAGE.hat) cell(pic('hat:' + it.id, it.icon), look.hat === it.id, it.cost, () => { look.hat = it.id; }, 'hat', it);
   if (gTab === 'color') for (const it of GARAGE.color) cell(`<span class="dot" style="background:${it.color}"></span>`, Store.data.kart === it.id, it.cost, () => { Store.data.kart = it.id; }, 'color', it);
   if (gTab === 'skin') {
     // who drives: a boy or a girl (with a skin tone), or any animal of the game
     const human = DRIVERS.includes(look.driver);
-    cell('👦', look.driver === 'boy', 0, () => { look.driver = 'boy'; });
-    cell('👧', look.driver === 'girl', 0, () => { look.driver = 'girl'; });
+    cell(pic('driver:boy', '👦'), look.driver === 'boy', 0, () => { look.driver = 'boy'; });
+    cell(pic('driver:girl', '👧'), look.driver === 'girl', 0, () => { look.driver = 'girl'; });
     if (human) for (const it of GARAGE.skin) cell(`<span class="dot" style="background:${it.color}"></span>`, look.skin === it.id, it.cost, () => { look.skin = it.id; });
     for (const id of ANIMAL_IDS) cell(`<img alt="" src="${thumb(id)}">`, look.driver === id, 0, () => { look.driver = id; });
   }
