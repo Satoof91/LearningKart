@@ -1,5 +1,6 @@
 // LearningKart — Arabic letters & numbers zoo kart game for ages 3-6.
 import * as THREE from 'three';
+import { mapPlan, mapScene, mapSky, roadAt, PARK, MAPICON, HUBART, hubApples, hubBlocks, svgUrl } from './mapart.js';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
 import { MENU_SAY, TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MUL_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, MATH_LESSON, mathQuestion } from './data.js';
 import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
@@ -136,7 +137,6 @@ const set = () => Store.data.settings;
 // worlds teach) follows it: the title's EN/ع button and the hub's أ ب ت | ABC switch change both (setLang)
 const ui = () => UI[set().uiLang === 'en' ? 'en' : 'ar'];
 const trackLang = () => (set().track === 'en' ? 'en' : 'ar');
-const PACK_ICON = { zoo: '🦁', home: '🏠', market: '🛒', sea: '🌊', sky: '🌤️' };
 const unlockText = () => (Store.data.unlockAll ? ui().lock : ui().unlock);
 function applyUiLang() {
   const u = ui(), L = set().uiLang === 'en' ? 'en' : 'ar';
@@ -855,11 +855,6 @@ function drawCard() {
     drawWord(g, C.word, cx, 350, 110, '#2b1b6b', null);
   }
 }
-// the map's little trees: puffs with a light top and an ink line, like the trees on the road
-const MAP_TREE = (() => {
-  const P = [[50, 34, 26], [28, 52, 21], [72, 52, 21], [50, 58, 22]], c = (k, dx, dy, a) => P.map(([x, y, r]) => `<circle cx="${x + dx}" cy="${y + dy}" r="${r * k}" ${a}/>`).join('');
-  return `<svg viewBox="0 0 100 124"><path d="M43 74h14l2 34 8 12H33l8-12z" fill="#9a6238" stroke="#2a1a1e" stroke-width="4" stroke-linejoin="round"/>${c(1, 0, 0, 'stroke="#2a1a1e" stroke-width="7"')}<g fill="var(--c)">${c(1, 0, 0, '')}</g><g fill="#fff8a0" opacity=".32">${c(0.72, -4, -5, '')}</g></svg>`;
-})();
 function celebrate() {
   const C = cur();
   S.mode = 'celebrate'; S.modeT = 0; S.countQ = null;
@@ -1046,7 +1041,7 @@ function toMap(tab) {
   S.mode = 'map'; S.paused = false;
   $('pause').classList.add('hidden');
   showScreen('map');
-  renderMap();
+  renderMap(fromLevel);
   sleepCheck();
   Sound.startMusic();
 }
@@ -1091,7 +1086,7 @@ function toHub() {
   S.mode = 'hub'; S.paused = false; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
   $('pause').classList.add('hidden');
   showScreen('hub');
-  renderHub();
+  renderHub(true);
   Sound.startMusic();
   sleepCheck();
 }
@@ -1101,27 +1096,29 @@ function openWorld(world) {
   if (!worldModes(world, lang).includes(kind)) kind = world;
   toMap((lang === 'en' ? 'en' : '') + kind);
 }
-function renderHub() {
+function renderHub(enter) {
   const u = ui(), lang = trackLang(), tr = TRACKS[lang];
   $('hubstars').textContent = Store.learnStars();
   document.querySelectorAll('#trackpill button').forEach(b => b.classList.toggle('on', b.dataset.track === lang));
   const stars = world => worldModes(world, lang).reduce((n, k) => n + Store.prog(k, lang).reduce((a, b) => a + (b || 0), 0), 0);
-  // spaces between the glyphs: Arabic letters in separate spans still join (أبت) without them
-  const spans = list => list.map(x => `<span>${x}</span>`).join(' ');
+  // every card is a window on a small scene (src/mapart.js) with its hero standing in front of the frame
+  const hero = (id, x = '') => `<img class="hero ${x}" alt="" data-thumb="${id}">`;
   const art = {
-    letter: () => { const l = tr.letters.find(x => ['lion', 'bear'].includes(x.animal)) || tr.letters[0]; return `<div class="gl">${spans(tr.letters.slice(0, 3).map(x => x.ch))}</div><img alt="" data-thumb="${l.animal}">`; },
-    word: () => { const w = tr.words.find(x => isAnimal(x.animal)) || tr.words[0]; return `<div class="word">${w.word}</div><img alt="" data-thumb="${w.animal}">`; },
-    number: () => `<div class="gl">${spans(tr.numbers.slice(1, 4).map(n => n.digit))}</div><div class="icons">🍎 ➕ ➖</div>`,
-    garage: () => `<div class="kart">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="icons">🛠️</div>`,
-    stickers: () => { const it = stickerItems(lang), got = it.filter(x => x.stars > 0); return (got.length ? `<img alt="" data-thumb="${got[got.length - 1].id}">` : '<div class="icons big">📒</div>') + `<div class="cnt">${got.length}/${it.length}</div>`; }
+    letter: () => { return [`<div class="bubs">${tr.letters.slice(0, 3).map(x => `<span>${x.ch}</span>`).join('')}</div>`, hero(tr.letters[0].animal)]; },
+    word: () => { const w = tr.words.find(x => isAnimal(x.animal) && x.parts.length <= 3) || tr.words[0]; return ['', hero(w.animal) + hubBlocks(lang === 'en' ? w.parts : [...w.parts].reverse())]; },
+    number: () => ['', hubApples(lang === 'en' ? tr.numbers.slice(1, 4).map(n => n.digit) : tr.numbers.slice(1, 4).map(n => n.digit).reverse())],
+    garage: () => { let pic = ''; try { pic = kartPic('kart'); } catch (e) { /* no second WebGL context */ } return ['', pic ? `<img class="hero" alt="" src="${pic}">` : `<div class="hero">${kartSvg(KART_COLORS[Store.data.kart])}</div>`]; },
+    stickers: () => { const it = stickerItems(lang), got = it.filter(x => x.stars > 0); return [`<div class="cnt">${got.length}/${it.length}</div>`, got.length ? hero(got[got.length - 1].id) : `<div class="hero star">${ICON.star}</div>`]; }
   };
   const side = w => w === 'garage' || w === 'stickers';
   const cards = $('cards'); cards.innerHTML = '';
+  cards.classList.toggle('pop', !!enter);
   for (const w of [...WORLDS, 'stickers', 'garage']) {
-    const b = document.createElement('button'); b.className = 'wcard w-' + w; b.dataset.world = w;
-    b.innerHTML = `<div class="win">${art[w]()}</div><div class="name">${u.worlds[w]}</div>` + (!side(w) ? `<div class="stb">${ICON.star}${stars(w)}</div>` : '')
+    const [inside, front] = art[w]();
+    const b = document.createElement('button'); b.className = 'wcard w-' + w; b.dataset.world = w; b.style.setProperty('--i', cards.children.length);
+    b.innerHTML = `<div class="win">${HUBART[w]()}${inside}</div><div class="name"><span>${u.worlds[w]}</span></div>${front}` + (!side(w) ? `<div class="stb">${ICON.star}${stars(w)}</div>` : '')
       + (!side(w) && worldModes(w, lang).some(isNewMode) ? `<div class="newtag">${u.isNew}</div>` : '')
-      + (w === 'garage' && Store.data.seen.includes('gift!') ? '<div class="giftb">🎁</div>' : '');
+      + (w === 'garage' && Store.data.seen.includes('gift!') ? `<div class="giftb">${MAPICON.gift}</div>` : '');
     if (w === 'garage' && Store.data.seen.includes('gift!')) b.classList.add('gift');
     b.setAttribute('aria-label', u.worlds[w]);
     b.addEventListener('click', () => { Sound.init(); haptic('tick'); if (w === 'garage') openGarage('hub'); else if (w === 'stickers') { Sound.click(); openStickers(); } else { Sound.click(); openWorld(w); } sayMenu(w); });
@@ -1155,12 +1152,36 @@ function thumb(id) {
   clearTimeout(thumbT); thumbT = setTimeout(thumbFree, 5000);
   thumbs.set(id, url); return url;
 }
-function renderMap() {
+// the last place of the kart on each road, so that it can drive on from there after a level
+const kartWas = {}, mapArt = new Map(); let mapRun = 0, mapPar = null;
+// the drawn world of a road, kept for the last few roads (the pictures are blobs, given back when dropped)
+function mapPicture(world, key, n, minW, rtl) {
+  const id = [world, key, n, Math.round(minW), rtl].join(); let a = mapArt.get(id);
+  if (!a) {
+    const plan = mapPlan(world, key, n, minW); a = { plan, tiles: mapScene(plan, rtl).map(t => ({ x: t.x, w: t.w, url: svgUrl(t.svg) })) };
+    if (mapArt.size >= 4) { const [k, old] = mapArt.entries().next().value; old.tiles.forEach(t => URL.revokeObjectURL(t.url)); mapArt.delete(k); }
+    mapArt.set(id, a);
+  }
+  return a;
+}
+const mapSkies = {};
+// sky, clouds and hills: strips that only slide (transform), a little slower than the road
+function mapBackdrop(world, u) {
+  const sky = mapSkies[world] || (mapSkies[world] = (() => { const k = mapSky(world); k.layers.forEach(l => { l.url = svgUrl(l.svg); }); return k; })()), box = $('mapart');
+  if (box.dataset.w !== world) { box.dataset.w = world; box.style.background = sky.css; box.innerHTML = '<div>' + sky.layers.map(l => `<i style="background-image:url(${l.url})"></i>`).join('') + '</div>'; }
+  const tw = sky.W * u, els = [...box.firstChild.children];
+  els.forEach((e, i) => { const l = sky.layers[i]; e.style.cssText += `;top:${l.y * u}px;height:${l.h * u}px;width:calc(100% + ${tw}px);background-size:${tw}px 100%`; });
+  mapPar = x => els.forEach((e, i) => { const d = x * sky.layers[i].k % tw; e.style.transform = `translate3d(${-(d < 0 ? d + tw : d)}px,0,0)`; });
+}
+let parQ = 0;
+$('path').addEventListener('scroll', () => { if (!parQ) parQ = requestAnimationFrame(() => { parQ = 0; if (mapPar) mapPar($('path').scrollLeft); }); }, { passive: true });
+addEventListener('resize', () => { if (S.mode === 'map') { clearTimeout(kartWas.t); kartWas.t = setTimeout(() => { if (S.mode === 'map') renderMap(); }, 150); } });
+function renderMap(back) {
   $('totstars').textContent = Store.learnStars();
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
   const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'call' ? callLevels(tLang) : tKind === 'mul' ? MUL_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
-  $('mprac').classList.toggle('hidden', tKind !== 'mul'); $('mprac').innerHTML = `🎯 ${ui().practice}` + (Purchase.isFull() ? '' : ' <b>★</b>');
+  $('mprac').classList.toggle('hidden', tKind !== 'mul'); $('mprac').innerHTML = `<span class="mi">${MAPICON.target}</span>${ui().practice}` + (Purchase.isFull() ? '' : ' <b>★</b>');
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
   const chips = $('chips'), world = worldOf(tKind); chips.innerHTML = '';
   if (isNewMode(tKind)) { Store.data.seen.push(tKind); Store.save(); }
@@ -1174,15 +1195,15 @@ function renderMap() {
     const ids = list.map((w, i) => (w.pack === pk ? i : -1)).filter(i => i >= 0);
     const paid = !ids.some(i => Purchase.canPlay('word', i));
     const got = ids.filter(i => arr[i] > 0).length;
-    chip(PACK_ICON[pk], `${ui().packs[pk]}<small>${paid ? '🔒' : `${got}/${ids.length}`}</small>`, pk === wordPack, () => { wordPack = pk; renderMap(); });
+    chip(MAPICON[pk], `${ui().packs[pk]}<small>${paid ? MAPICON.lock : `${got}/${ids.length}`}</small>`, pk === wordPack, () => { wordPack = pk; renderMap(); });
   } else {
     const group = world === 'letter' ? soundGroup(tLang) : [], inGroup = group.includes(tKind), pre = tLang === 'en' ? 'en' : '';
-    if (inGroup) chip('↩', ui().worlds.letter, false, () => { lastMode.letter = 'letter'; mapTab = pre + 'letter'; renderMap(); });
+    if (inGroup) chip(MAPICON.back, ui().worlds.letter, false, () => { lastMode.letter = 'letter'; mapTab = pre + 'letter'; renderMap(); });
     for (const m of worldModes(world, tLang).filter(m => group.includes(m) === inGroup)) {
-    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : m === 'call' ? EAR : m === 'add' ? '➕' : m === 'sub' ? '➖' : MODE_ICON[m] || '🍎';
+    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'call' ? EAR : MAPICON[m] || MODE_ICON[m] || MAPICON.number;
     chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m === 'letter' || m === 'haraka', isNewMode(m));
     }
-    if (group.length && !inGroup) { const m0 = group.includes(lastSound[tLang]) ? lastSound[tLang] : group[0]; chip('🎵', ui().soundGames, false, () => { lastMode.letter = m0; mapTab = pre + m0; renderMap(); }, false, group.some(isNewMode)).dataset.group = 'sound'; }
+    if (group.length && !inGroup) { const m0 = group.includes(lastSound[tLang]) ? lastSound[tLang] : group[0]; chip(MAPICON.sound, ui().soundGames, false, () => { lastMode.letter = m0; mapTab = pre + m0; renderMap(); }, false, group.some(isNewMode)).dataset.group = 'sound'; }
     if (inGroup) lastSound[tLang] = tKind;
   }
   requestAnimationFrame(() => { const on = chips.querySelector('.on'); if (on && chips.scrollWidth > chips.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
@@ -1191,30 +1212,22 @@ function renderMap() {
   const rev = Store.prog('review', tLang), isRev = e => e < 0, revK = e => -e - 1;
   if (tKind === 'letter') for (let k = reviewCount(tLang) - 1; k >= 0; k--) idx.splice((k + 1) * REVIEW_EVERY, 0, -(k + 1));
 
-  const wEl = $('world'), path = $('path');
-  const H = path.clientHeight || innerHeight * 0.85;
-  const gap = Math.max(118, H * 0.42), pad = gap * 0.9;
-  const W = Math.max(path.clientWidth || innerWidth, pad * 2 + gap * (idx.length - 1));
-  wEl.style.width = W + 'px';
-  [...wEl.querySelectorAll('.node,.deco')].forEach(e => e.remove());
+  const wEl = $('world'), path = $('path'), run = ++mapRun;
   // Arabic path runs right-to-left, English left-to-right (reading direction)
-  const pts = idx.map((_, i) => ({ x: tLang === 'en' ? pad + i * gap : W - pad - i * gap, y: H * (0.5 + Math.sin(i * 1.15) * 0.22) }));
-  // trail
-  let dstr = `M ${pts[0].x} ${pts[0].y}`;
-  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], mx = (a.x + b.x) / 2; dstr += ` C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`; }
+  const H = path.clientHeight || innerHeight * 0.83, u = H / 400, rtl = tLang !== 'en', view = path.clientWidth || innerWidth;
+  const { plan, tiles } = mapPicture(world, tKind === 'word' ? wordPack : tKind, idx.length, view / u, rtl), X = x => (rtl ? plan.W - x : x) * u;
+  mapBackdrop(world, u);
+  wEl.className = 'w-' + world; wEl.style.width = plan.W * u + 'px'; wEl.style.setProperty('--u', u + 'px');
+  wEl.innerHTML = tiles.map(t => `<img class="tile" alt="" draggable="false" decoding="async" src="${t.url}" style="left:${Math.round(t.x * u)}px;width:${Math.round((t.x + t.w) * u) - Math.round(t.x * u)}px">`).join('');
+  const pts = plan.nodes.map(p => ({ x: X(p.x), y: p.y * u }));
   const firstOpen = idx.findIndex(i => !isRev(i) && !arr[i]);
   const doneUntil = firstOpen < 0 ? pts.length - 1 : firstOpen;
-  $('trail').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  $('trail').innerHTML = `<path d="${dstr}" fill="none" stroke="#2a1a1e" stroke-width="${H * 0.11 + 7}" stroke-linecap="round"/><path d="${dstr}" fill="none" stroke="#f3e2b3" stroke-width="${H * 0.11}" stroke-linecap="round"/><path d="${dstr}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="14 16" stroke-linecap="round" opacity=".9"/>`;
-  // decorations
-  const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-  for (let i = 0; i < Math.max(6, idx.length) * 2.2; i++) {
-    const top = rnd() < 0.5;
-    const x = rnd() * W, y = H * (top ? 0.1 + rnd() * 0.08 : 0.86 + rnd() * 0.1);
-    const el = document.createElement('div'); el.className = 'deco tree';
-    const s = 26 + rnd() * 34; el.style.cssText = `left:${x}px;top:${y - s}px;--s:${s}px;--c:${['#3fae4a', '#2f9e44', '#58c25a', '#7bd36a'][(rnd() * 4) | 0]}`;
-    el.innerHTML = MAP_TREE; wEl.appendChild(el);
-  }
+  // the kart stands on the road just before its level
+  const park = j => plan.stop[j] - PARK, spot = s => { const p = roadAt(plan, s); return { x: X(p.x), y: p.y * u }; };
+  const pin = (el, j) => { const p = spot(park(j)); el.insertAdjacentHTML('beforeend', `<div class="pin" style="transform:translate(${p.x - pts[j].x}px,${p.y - pts[j].y}px)"><div class="pk${rtl ? '' : ' flip'}" ></div></div><div class="go${rtl ? ' l' : ''}"><svg viewBox="0 0 24 24"><path fill="#fff" stroke="#2a1a1e" stroke-width="2" stroke-linejoin="round" d="M8 5v14l11-7z"/></svg></div>`); };
+  // pictures come one by one, the ones on screen first
+  const pics = [], pic = (el, id, cls, j) => { const img = document.createElement('img'); img.alt = ''; img.className = cls; el.appendChild(img); pics.push({ img, id, j }); };
+  let nextJ = -1;
   // nodes
   let currentEl = null;
   idx.forEach((i, j) => {
@@ -1222,8 +1235,8 @@ function renderMap() {
       const k = revK(i), open = reviewOpen(tLang, k), st = rev[k], el = document.createElement('div');
       el.className = 'node review ' + (st > 0 ? 'done' : open ? 'current' : 'locked');
       el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
-      el.innerHTML = '<span class="glyph">🎈</span>' + (st > 0 ? `<div class="stars">${[0, 1, 2].map(q => (q < st ? ICON.star : ICON.starOff)).join('')}</div>` : open ? '' : `<div class="lock">${ICON.lock}</div>`);
-      if (open && !st && !currentEl) { currentEl = el; el.classList.add('next'); el.insertAdjacentHTML('beforeend', `<div class="pin">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="go"><svg viewBox="0 0 24 24"><path fill="#fff" d="M8 5v14l11-7z"/></svg></div>`); }
+      el.innerHTML = `<div class="disc"><span class="glyph">${MAPICON.review}</span></div>` + (st > 0 ? `<div class="stars">${[0, 1, 2].map(q => (q < st ? ICON.star : ICON.starOff)).join('')}</div>` : open ? '' : `<div class="lock">${MAPICON.lock}</div>`);
+      if (open && !st && !currentEl) { currentEl = el; nextJ = j; el.classList.add('next'); pin(el, j); }
       el.setAttribute('aria-label', ui().review);
       el.addEventListener('click', () => {
         Sound.init();
@@ -1245,19 +1258,21 @@ function renderMap() {
     el.className = 'node ' + (done ? 'done' : unlocked && !paid ? 'current' : 'locked') + (paid ? ' paid' : '');
     if (tKind === 'word' || tKind === 'haraka') el.classList.add('wordnode');
     el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
+    const cls = tKind === 'word' || tKind === 'haraka' ? ' word' + (tKind === 'haraka' ? ' syls' : '') + (tKind === 'word' && item.word.length > (rtl ? 5 : 3) ? ' long' : '') : '', big = `<span class="glyph${cls}">${glyph}</span>`, disc = document.createElement('div');
+    disc.className = 'disc'; el.appendChild(disc);
     if (done) {
-      const img = document.createElement('img'); img.alt = ''; el.appendChild(img);
       // numbers have no animal: show the glyph (thumb(undefined) used to throw and leave the tile blank)
-      if (tKind !== 'number' && !isNumbered(tKind)) setTimeout(() => { img.src = thumb(item.animal); }, 10 + j * 25);
-      else { img.remove(); el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' ? ' word' : ''}">${glyph}</span>`); }
-      if (!isNumbered(tKind)) el.insertAdjacentHTML('beforeend', `<span class="badge">${tKind === 'haraka' ? item.ch : glyph}</span>`);
+      if (tKind !== 'number' && !isNumbered(tKind)) { pic(disc, item.animal, '', j); el.insertAdjacentHTML('beforeend', `<span class="badge${cls}">${tKind === 'haraka' ? item.ch : glyph}</span>`); }
+      else disc.innerHTML = big;
       el.insertAdjacentHTML('beforeend', `<div class="stars">${[0, 1, 2].map(k => (k < arr[i] ? ICON.star : ICON.starOff)).join('')}</div>`);
-    } else {
-      el.insertAdjacentHTML('beforeend', `<span class="glyph${tKind === 'word' || tKind === 'haraka' ? ' word' : ''}">${glyph}</span>`);
-      if (paid) el.insertAdjacentHTML('beforeend', '<div class="lock gold">★</div>');
+    } else if (unlocked && !paid) {
+      disc.innerHTML = big;
       // one kart only, on the next level: «this is me, this is where I go» (every open level had one: a swarm)
-      else if (unlocked) { if (!currentEl) { currentEl = el; el.classList.add('next'); el.insertAdjacentHTML('beforeend', `<div class="pin">${kartSvg(KART_COLORS[Store.data.kart])}</div><div class="go"><svg viewBox="0 0 24 24"><path fill="#fff" d="M8 5v14l11-7z"/></svg></div>`); } }
-      else el.insertAdjacentHTML('beforeend', `<div class="lock">${ICON.lock}</div>`);
+      if (!currentEl) { currentEl = el; nextJ = j; el.classList.add('next'); pin(el, j); }
+    } else {
+      // who is it? the animal's shadow, with the letter beside it
+      if (tKind === 'letter' || tKind === 'word') { pic(disc, item.animal, 'sil', j); el.insertAdjacentHTML('beforeend', `<span class="badge${cls}">${glyph}</span>`); } else disc.innerHTML = big;
+      el.insertAdjacentHTML('beforeend', paid ? `<div class="lock gold">${ICON.star}</div>` : `<div class="lock">${MAPICON.lock}</div>`);
     }
     el.addEventListener('click', () => {
       Sound.init();
@@ -1268,9 +1283,29 @@ function renderMap() {
     });
     wEl.appendChild(el);
   });
-  const focus = currentEl || wEl.querySelectorAll('.node')[Math.min(doneUntil, idx.length - 1)];
-  requestAnimationFrame(() => { if (focus) path.scrollLeft = parseFloat(focus.style.left) - path.clientWidth / 2; });
+  const key = mapTab + (tKind === 'word' ? wordPack : ''), was = kartWas[key], fJ = nextJ >= 0 ? nextJ : Math.min(doneUntil, idx.length - 1), left = x => Math.max(0, Math.min(plan.W * u - view, x - view / 2));
+  if (nextJ >= 0) kartWas[key] = nextJ;
+  const calm = document.body.classList.contains('calm'), go = back && was != null && nextJ > was && !calm;
+  // back from a finished level: the kart drives along the road to the new one while the picture follows
+  if (go) {
+    const from = Math.max(was, nextJ - 3), a = park(from), b = park(nextJ), el = currentEl.querySelector('.pin'), o = pts[nextJ], N = 24;
+    currentEl.classList.add('coming');
+    el.animate(Array.from({ length: N + 1 }, (_, i) => { const p = spot(a + (b - a) * i / N); return { transform: `translate(${p.x - o.x}px,${p.y - o.y}px)` }; }), { duration: 900, delay: 250, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'backwards' }).onfinish = () => { currentEl.classList.remove('coming'); };
+    const x0 = left(pts[from].x), x1 = left(o.x), t0 = performance.now() + 250;
+    path.scrollLeft = x0;
+    const follow = t => { if (run !== mapRun || S.mode !== 'map') return; const q = Math.max(0, Math.min(1, (t - t0) / 900)); path.scrollLeft = x0 + (x1 - x0) * q * q * (3 - 2 * q); if (q < 1) requestAnimationFrame(follow); };
+    path.addEventListener('pointerdown', () => { if (run === mapRun) mapRun += 0.5; }, { once: true });     // the child's finger takes over
+    requestAnimationFrame(follow);
+  } else { path.scrollLeft = left(pts[fJ].x); requestAnimationFrame(() => { if (run === mapRun) path.scrollLeft = left(pts[fJ].x); }); }
+  mapPar(path.scrollLeft);
+  // the kart's picture is drawn after the map is on screen (its first drawing takes a moment)
+  setTimeout(() => wEl.querySelectorAll('.pk:empty').forEach(k => { k.innerHTML = mapKart(); }), 0);
+  for (const q of pics.splice(0)) if (thumbs.has(q.id)) q.img.src = thumbs.get(q.id); else pics.push(q);
+  pics.sort((a, b) => Math.abs(a.j - fJ) - Math.abs(b.j - fJ));
+  const world0 = wEl.firstChild, draw = () => { if (wEl.firstChild !== world0 || S.mode !== 'map') return; const q = pics.shift(); if (!q) return; q.img.src = thumb(q.id); setTimeout(draw, 40); };
+  setTimeout(draw, go ? 1300 : 30);
 }
+const mapKart = () => { try { return `<img alt="" src="${kartPic('kart')}">`; } catch (e) { return kartSvg(KART_COLORS[Store.data.kart]); } };
 
 // multiplication practice: the 🎯 button on the multiplication road opens the tables (×1 to ×10, and 🔀 all tables),
 // with a switch: in order (the default, for beginners) or mixed. The choice is remembered.

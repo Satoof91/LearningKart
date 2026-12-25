@@ -73,6 +73,11 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   const pins = await ev(() => { const L = window.__lk; L.Store.data.unlockAll = true; L.toMap('letter'); const n = document.querySelectorAll('.node .pin').length; L.Store.data.unlockAll = false; L.toMap('letter'); return [n, document.querySelectorAll('.node .pin').length].join(); });
   check('one kart pin on the map', pins === '1,1', pins);
   await shot('map-pin');
+  // back from a finished level the kart drives along the road to the next one; in calm mode it is simply there
+  const dv = await ev(() => { const L = window.__lk, d = L.Store.data, S = L.S, back = () => { S.lang = 'ar'; S.kind = 'letter'; S.index = 0; S.mode = 'celebrate'; L.toMap(); return document.querySelector('.node.next .pin').getAnimations().length; };
+    const keep = d.letters.slice(); d.letters.fill(0); L.toMap('letter'); d.letters[0] = 3; const drives = back(); d.settings.calm = true; L.applySettings(); d.letters[1] = 3; const calm = back(); d.settings.calm = false; L.applySettings();
+    const sil = document.querySelectorAll('.node.locked .sil').length, emoji = /\p{Extended_Pictographic}/u.test(document.getElementById('map').textContent.replace(/[★✓]/g, '')); d.letters.splice(0, keep.length, ...keep); L.toMap('letter'); return { drives, calm, sil, emoji }; });
+  check('map: the kart drives on after a level, not in calm mode; locked letters are shadows; no emoji', dv.drives === 1 && dv.calm === 0 && dv.sil > 20 && !dv.emoji, JSON.stringify(dv));
 
   // ---- number levels end with a real choice ----
   const numLevel = async wrongFirst => {

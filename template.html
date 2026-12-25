@@ -58,43 +58,54 @@ svg{display:block}
 .sw.sel{transform:scale(1.22);box-shadow:0 0 0 4px var(--ink),0 6px 14px rgba(0,0,0,.35)}
 
 /* ---------- zoo map ---------- */
-#map{background:linear-gradient(#8fd8ff 0,#c8efff 30%,#8fdc6c 30.1%,#6cc650 100%)}
+#map{background:#86d862}
+#mapart{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#mapart>div{position:absolute;left:0;right:0;top:var(--hh);bottom:0}
+#mapart i{position:absolute;left:0;background-repeat:repeat-x;will-change:transform}
 /* the header height every menu screen shares; the road and the hub cards start below it */
 :root{--hh:calc(max(64px,17vh) + var(--st))}
 #map header,#hub header{position:absolute;top:0;left:0;right:0;height:var(--hh);padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));display:flex;align-items:center;gap:10px;z-index:3}
 #map header>*,#hub header>*{flex:none}
 #mhome{width:clamp(52px,13vh,104px);height:clamp(52px,13vh,104px);padding:0;font-size:clamp(18px,3.4vh,28px)}
+#mhome,#hub #gear,#map header .coins,#hub header .coins{border:3px solid #2a1a1e;box-shadow:0 3px 0 #2a1a1e}
+#map header .coins,#hub header .coins{background:#5b4bb5}#hub #gear{background:#5b4bb5}
 #mhome svg{width:55%;height:55%}
 #map header .coins,#hub header .coins{font-size:clamp(18px,5.4vh,46px)}
 #hub #gear{width:clamp(44px,10vh,88px);height:clamp(44px,10vh,88px)}
 /* mode chips of a world: a big icon with a short label under it (labels are for parents) */
-#map header #chips{flex:1 1 auto;min-width:0;display:flex;justify-content:center;gap:clamp(6px,1.4vw,18px);overflow-x:auto;scrollbar-width:none;padding:2px 4px 8px}
+#map header #chips{flex:1 1 auto;min-width:0;display:flex;align-self:stretch;align-items:center;margin:-6px 0;gap:clamp(6px,1.2vw,18px);overflow-x:auto;scrollbar-width:none;padding:4px 6px 6px}
+#chips::before,#chips::after{content:'';margin:auto}
 #chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;min-width:clamp(72px,17vh,160px);height:calc(var(--hh) - var(--st) - 22px);padding:0 .5em;border-radius:clamp(14px,3vh,26px);
-  background:rgba(255,255,255,.72);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.12);font-weight:800;line-height:1.05}
-.chip:active{transform:translateY(2px)}
-.chip .ci{font-size:clamp(22px,6.4vh,58px);line-height:1.1}
-.chip .ci.gl{color:var(--pink)}
-.chip .cl{font-size:clamp(11px,2.9vh,24px);white-space:nowrap}
-.chip .cl small{font-size:.8em;opacity:.6;margin-inline-start:.25em}
-.chip.on{background:#fff;color:var(--pink);box-shadow:0 5px 0 var(--pink)}
-.chip.on.w-word{color:var(--purple);box-shadow:0 5px 0 var(--purple)}
-.chip.on.w-number{color:#e8590c;box-shadow:0 5px 0 var(--org)}
+.chip{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;min-width:clamp(70px,min(17vh,10.4vw),160px);height:calc(var(--hh) - var(--st) - 16px);padding:0 .5em .1em;border-radius:clamp(14px,3.4vh,28px);
+  background:#fff6e3;color:var(--ink);border:3px solid #2a1a1e;box-shadow:0 3px 0 #2a1a1e;font-weight:800;line-height:1.05}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #2a1a1e}
+.chip .ci{display:grid;place-items:center;width:clamp(23px,6.4vh,58px);height:clamp(23px,6.4vh,58px);flex:none;font-size:clamp(20px,5.6vh,50px);line-height:1}
+.chip .ci>svg{width:100%;height:100%;overflow:visible}
+.chip .ci.gl{color:var(--pink);font-size:clamp(17px,4.8vh,42px);padding-top:.28em}
+.chip .cl{font-size:clamp(11px,min(2.8vh,1.75vw),24px);white-space:nowrap}
+.chip .cl small{font-size:.86em;opacity:.7;margin-inline-start:.3em}
+.chip .cl small svg{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em}
+.chip.on{background:var(--pink);color:#fff}
+.chip.on .ci.gl{color:#fff}
+.chip.on.w-word{background:var(--purple)}
+.chip.on.w-number{background:#f0701a}
 .brand{direction:ltr;font-weight:800;font-size:clamp(20px,6vh,40px);color:#fff;text-shadow:0 3px 0 var(--pink),0 5px 8px rgba(0,0,0,.25)}
 /* narrow phones: the buttons on the edge must stay on screen, the logo gives way first */
 /* ---------- home (hub): one big picture card per world, over the live zoo ---------- */
 #hub .brand{margin-inline-end:auto}
 /* the cards keep a card shape and sit in the middle; the zoo shows around them */
 #cards{position:absolute;left:0;right:0;top:var(--hh);bottom:0;display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.8vw,30px);padding:clamp(14px,3vh,30px) calc(14px + var(--sr)) calc(4vh + var(--sb)) calc(14px + var(--sl))}
-.wcard{position:relative;flex:0 0 auto;width:min(calc(min(58vh,480px) * .64),17.5vw);height:min(58vh,480px);display:flex;flex-direction:column;padding:clamp(7px,1.5vh,16px) clamp(7px,1.5vh,16px) 0;border-radius:clamp(18px,4.5vh,40px);background:linear-gradient(var(--c1),var(--c2));box-shadow:0 clamp(5px,1.2vh,10px) 0 var(--c3),0 1.6vh 2.4vh rgba(0,0,0,.25);transition:transform .1s}
+.wcard{position:relative;flex:0 0 auto;width:min(calc(min(64vh,540px) * .66),18vw);height:min(64vh,36vw,540px);display:flex;flex-direction:column;padding:0;border-radius:clamp(18px,5vh,40px);background:#2a1a1e;box-shadow:0 0 0 clamp(3px,.8vh,5px) #2a1a1e,0 clamp(6px,1.6vh,12px) 0 var(--c3),0 clamp(6px,1.6vh,12px) 0 clamp(3px,.8vh,5px) #2a1a1e,0 3vh 3vh rgba(20,30,60,.28);transition:transform .1s}
 .wcard:active{transform:translateY(4px) scale(.98)}
-.wcard.w-garage,.wcard.w-stickers{width:min(calc(min(58vh,480px) * .5),13.5vw)}
-.wcard.w-garage .name,.wcard.w-stickers .name{font-size:clamp(15px,min(5.2vh,2.7vw),44px);line-height:1.9}
-.wcard.w-stickers{--c1:#8ce99a;--c2:#40c057;--c3:#2b8a3e}
-.wcard .icons.big{font-size:min(12vh,6vw)}
-.wcard .cnt{font-weight:800;font-size:min(4.6vh,2.4vw);color:var(--ink);direction:ltr}
+.wcard.w-garage,.wcard.w-stickers{width:min(calc(min(64vh,540px) * .56),14.5vw)}
+.wcard.w-stickers{--c1:#5fd673;--c2:#40c057;--c3:#2b8a3e}
+/* the cards come in one after another */
+.pop .wcard{animation:cardin .5s calc(var(--i)*90ms) backwards cubic-bezier(.3,1.5,.5,1)}
+@keyframes cardin{from{transform:translateY(40%) scale(.6);opacity:0}}
 .wcard.gift{animation:giftbounce 1.1s infinite}
-.wcard .giftb{position:absolute;top:calc(-1 * clamp(14px,3.4vh,30px));inset-inline-end:-6px;font-size:clamp(26px,8vh,58px);line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+.pop .wcard.gift{animation:cardin .5s calc(var(--i)*90ms) backwards cubic-bezier(.3,1.5,.5,1),giftbounce 1.1s 1s infinite}
+body.calm .wcard{animation:none}
+.wcard .giftb{position:absolute;top:calc(-1 * clamp(16px,4.4vh,34px));inset-inline-end:-6px;width:clamp(36px,10.5vh,74px);z-index:4}
 @keyframes giftbounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-5%)}50%{transform:translateY(0)}65%{transform:translateY(-2.5%)}}
 /* sticker book */
 #stk{background:linear-gradient(#d3f9d8,#b2f2bb)}
@@ -113,24 +124,30 @@ svg{display:block}
 .wcard.w-word{--c1:#b79bff;--c2:#8a5cf6;--c3:#5b37b8}
 .wcard.w-number{--c1:#ffc078;--c2:#ff922b;--c3:#c2410c}
 .wcard.w-garage{--c1:#5cc8ff;--c2:#2f7de1;--c3:#1b4f91}
-.wcard .win{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:#fff8e8;border-radius:clamp(12px,3vh,28px);overflow:hidden;padding:4%}
-.wcard .name{color:#fff;font-weight:800;font-size:clamp(20px,min(6.6vh,3.5vw),58px);text-align:center;line-height:1.5;text-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}
-.wcard .gl{font-weight:800;font-size:min(8.5vh,4.4vw);line-height:1.15;white-space:nowrap}
-.wcard .gl span{margin:0 .08em}
-.wcard .gl span:nth-child(3n+1){color:var(--purple)}
-.wcard .gl span:nth-child(3n+2){color:var(--pink)}
-.wcard .gl span:nth-child(3n){color:var(--org)}
-.wcard img{height:40%;width:auto;max-width:76%;min-height:0;object-fit:contain;pointer-events:none}
-.wcard .word{font-weight:800;color:#fff;background:var(--pink);border-radius:999px;padding:.02em .6em .12em;font-size:min(5.6vh,3vw);box-shadow:0 .12em 0 #a3153a;white-space:nowrap}
-.wcard .icons{font-size:min(4.6vh,2.6vw);display:flex;gap:.3em}
-.wcard .kart{width:56%}
-.wcard .kart svg{width:100%;height:auto}
-.wcard .stb{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));inset-inline-end:clamp(10px,2.4vh,24px);display:flex;align-items:center;gap:.2em;background:#fff;color:var(--ink);font-weight:800;font-size:clamp(14px,min(4vh,1.9vw),30px);padding:.05em .55em .1em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15);direction:ltr}
+.wcard .win{flex:1;min-height:0;position:relative;border-radius:clamp(18px,5vh,40px) clamp(18px,5vh,40px) 0 0;overflow:hidden}
+.wcard .scene{position:absolute;inset:0;width:100%;height:100%}
+.wcard .name{position:relative;flex:none;height:24%;display:flex;align-items:center;justify-content:center;border-top:clamp(3px,.8vh,5px) solid #2a1a1e;background:linear-gradient(var(--c1),var(--c2));border-radius:0 0 clamp(18px,5vh,40px) clamp(18px,5vh,40px);color:#fff;font-weight:800;font-size:clamp(17px,min(6.8vh,3.5vw),54px);line-height:1;text-shadow:0 2px 0 rgba(42,26,30,.45);white-space:nowrap}
+.wcard .name span{position:relative;z-index:3;padding-bottom:.12em}
+.wcard.w-garage .name,.wcard.w-stickers .name{font-size:clamp(15px,min(5.4vh,2.8vw),44px)}
+/* the hero stands in front of the window, a little over its frame */
+.wcard .hero{position:absolute;z-index:2;left:50%;bottom:19%;width:112%;transform:translateX(-50%);pointer-events:none}
+.wcard .bubs span{position:absolute;display:grid;place-items:center;border-radius:50%;border:clamp(2px,.6vh,4px) solid #2a1a1e;color:#fff;font-weight:800;line-height:1;padding-top:.14em;box-shadow:inset 0 -.12em 0 rgba(42,26,30,.2)}
+.wcard .bubs span:nth-child(1){width:40%;aspect-ratio:1;left:30%;top:9%;font-size:min(9vh,4.6vw);background:var(--pink)}
+.wcard .bubs span:nth-child(2){width:27%;aspect-ratio:1;left:3%;top:19%;font-size:min(5.6vh,3vw);background:var(--purple)}
+.wcard .bubs span:nth-child(3){width:27%;aspect-ratio:1;right:3%;top:19%;font-size:min(5.6vh,3vw);background:var(--org)}
+.wcard .blocks{position:absolute;z-index:3;left:5%;width:90%;bottom:18%;pointer-events:none;overflow:visible}
+.wcard.w-letter .hero{width:98%;bottom:17%}
+.wcard.w-word .hero{bottom:29%;width:108%}
+.wcard .apples{width:114%;bottom:18%;overflow:visible}
+.wcard .cnt{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-weight:800;font-size:min(5vh,2.5vw);line-height:1.2;padding:0 .6em .08em;border-radius:999px;background:#fff;border:clamp(2px,.6vh,4px) solid #2a1a1e;color:var(--ink);direction:ltr}
+.wcard.w-stickers .hero{width:104%;bottom:24%;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.wcard .hero.star{width:60%;bottom:36%}
+.wcard.w-garage .hero{width:136%;bottom:16.5%}
+.wcard .stb{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));right:clamp(-8px,-1.4vh,-5px);display:flex;align-items:center;gap:.2em;z-index:4;border:clamp(2px,.6vh,4px) solid #2a1a1e;background:#fff;color:var(--ink);font-weight:800;font-size:clamp(13px,min(3.8vh,1.8vw),30px);padding:.05em .55em .1em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15);direction:ltr}
 .wcard .stb svg{width:1em;height:1em}
 /* NEW tag on a hub card and a dot on a chip: a mode the child has not opened yet */
-.wcard .newtag{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));left:clamp(8px,2vh,22px);background:var(--yel);color:var(--ink);font-weight:800;font-size:clamp(13px,min(3.6vh,1.7vw),28px);padding:.05em .55em .12em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
-.chip{position:relative}
-.chip .dot{position:absolute;top:-4px;inset-inline-end:-4px;width:clamp(12px,2.6vh,20px);height:clamp(12px,2.6vh,20px);border-radius:50%;background:var(--pink);border:3px solid #fff}
+.wcard .newtag{position:absolute;top:calc(-1 * clamp(10px,2.4vh,22px));left:clamp(-8px,-1.4vh,-5px);z-index:4;border:clamp(2px,.6vh,4px) solid #2a1a1e;background:var(--yel);color:var(--ink);font-weight:800;font-size:clamp(13px,min(3.6vh,1.7vw),28px);padding:.05em .55em .12em;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.chip .dot{position:absolute;top:-4px;inset-inline-end:-4px;width:clamp(13px,3.4vh,24px);height:clamp(13px,3.4vh,24px);border-radius:50%;background:var(--yel);border:3px solid #2a1a1e}
 /* ---------- mailbox mode: hear a word, post its parcel in the box of the first letter ---------- */
 /* the board games have their own drawn background (set from src/boardbg.js); no 3D is drawn behind them */
 #mail,#add{background:#cfeeff center bottom/cover no-repeat}
@@ -234,7 +251,6 @@ svg{display:block}
 .rvb.ok{transform:scale(1.15)}
 #rvcheer{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-weight:800;font-size:clamp(30px,10vh,84px);color:var(--purple);text-shadow:0 4px 0 #fff,0 0 18px #fff;opacity:0;pointer-events:none;z-index:4;white-space:nowrap}
 #rvcheer.show{animation:praise 2s forwards}
-.node.review .glyph{font-size:clamp(30px,9vh,56px)}
 #mg{background:#cfeeff center bottom/cover no-repeat;background-image:var(--orchard)}
 #mg[data-game=jumps]{background:linear-gradient(#bfe9ff 0 58%,#a8e07f 58%,#8fd06a)}
 #mg.en{font-family:LKFont,"Trebuchet MS",sans-serif}
@@ -320,8 +336,7 @@ svg{display:block}
 #mg.lesson #mgskip{display:block}
 #mgstreak{position:absolute;top:calc(var(--st) + max(46px,9vh) + 2.5vh);inset-inline-start:calc(14px + var(--sl,0px));font-weight:800;font-size:clamp(20px,6.4vh,54px);color:var(--org);text-shadow:0 3px 0 #fff;opacity:0;z-index:2;direction:ltr}
 #mgstreak.on{opacity:1}
-#mprac{position:absolute;bottom:calc(12px + var(--sb,0px));left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}
-#mprac:active{transform:translate(-50%,.2em)}
+#mprac{position:absolute;bottom:calc(12px + var(--sb,0px));inset-inline-start:calc(14px + max(var(--sl),var(--sr)));z-index:3;white-space:nowrap}
 #mprac b{color:#ffe066}
 #mpclose{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl))}
 #mpick .box{background:#fff;border-radius:32px;padding:2.5vh 3vh 3vh;text-align:center;max-width:min(94vw,760px)}
@@ -515,28 +530,55 @@ svg{display:block}
 #path *{touch-action:pan-x}
 #world{position:relative;height:100%}
 #trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.deco{position:absolute;pointer-events:none}
-.tree svg{display:block;width:calc(var(--s)*1.25);height:auto;overflow:visible}
-.cloud{width:var(--s);height:calc(var(--s)*.38);background:#fff;border-radius:999px;opacity:.9;box-shadow:calc(var(--s)*.2) calc(var(--s)*-.12) 0 calc(var(--s)*.02) #fff}
-.node{position:absolute;width:clamp(74px,22vh,170px);height:clamp(74px,22vh,170px);margin:calc(clamp(74px,22vh,170px)/-2) 0 0 calc(clamp(74px,22vh,170px)/-2);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;background:#fff;border:5px solid #fff;box-shadow:0 7px 0 rgba(0,0,0,.18),0 12px 18px rgba(0,0,0,.15);transition:transform .1s}
-.node:active{transform:scale(.94)}
-.node .glyph{font-weight:800;font-size:clamp(40px,12vh,98px);line-height:1;margin-top:.12em;color:var(--ink)}
-.node.done{background:radial-gradient(circle at 40% 35%,#fffbe6,#ffe08a)}
-.node.done img{width:92%;height:92%;object-fit:contain;pointer-events:none}
-.node .badge{position:absolute;top:-10px;right:-10px;min-width:42%;height:42%;border-radius:999px;background:var(--pink);color:#fff;font-weight:800;font-size:clamp(20px,6vh,34px);display:flex;align-items:center;justify-content:center;padding:0 .2em;border:3px solid #fff;line-height:1}
-.node .stars{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);display:flex;direction:ltr}
-.node .stars svg{width:clamp(16px,5vh,26px);height:clamp(16px,5vh,26px)}
-.node.current{background:radial-gradient(circle at 40% 35%,#fff,#ffd6e0);border-color:var(--pink);animation:pulse 1.2s infinite}
+.tile{position:absolute;top:0;height:100%;pointer-events:none;display:block}
+/* a level: an inked badge with a thick edge, lying on the road; all sizes follow the road's own unit (--u) */
+.node{position:absolute;width:calc(var(--u)*106);height:calc(var(--u)*106);margin:calc(var(--u)*-53) 0 0 calc(var(--u)*-53);border-radius:50%;--rim:#ffd23f;--rimd:#e59a14;--face:#fff6e3}
+.node .disc{position:absolute;inset:0;border-radius:50%;border:calc(var(--u)*3.4) solid #2a1a1e;background:var(--face);overflow:hidden;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 calc(var(--u)*7) var(--rim),inset 0 0 0 calc(var(--u)*9) rgba(42,26,30,.55);transition:transform .1s}
+.node::before{content:'';position:absolute;inset:0;border-radius:50%;background:var(--rimd);border:calc(var(--u)*3.4) solid #2a1a1e;transform:translateY(calc(var(--u)*9));box-shadow:0 calc(var(--u)*7) 0 rgba(42,26,30,.22)}
+.node:active .disc{transform:translateY(calc(var(--u)*6))}
+.node .glyph{font-weight:800;font-size:calc(var(--u)*58);line-height:1;margin-top:.12em;color:var(--ink)}
+.node .glyph svg{width:calc(var(--u)*62);height:calc(var(--u)*62);margin-top:-.1em}
+.node .disc>img{width:104%;height:104%;flex:none;object-fit:contain;pointer-events:none}
+.node.wordnode .disc>img{width:92%;height:92%;margin-top:14%}
+.node .badge{position:absolute;top:calc(var(--u)*-11);right:calc(var(--u)*-13);min-width:calc(var(--u)*46);height:calc(var(--u)*46);border-radius:999px;background:var(--pink);color:#fff;font-weight:800;font-size:calc(var(--u)*31);display:flex;align-items:center;justify-content:center;padding:0 .28em;border:calc(var(--u)*3) solid #2a1a1e;line-height:1;white-space:nowrap}
+.node .badge.word{padding-top:.16em;right:50%;transform:translateX(50%);top:calc(var(--u)*-22);height:calc(var(--u)*38);font-size:calc(var(--u)*25);background:var(--purple)}
+.node .stars{position:absolute;bottom:calc(var(--u)*-22);left:50%;transform:translateX(-50%);display:flex;direction:ltr}
+.node .stars svg{width:calc(var(--u)*31);height:calc(var(--u)*31);margin:0 calc(var(--u)*-1.5);overflow:visible}
+.node .stars svg:nth-child(2){transform:translateY(16%)}
+.node .stars path{stroke:#2a1a1e;stroke-width:2.2}
+.node.current{--rim:#ff8fab;--rimd:#d93a62;--face:#fff}
+.w-word .node.current{--rim:#b79bff;--rimd:#6a3fd0}
+.w-number .node.current{--rim:#ffb066;--rimd:#d9601a}
 .node.current .glyph{color:var(--pink)}
-.node .go{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);min-width:42%;padding:.05em .5em;border-radius:999px;background:var(--pink);color:#fff;border:3px solid #fff;line-height:0;direction:ltr}
-.node .go svg{width:clamp(14px,3.8vh,22px);height:clamp(14px,3.8vh,22px)}
-.node.current:not(.next){animation:none}
-.node .pin{position:absolute;top:-58%;left:50%;transform:translateX(-50%);width:62%;animation:bounce .5s infinite alternate}
-.node.locked{background:#e7ecf3;border-color:#cfd8e3}
-.node.locked .glyph{color:#a0aec0}
-.node .lock{position:absolute;bottom:-8px;left:-8px;width:40%;height:40%;background:#7b8794;border-radius:50%;padding:6px;border:3px solid #fff}
-.node .lock.gold{background:#ffb703;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3.6vh,22px);padding:0}
+.w-word .node.current .glyph{color:var(--purple)}
+.w-number .node.current .glyph{color:#e8590c}
+/* the next level glows and hops; the kart waits on the road beside it */
+.node.next{z-index:2}
+.node.next::after{content:'';position:absolute;inset:calc(var(--u)*-26);border-radius:50%;background:radial-gradient(circle,#fffbd6 52%,rgba(255,244,160,.85) 60%,rgba(255,244,160,0) 71%);z-index:-1;animation:nglow 1.2s infinite alternate ease-in-out}
+.node.next .disc{animation:nhop 1.2s infinite cubic-bezier(.3,.1,.4,1)}
+.node.coming .disc,.node.coming::after{animation-play-state:paused}
+@keyframes nglow{from{transform:scale(.93);opacity:.75}to{transform:scale(1.05)}}
+@keyframes nhop{0%,55%,100%{transform:none}14%{transform:translateY(calc(var(--u)*2)) scale(1.03,.96)}32%{transform:translateY(calc(var(--u)*-9)) scale(.99,1.02)}48%{transform:translateY(calc(var(--u)*1)) scale(1.02,.98)}}
+.node .go{position:absolute;bottom:calc(var(--u)*-19);left:50%;transform:translateX(-50%);padding:calc(var(--u)*4) calc(var(--u)*12);border-radius:999px;background:var(--pink);border:calc(var(--u)*3) solid #2a1a1e;box-shadow:0 calc(var(--u)*3) 0 #2a1a1e;line-height:0;direction:ltr}
+/* the arrow points down the road */
+.node .go.l svg{transform:scaleX(-1)}
+.w-word .node .go{background:var(--purple)}.w-number .node .go{background:#f0701a}
+.node .go svg{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+.pin{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;will-change:transform}
+.pin .pk{position:absolute;width:calc(var(--u)*102);left:calc(var(--u)*-51);bottom:calc(var(--u)*-33)}
+.pin .pk.flip{transform:scaleX(-1)}
+.pin .pk>*{width:100%;display:block;animation:kidle .5s infinite alternate ease-in-out}
+@keyframes kidle{to{transform:translateY(-2.5%)}}
+/* not yet: a dusky badge, and only the animal's shadow */
+.node.locked{--rim:#b9aee0;--rimd:#8577b5;--face:#e9e3fb}
+.node.locked .glyph{color:#7d70ad}
+.node .sil{filter:brightness(0) invert(24%) sepia(38%) saturate(1300%) hue-rotate(220deg) brightness(82%)}
+.node.locked .badge{background:#7b6cb8}
+.node .lock{position:absolute;bottom:calc(var(--u)*-12);left:calc(var(--u)*-6);width:calc(var(--u)*36);height:calc(var(--u)*36)}
+.node .lock svg{width:100%;height:100%;overflow:visible}
+.node .lock.gold path{stroke:#2a1a1e;stroke-width:2.2}
+#mprac .mi{width:1.3em;height:1.3em}#mprac .mi svg{width:100%;height:100%}
 .cbtn.gold{background:#ffb703;color:#3d2600;box-shadow:0 5px 0 #c98a00}
 #paywall .box{text-align:center;max-width:min(92vw,620px)}
 #paywall .pwart{font-size:clamp(28px,8vh,52px);letter-spacing:.15em}
@@ -587,8 +629,9 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 @keyframes ping{40%{transform:scale(1.25) rotate(-6deg)}}
 #wordhud{height:clamp(46px,13vh,78px);width:auto}
 #wordhud.pop{animation:pop .35s}
-.node .glyph.word{font-size:clamp(24px,7vh,40px)}
-.node.wordnode{border-color:var(--yel)}
+.node .glyph.word{font-size:calc(var(--u)*34)}
+.node .glyph.syls{font-size:calc(var(--u)*30)}
+.node .glyph.word.long{font-size:calc(var(--u)*25)}
 #slots{display:flex;gap:6px;flex-wrap:wrap;max-width:44vw}
 .slot{width:clamp(26px,7.5vh,44px);height:clamp(26px,7.5vh,44px);border-radius:50%;border:3px dashed #c3b6f2;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(18px,5vh,30px);color:#fff;line-height:1;padding-top:.1em}
 .slot.on{border:0;background:var(--green);animation:pop .35s}
@@ -834,12 +877,13 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
 </div></div>
 
 <div id="map" class="screen hidden">
+  <div id="mapart"></div>
   <header>
     <button id="mhome" class="cbtn blue round" data-icon="home" data-aria="home" aria-label="home"></button>
     <div id="chips"></div>
     <div class="coins" data-icon="star"><b id="totstars">0</b></div>
   </header>
-  <div id="path"><div id="world"><svg id="trail"></svg></div></div>
+  <div id="path"><div id="world"></div></div>
   <button id="mprac" class="cbtn green hidden"></button>
 </div>
 
