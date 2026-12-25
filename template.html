@@ -653,6 +653,9 @@ body.calm .stk.gold::after{animation:none}
 #zl .arrow{left:calc(16px + var(--sl))}#zr .arrow{right:calc(16px + var(--sr))}
 .zone.down .arrow{transform:scale(.9);background:rgba(255,214,10,.7)}
 .tilting .arrow{opacity:.25}
+/* white arrows need a darker plate on the snow */
+body[data-world=snow] .arrow{background:rgba(43,60,130,.42);border-color:#fff}body[data-world=sunset] .arrow{background:rgba(90,40,110,.34)}
+body[data-world=snow] #praise,body[data-world=sunset] #praise{text-shadow:0.055em 0.000em 0 #a3153a,0.039em 0.039em 0 #a3153a,-0.000em 0.055em 0 #a3153a,-0.039em 0.039em 0 #a3153a,-0.055em -0.000em 0 #a3153a,-0.039em -0.039em 0 #a3153a,0.000em -0.055em 0 #a3153a,0.039em -0.039em 0 #a3153a,0 .1em 0 var(--pink),0 .16em 0 #a3153a}
 /* first race: a hand over the side to press */
 #hud.tut-l #zl .arrow,#hud.tut-r #zr .arrow{background:rgba(255,214,10,.85);animation:pulse .8s infinite}
 #hud.tut-l #zl .arrow::after,#hud.tut-r #zr .arrow::after{content:'👆';position:absolute;top:18%;left:74%;font-size:clamp(44px,13vh,80px);line-height:1;transform:translateX(-50%);animation:tuttap .8s infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}

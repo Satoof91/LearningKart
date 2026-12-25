@@ -284,6 +284,21 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('zoo: treat is eaten, bubbles pop, ball, dance, never too many treats, drag looks along', zo.treat && zo.pop && zo.ball && zo.dance && zo.cap && zo.drag && zo.max, JSON.stringify(zo));
   check('zoo: back leads to the book, silent and empty, nothing stays in memory', zo.book === 'stickers' && zo.quiet && zo.empty && zo.leak, JSON.stringify(zo));
   check('zoo: a new player finds a guest, and a bush shows the road to the next level', zo.guest && zo.road && zo.map === 'map' && zo.off && zo.hub === 'hub', JSON.stringify(zo));
+  // ---- worlds of the race: a fixed table, two in memory at most, nothing left behind ----
+  const wt = await ev(() => { const f = window.__lk.worldTheme, row = (k, n, l) => Array.from({ length: n }, (_, i) => f(k, i, l)[1] === 'n' ? 'S' : f(k, i, l)[0] === 's' ? 'U' : 'm').join(''); return { letter: row('letter', 13), haraka: row('haraka', 13), number: row('number', 11), call: row('call', 6), word: row('word', 14), other: [f('add', 9), f('mailbox', 9), f('review', 4), f(undefined, 0), f('letter', -1)].join() }; });
+  check('worlds: the first levels are the meadow, then snow, then sunset, fixed by level', wt.letter === 'mmmmSSSSUUUUm' && wt.haraka === wt.letter && wt.number === 'mmmSSSUUUmm' && wt.call === 'mmSSUU' && /^mmmSSSUU(U|m)/.test(wt.word) && wt.other === 'meadow,meadow,meadow,meadow,meadow', JSON.stringify(wt));
+  const wm = await p.evaluate(async () => {
+    const L = window.__lk, info = L.renderer.info.memory, seen = [], frames = n => new Promise(r => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); }), slots = JSON.stringify(L.ZOO.slots);
+    L.S.noAdapt = true; let kept = 0, same = true, sane = true;
+    for (let k = 0; k < 12; k++) { L.startLevel('letter', k % 2 ? 8 : 4, 'ar'); await frames(3); seen.push([L.ZOO.world, info.geometries, info.textures]); kept = Math.max(kept, L.ZOO.kept.size); same = same && JSON.stringify(L.ZOO.slots) === slots; sane = sane && L.ZOO.trees.length > 100 && L.ZOO.decor.length > 10 && L.ZOO.decor.every(g => g.userData.at && g.visible) && L.ZOO.lines.length > 10; }
+    const air = L.ZOO.air.mesh.geometry, all = air.instanceCount; document.body.classList.add('calm'); await frames(2); const calm = air.instanceCount, still = L.ZOO.air.still; document.body.classList.remove('calm');
+    L.toTitle(); const title = L.ZOO.world; L.startLevel('letter', 4, 'ar'); L.toHub(); const hub = L.ZOO.world; L.startLevel('letter', 4, 'ar'); L.openGarage('title'); const garage = L.ZOO.world; L.closeGarage(); L.toTitle();
+    return { seen, kept, same, sane, all, calm, still, home: [title, hub, garage].join() };
+  });
+  check('worlds: twelve changes leave no geometry or texture behind, two worlds in memory', wm.kept === 2 && wm.seen[4][0] === 'snow' && wm.seen[5][0] === 'sunset' && Math.abs(wm.seen[10][1] - wm.seen[4][1]) <= 4 && Math.abs(wm.seen[11][1] - wm.seen[5][1]) <= 4 && wm.seen[11][2] - wm.seen[5][2] <= 2, JSON.stringify(wm));
+  check('worlds: same enclosure places, trees and decor in each', wm.same && wm.sane, JSON.stringify(wm));
+  check('worlds: no flakes, petals or fireflies in calm mode', wm.all > wm.still && wm.calm === wm.still, JSON.stringify([wm.all, wm.calm, wm.still]));
+  check('worlds: title, hub and garage are the meadow', wm.home === 'meadow,meadow,meadow', wm.home);
 
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();

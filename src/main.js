@@ -26,8 +26,8 @@ import { makeAnimal, ANIMAL_IDS } from './animals.js';
 import { preloadModels, makeRunner } from './models.js';
 import { makeFriend, isAnimal } from './friends.js';
 import { Purchase, FREE_WORDS } from './purchase.js';
-import { buildTrack, buildZoo, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowMaterial, blobTex, Confetti, FENCE, LANE, GATE_U } from './world.js';
-import { HAZE } from './sky.js';
+import { buildTrack, buildZoo, warmWorlds, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowMaterial, blobTex, Confetti, FENCE, LANE, GATE_U } from './world.js';
+import { LOOK, worldTheme } from './theme.js';
 import { loadFonts, bubbleTexture, drawWord, drawWordProgress, drawSyllable, syllableURL, FONT, roundRect } from './text.js';
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
@@ -80,14 +80,27 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(HAZE, 190, 640);
+scene.fog = new THREE.Fog(...LOOK.meadow.fog);
 const camera = new THREE.PerspectiveCamera(58, 1, 0.5, 2000);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x7fb860, 1.35));
+const hemi = new THREE.HemisphereLight(0xffffff, 0x7fb860, 1.35); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d0, 1.9);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.3;
 scene.add(sun, sun.target);
+// the meadow, the snow or the sunset around the road, with its light: true when it had to be built (theme.js, world.js)
+function setWorld(name) {
+  const was = ZOO.world, built = ZOO.use(name), W = ZOO.look; if (ZOO.world === was) return built;
+  document.body.dataset.world = ZOO.world;      // for the arrows and the praise on the white snow (style sheet)
+  scene.fog.color.set(W.fog[0]); scene.fog.near = W.fog[1]; scene.fog.far = W.fog[2];
+  if (!W.lit) { hemi.color.set(0xffffff); hemi.intensity = 1.35; sun.color.set(0xfff0d0); sun.intensity = 1.9; }
+  else {
+    // white paper is W.lit in the sun and W.dim in a shadow: what the two lights must give for that
+    const [x, y, z] = W.sunAt, up = y / Math.hypot(x, y, z), k = W.dim.map(v => v * Math.PI), s = W.lit.map((v, i) => (v - W.dim[i]) * Math.PI / up);
+    hemi.color.setRGB(...k); hemi.intensity = 1; sun.color.setRGB(...s); sun.intensity = 1;
+  }
+  return built;
+}
 let pauseDrawn = false; // while paused the picture is drawn once, not every frame
 function resize() { pauseDrawn = false; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -219,6 +232,7 @@ function slotPlan(excludeIdx) {
 }
 const FAR_HAB = 190;      // how far away an enclosure is still drawn
 function populateZoo(excludeIdx = -1, showcase = false) {
+  setWorld(S.world);
   let plan = slotPlan(excludeIdx);
   if (showcase && plan.filter(p => p && p.known).length < 3) {
     // title screen: show a few friends so the zoo looks alive
@@ -226,13 +240,13 @@ function populateZoo(excludeIdx = -1, showcase = false) {
   }
   ZOO.slots.forEach((slot, k) => {
     const p = plan[k];
-    const key = p ? TR.lang + (p.known ? 'A' + p.i : 'M' + p.i) : 'none';
+    const key = p ? ZOO.world + TR.lang + (p.known ? 'A' + p.i : 'M' + p.i) : 'none';
     let h = S.slotHabs[k];
     if (h && h.key === key) { h.group.visible = true; return; }
     if (h) { scene.remove(h.group); disposeOwned(h.group); }
     if (!p) { S.slotHabs[k] = null; return; }
     const L = TR.letters[p.i];
-    const hab = makeHabitat(L.biome, p.known ? [L.animal] : [], p.known ? { big: L.ch, word: L.word } : { big: '؟', word: '' }, { seed: k * 13 + 1 });
+    const hab = makeHabitat(L.biome, p.known ? [L.animal] : [], p.known ? { big: L.ch, word: L.word } : { big: '؟', word: '' }, { seed: k * 13 + 1, world: ZOO.world });
     hab.group.position.set(slot.x, 0, slot.z); hab.group.rotation.y = slot.face;
     hab.key = key; scene.add(hab.group); S.slotHabs[k] = hab;
   });
@@ -284,9 +298,9 @@ function clearLevel() { if (S.tut) { S.tut = null; $('hud').classList.remove('tu
   for (const p of S.pickups) removePickup(p);
   S.pickups = [];
   if (S.arch) { scene.remove(S.arch.group); disposeOwned(S.arch.group); S.arch = null; }
-  if (S.stage) { scene.remove(S.stage.group); disposeOwned(S.stage.group); S.stage = null; for (const g of ZOO.decor) g.visible = true; }
+  if (S.stage) { scene.remove(S.stage.group); disposeOwned(S.stage.group); S.stage = null; ZOO.free(null); }
   parade.clear(); race.clear(); confetti.fx.clear();
-  Voice.stop();
+  Voice.stop(); S.world = 'meadow';      // only a race asks for another world (startLevel)
 }
 // menu words are spoken only from recorded clips (none yet: see MENU_SAY in data.js)
 const menuLine = k => MENU_SAY[set().uiLang === 'en' ? 'en' : 'ar'][k];
@@ -327,6 +341,7 @@ function startLevel(kind, index, lang) {
   if (isVowel(kind)) { TR = TRACKS[VOWEL_LANG[kind]]; S.lang = TR.lang; return startVowel(kind, index); }
   S.kind = kind; S.index = index; S.paused = false;
   const C = cur();
+  S.world = S.forceWorld || worldTheme(kind, index, TR.lang);      // forceWorld: only for tests
   populateZoo(kind === 'letter' ? index : -1);
   S.u = GATE_U + 32; S.d = 0; S.vd = 0; S.speed = 0; S.boostT = 0; S.camH = T.heading(S.u);
   S.collected = 0; S.wrong = 0; S.coins = 0; S.spawned = 0; S.need = kind === 'letter' ? 5 : kind === 'word' ? C.parts.length : kind === 'haraka' ? 6 : kind === 'call' ? CALL_ROUNDS : C.n;
@@ -777,7 +792,7 @@ function updateChase(dt, k = 5) {
   camera.position.copy(camPos); camera.lookAt(camLook);
 }
 function followSun(target) {
-  sun.position.set(target.x + 45, target.y + 90, target.z + 30); sun.target.position.copy(target); sun.target.updateMatrixWorld();
+  const [x, y, z] = ZOO.look.sunAt; sun.position.set(target.x + x, target.y + y, target.z + z); sun.target.position.copy(target); sun.target.updateMatrixWorld();
 }
 
 // ---------- gate + stage ----------
@@ -807,9 +822,9 @@ function buildStage() {
   S.stageU = best.u; const road = best.at;
   S.stageC.copy(best.c);
   // hide nearby enclosures, mushroom houses and flag strings so the stage is clear
-  for (const g of ZOO.decor) g.visible = g.userData.at.distanceTo(best.c) > 34;
+  ZOO.free(best.c);
   for (const h of S.slotHabs) if (h) h.group.visible = h.group.position.distanceTo(best.c) > 34;
-  const hab = makeHabitat(C.biome, [], null, { radius: 12, seed: 99 + S.index, clear: finish.plan(number, wide) });
+  const hab = makeHabitat(C.biome, [], null, { radius: 12, seed: 99 + S.index, world: ZOO.world, clear: finish.plan(number, wide) });
   hab.group.position.copy(best.c); hab.group.rotation.y = Math.atan2(road.x - best.c.x, road.z - best.c.z);
   // the new friend is one skinned mesh, like the parade's: 3 draw calls instead of about 17, and legs for its pose
   let hero = null; if (!number) { hero = isAnimal(C.animal) ? makeRunner(C.animal) : makeFriend(C.animal); if (hero.meshes) hero.meshes[0].geometry.addEventListener('dispose', () => hero.meshes[0].skeleton.dispose()); hab.animals.push(hero); hab.group.add(hero.root); }
@@ -1166,10 +1181,10 @@ function thumb(id) {
 // the last place of the kart on each road, so that it can drive on from there after a level
 const kartWas = {}, mapArt = new Map(); let mapRun = 0, mapPar = null;
 // the drawn world of a road, kept for the last few roads (the pictures are blobs, given back when dropped)
-function mapPicture(world, key, n, minW, rtl) {
-  const id = [world, key, n, Math.round(minW), rtl].join(); let a = mapArt.get(id);
+function mapPicture(world, key, n, minW, rtl, worlds) {
+  const id = [world, key, n, Math.round(minW), rtl, worlds.map(w => w[1]).join('')].join(); let a = mapArt.get(id);
   if (!a) {
-    const plan = mapPlan(world, key, n, minW); a = { plan, tiles: mapScene(plan, rtl).map(t => ({ x: t.x, w: t.w, url: svgUrl(t.svg) })) };
+    const plan = mapPlan(world, key, n, minW, worlds); a = { plan, tiles: mapScene(plan, rtl).map(t => ({ x: t.x, w: t.w, url: svgUrl(t.svg) })) };
     if (mapArt.size >= 4) { const [k, old] = mapArt.entries().next().value; old.tiles.forEach(t => URL.revokeObjectURL(t.url)); mapArt.delete(k); }
     mapArt.set(id, a);
   }
@@ -1226,7 +1241,7 @@ function renderMap(back) {
   const wEl = $('world'), path = $('path'), run = ++mapRun;
   // Arabic path runs right-to-left, English left-to-right (reading direction)
   const H = path.clientHeight || innerHeight * 0.83, u = H / 400, rtl = tLang !== 'en', view = path.clientWidth || innerWidth;
-  const { plan, tiles } = mapPicture(world, tKind === 'word' ? wordPack : tKind, idx.length, view / u, rtl), X = x => (rtl ? plan.W - x : x) * u;
+  const { plan, tiles } = mapPicture(world, tKind === 'word' ? wordPack : tKind, idx.length, view / u, rtl, idx.map((i, j) => worldTheme(tKind, isRev(i) ? idx[j - 1] : i, tLang))), X = x => (rtl ? plan.W - x : x) * u;
   mapBackdrop(world, u);
   wEl.className = 'w-' + world; wEl.style.width = plan.W * u + 'px'; wEl.style.setProperty('--u', u + 'px');
   wEl.innerHTML = tiles.map(t => `<img class="tile" alt="" draggable="false" decoding="async" src="${t.url}" style="left:${Math.round(t.x * u)}px;width:${Math.round((t.x + t.w) * u) - Math.round(t.x * u)}px">`).join('');
@@ -1877,7 +1892,7 @@ let gTab = 'body', gFrom = 'title';
 function openGarage(from) {
   Sound.init(); Sound.click(); haptic('tick');
   gFrom = from || 'title'; giftFlag(false);
-  clearLevel(); Voice.stop();
+  clearLevel(); Voice.stop(); populateZoo(-1, true);
   showScreen('none');
   S.mode = 'garage'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
   renderGarage();
@@ -2325,7 +2340,7 @@ function frame(now) {
   if (kart.pilotAnimal) kart.pilotAnimal.update(S.t, mood, dt);
   if (kart.driverAnimal) kart.driverAnimal.update(S.t, mood, dt);
   if (S.arch) S.arch.sign.rotation.y = Math.sin(S.t * 2) * 0.12;
-  ZOO.clouds.rotation.y += dt * 0.004;
+  ZOO.clouds.rotation.y += dt * 0.004; if (ZOO.air) ZOO.air.frame(dt, !calmOn() && Q.level < 1);
   parade.frame(dt); confetti.update(dt);
   renderer.render(scene, camera);
 }
@@ -2358,7 +2373,8 @@ async function boot() {
   toTitle();
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
+  setTimeout(() => { S.warm = warmWorlds(renderer, camera, scene); }, 1500);
   // test hook (headless checks)
-  window.__lk = { zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { worldTheme, zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

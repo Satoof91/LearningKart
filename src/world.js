@@ -8,6 +8,8 @@ import { BIOMES } from './data.js';
 import { canvasTexture, signTexture, bubbleTexture, FONT } from './text.js';
 import { arDigits } from './data.js';
 import { buildSky, buildHills, buildClouds } from './sky.js';
+import { LOOK } from './theme.js';
+import { makePlaces, Air } from './places.js';
 
 const TAU = Math.PI * 2;
 const V3 = THREE.Vector3;
@@ -23,29 +25,28 @@ export class Batch {
   add(geo, color, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) { if (this.far && FAR.has(geo)) geo = FAR.get(geo); this.list.push({ geo, color, m: new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new V3(sx, sy, sz)), x, z, ink: true }); }
   // a painted mark: part of the surface, so it has no outline of its own
   dab(...a) { if (this.far && a[0] === G.ico0) return; this.add(...a); this.list[this.list.length - 1].ink = false; }
-  build(parent, { cast = true, cell = 0, ink = [0.02, 0.09] } = {}) {
+  build(parent, { cast = true, cell = 0, ink = [0.02, 0.09], shade = null } = {}) {
     const cells = new Map(), out = [];
     for (const p of this.list) { const k = cell ? Math.floor(p.x / cell) + ',' + Math.floor(p.z / cell) : ''; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
-    const v = new V3(), nm = new THREE.Matrix3(), c = new THREE.Color();
+    const nm = new THREE.Matrix3(), c = new THREE.Color();
     for (const ps of cells.values()) {
       ps.sort((a, b) => b.ink - a.ink);
       let n = 0, idx = 0, inkIdx = 0; for (const p of ps) { smoothNormals(p.geo); const k = p.geo.index ? p.geo.index.count : p.geo.attributes.position.count; n += p.geo.attributes.position.count; idx += k; if (p.ink) inkIdx += k; }
       const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), sn = new Float32Array(n * 3), col = new Float32Array(n * 3), ix = new Uint32Array(idx); let o = 0, q = 0;
       for (const p of ps) {
-        const A = p.geo.attributes, N = A.position.count; nm.getNormalMatrix(p.m); c.set(p.color);
-        for (let i = 0; i < N; i++) {
-          const j = (o + i) * 3;
-          v.fromBufferAttribute(A.position, i).applyMatrix4(p.m); pos[j] = v.x; pos[j + 1] = v.y; pos[j + 2] = v.z;
-          v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); nor[j] = v.x; nor[j + 1] = v.y; nor[j + 2] = v.z;
-          v.fromBufferAttribute(A.sn, i).applyMatrix3(nm).normalize(); sn[j] = v.x; sn[j + 1] = v.y; sn[j + 2] = v.z;
-          col[j] = c.r; col[j + 1] = c.g; col[j + 2] = c.b;
+        // plain numbers instead of vector objects: a whole world is built while a level's card is on the screen
+        const A = p.geo.attributes, N = A.position.count, Pa = A.position.array, Na = A.normal.array, Sa = A.sn.array, e = p.m.elements, k = nm.getNormalMatrix(p.m).elements, { r, g: gr, b: bl } = c.set(p.color);
+        const turn = (a, j, out, w) => { const x = a[j], y = a[j + 1], z = a[j + 2], X = k[0] * x + k[3] * y + k[6] * z, Y = k[1] * x + k[4] * y + k[7] * z, Z = k[2] * x + k[5] * y + k[8] * z, l = 1 / (Math.sqrt(X * X + Y * Y + Z * Z) || 1); out[w] = X * l; out[w + 1] = Y * l; out[w + 2] = Z * l; };
+        for (let i = 0, j = o * 3; i < N * 3; i += 3, j += 3) {
+          const x = Pa[i], y = Pa[i + 1], z = Pa[i + 2]; pos[j] = e[0] * x + e[4] * y + e[8] * z + e[12]; pos[j + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; pos[j + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+          turn(Na, i, nor, j); turn(Sa, i, sn, j); col[j] = r; col[j + 1] = gr; col[j + 2] = bl;
         }
-        if (p.geo.index) for (let i = 0; i < p.geo.index.count; i++) ix[q++] = o + p.geo.index.getX(i); else for (let i = 0; i < N; i++) ix[q++] = o + i;
+        if (p.geo.index) { const I = p.geo.index.array; for (let i = 0; i < I.length; i++) ix[q++] = o + I[i]; } else for (let i = 0; i < N; i++) ix[q++] = o + i;
         o += N;
       }
       const g = new THREE.BufferGeometry(), set = (g, k, a) => g.setAttribute(k, a instanceof THREE.BufferAttribute ? a : new THREE.BufferAttribute(a, 3));
       set(g, 'position', pos); set(g, 'normal', nor); set(g, 'sn', sn); set(g, 'color', col); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, cel(0xffffff, { vertexColors: true })); m.castShadow = cast; m.userData.inked = true; parent.add(m); out.push(m);
+      const m = new THREE.Mesh(g, cel(0xffffff, { vertexColors: true, shade })); m.castShadow = cast; m.userData.inked = true; parent.add(m); out.push(m);
       if (inkIdx) {
         const h = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'sn']) set(h, k, g.attributes[k]); h.setIndex(g.index); h.setDrawRange(0, inkIdx); h.boundingSphere = g.boundingSphere;
         const l = new THREE.Mesh(h, inkMaterial(...ink)); l.userData.ink = true; parent.add(l); out.push(l);
@@ -83,11 +84,12 @@ const FAR = new Map([[G.ico, new THREE.SphereGeometry(1, 7, 5)], [G.sph, new THR
 
 // ---------- props (added into a Batch) ----------
 const tint = (c, k) => { const q = new THREE.Color(c); return q.lerp(new THREE.Color(k > 0 ? 0xf6f7a0 : 0x14523a), Math.abs(k)).getHex(); };
-const shade0 = (b, x, z, r, c = 0x6fbd4a) => b.dab(G.disc, c, x + r * 0.12, 0.045, z - r * 0.08, 0, 0, 0, r, 1, r * 0.86);     // flat shadow on the grass
+let GRASS = 0x6fbd4a;      // the flat shadow's colour: the ground of the world that is being built
+const shade0 = (b, x, z, r, c = GRASS) => b.dab(G.disc, c, x + r * 0.12, 0.045, z - r * 0.08, 0, 0, 0, r, 1, r * 0.86);     // flat shadow on the grass
 export const PROPS = {
   // a crown of round puffs with a lighter top and painted leaf marks
-  crown(b, x, y, z, s, col, puffs) {
-    const hi = tint(col, 0.30), lo = tint(col, -0.22), a0 = x * 1.7 + z;
+  crown(b, x, y, z, s, col, puffs, hi = tint(col, 0.30), lo = tint(col, -0.22)) {
+    const a0 = x * 1.7 + z;
     for (const [px, py, pz, r] of puffs) b.add(G.ico, col, x + px * s, y + py * s, z + pz * s, 0, a0, 0, r * s, r * s * 0.94, r * s);
     for (const [px, py, pz, r] of puffs) if (py >= 0) b.dab(G.ico, hi, x + (px - r * 0.17) * s, y + (py + r * 0.24) * s, z + (pz + r * 0.17) * s, 0, a0, 0, r * s * 0.77, r * s * 0.735, r * s * 0.77);
     for (let k = 0; k < 9; k++) { const p = puffs[k % puffs.length], a = a0 + k * 2.4, e = (k % 3) * 0.35 - 0.25, c = Math.cos(e); b.dab(G.ico0, k % 2 ? lo : hi, x + (p[0] + Math.cos(a) * c * p[3] * 0.96) * s, y + (p[1] + Math.sin(e) * p[3] * 0.92) * s, z + (p[2] + Math.sin(a) * c * p[3] * 0.96) * s, 0, -a, 0.5, 0.07 * s, 0.20 * s, 0.13 * s); }
@@ -110,11 +112,11 @@ export const PROPS = {
     shade0(b, x, z, 2.6 * s, 0xd3a950); b.add(G.trunk, 0x9a6238, x, 0, z, 0, 0, 0.06, 0.8 * s, 4.6 * s, 0.8 * s); b.add(G.cyl6, 0x9a6238, x + 0.8 * s, 3.4 * s, z, 0, 0, -0.9, 0.16 * s, 2 * s, 0.16 * s);
     const c = 0x8cc24a, hi = tint(c, 0.32); for (const [px, py, pz, r] of [[0, 5, 0, 2.3], [1.9, 4.6, 0.3, 1.6], [-1.9, 4.7, 0.2, 1.7], [0.4, 5.55, -0.2, 1.5]]) { b.add(G.ico, c, x + px * s, py * s, z + pz * s, 0, 0, 0, r * s, r * 0.42 * s, r * 0.85 * s); b.dab(G.ico, hi, x + (px - r * 0.12) * s, (py + r * 0.115) * s, z + (pz + r * 0.1) * s, 0, 0, 0, r * 0.77 * s, r * 0.325 * s, r * 0.65 * s); }
   },
-  palm(b, x, z, s = 1) {
+  palm(b, x, z, s = 1, C = [0xb07a45, 0xc08a52, 0x62c459, 0x4db052, 0x8a5533]) {
     shade0(b, x, z, 2.2 * s);
-    for (let k = 0; k < 6; k++) b.add(G.trunk, k % 2 ? 0xc08a52 : 0xb07a45, x + k * k * 0.035 * s, k * 0.95 * s, z, 0, 0, -0.02 * k, 0.62 * s * (1 - k * 0.05), 1.05 * s, 0.62 * s * (1 - k * 0.05));
-    const X0 = x + 0.95 * s, Y0 = 5.7 * s; for (let k = 0; k < 7; k++) b.add(G.leaf, k % 2 ? 0x4db052 : 0x62c459, X0, Y0, z, 0, k / 7 * TAU + 0.3, 0.1, 1.55 * s, 1.7 * s, 1.7 * s);
-    for (let k = 0; k < 3; k++) b.add(G.ico, 0x8a5533, X0 + Math.cos(k * 2.1 + 0.6) * 0.42 * s, Y0 - 0.25 * s, z + Math.sin(k * 2.1 + 0.6) * 0.42 * s, 0, 0, 0, 0.34 * s);
+    for (let k = 0; k < 6; k++) b.add(G.trunk, C[k % 2], x + k * k * 0.035 * s, k * 0.95 * s, z, 0, 0, -0.02 * k, 0.62 * s * (1 - k * 0.05), 1.05 * s, 0.62 * s * (1 - k * 0.05));
+    const X0 = x + 0.95 * s, Y0 = 5.7 * s; for (let k = 0; k < 7; k++) b.add(G.leaf, C[2 + k % 2], X0, Y0, z, 0, k / 7 * TAU + 0.3, 0.1, 1.55 * s, 1.7 * s, 1.7 * s);
+    for (let k = 0; k < 3; k++) b.add(G.ico, C[4], X0 + Math.cos(k * 2.1 + 0.6) * 0.42 * s, Y0 - 0.25 * s, z + Math.sin(k * 2.1 + 0.6) * 0.42 * s, 0, 0, 0, 0.34 * s);
   },
   cactus(b, x, z, s = 1) {
     const c = 0x5cbf86, hi = 0x9be0ae; shade0(b, x, z, 1.1 * s, 0xd8a95e);
@@ -146,7 +148,7 @@ export const PROPS = {
     for (let k = 0; k < 9; k++) { const q = k * 2.4, e = [0.25, 0.62, 0.86][k % 3], n = 0.40 - (k % 3) * 0.04; put('dab', G.sph, 0xfff6e3, Math.sin(q) * e * 2.68, 2.2 + 2.1 * Math.pow(1 - e * e, 0.6), Math.cos(q) * e * 2.68, 0, n, n * 0.8, n); }
     put('add', G.post, 0x9a6238, 0, 0, 1.12, 0, 0.55, 1.45, 0.24); put('dab', G.sph, 0xffd23f, 0.26, 0.72, 1.4, 0, 0.09, 0.09, 0.09); put('add', G.cyl, 0xe58a5a, -1.05, 3.8, -0.5, 0, 0.27, 1.3, 0.27);
   },
-  bush(b, x, z, s = 1, col = 0x4fb54a) { shade0(b, x, z, 1.9 * s); PROPS.crown(b, x, 0.75 * s, z, s, col, [[0, 0.15, 0, 1.1], [0.95, 0, 0.2, 0.8], [-0.95, 0, 0.15, 0.85], [0.1, 0, 0.75, 0.7]]); for (let k = 0; k < 4; k++) b.add(G.ico0, 0xff6b8b, x + Math.cos(k * 1.6 + x) * 0.98 * s, (1.0 + (k % 2) * 0.35) * s, z + Math.sin(k * 1.6 + x) * 0.98 * s, 0, 0, 0, 0.14 * s); },
+  bush(b, x, z, s = 1, col = 0x4fb54a, hi, lo) { shade0(b, x, z, 1.9 * s); PROPS.crown(b, x, 0.75 * s, z, s, col, [[0, 0.15, 0, 1.1], [0.95, 0, 0.2, 0.8], [-0.95, 0, 0.15, 0.85], [0.1, 0, 0.75, 0.7]], hi, lo); for (let k = 0; k < 4; k++) b.add(G.ico0, 0xff6b8b, x + Math.cos(k * 1.6 + x) * 0.98 * s, (1.0 + (k % 2) * 0.35) * s, z + Math.sin(k * 1.6 + x) * 0.98 * s, 0, 0, 0, 0.14 * s); },
   snowman(b, x, z, s = 1) { b.add(G.sph, 0xffffff, x, 0.9 * s, z, 0, 0, 0, 0.9 * s); b.add(G.sph, 0xffffff, x, 2.1 * s, z, 0, 0, 0, 0.65 * s); b.add(G.cone, 0xff922b, x, 2.1 * s, z + 0.8 * s, Math.PI / 2, 0, 0, 0.12 * s, 0.5 * s, 0.12 * s); for (const e of [1, -1]) b.dab(G.ico0, 0x1c1216, x + e * 0.24 * s, 2.28 * s, z + 0.6 * s, 0, 0, 0, 0.09 * s); b.add(G.cyl, 0xf0504a, x, 1.62 * s, z, 0, 0, 0, 0.6 * s, 0.22 * s, 0.6 * s); b.add(G.cyl, 0x4a4560, x, 2.68 * s, z, 0, 0, 0, 0.7 * s, 0.1 * s, 0.7 * s); b.add(G.cyl, 0x4a4560, x, 2.95 * s, z, 0, 0, 0, 0.45 * s, 0.55 * s, 0.45 * s); },
   birdhouse(b, x, z, s = 1) { b.add(G.post, 0x9a6238, x, 0, z, 0, 0, 0, 0.16, 3 * s, 0.16); b.add(G.box, 0xffc145, x, 3.3 * s, z, 0, 0, 0, 1.1 * s, 1.1 * s, 1 * s); b.dab(G.sph, 0x4a2a1a, x, 3.35 * s, z + 0.47 * s, 0, 0, 0, 0.24 * s, 0.24 * s, 0.08 * s); b.add(G.cone, 0xf0504a, x, 4.15 * s, z, 0, Math.PI / 4, 0, 1.1 * s, 0.8 * s, 1.1 * s); },
   appleTree(b, x, z, s = 1) { PROPS.roundTree(b, x, z, s, 0x5abf4e); for (let k = 0; k < 8; k++) { const a = k * 0.82; b.add(G.ico, 0xff4a4a, x + Math.cos(a) * 2.35 * s, (3.7 + (k % 3) * 0.8) * s, z + Math.sin(a) * 2.2 * s, 0, 0, 0, 0.34 * s); } },
@@ -156,8 +158,9 @@ export const PROPS = {
 const BIOME_PROP = {
   acacia: PROPS.acacia, rock: PROPS.rock, grass: PROPS.grass, reed: PROPS.reed, pine: PROPS.pine, log: PROPS.log, mushroom: PROPS.mushroom,
   palm: PROPS.palm, cactus: PROPS.cactus, hay: PROPS.hay, round: PROPS.roundTree, flower: PROPS.flower, snowrock: PROPS.snowRock, snowman: PROPS.snowman,
-  bush: PROPS.bush, birdhouse: PROPS.birdhouse, appletree: PROPS.appleTree, water: null
+  bush: PROPS.bush, birdhouse: PROPS.birdhouse, appletree: PROPS.appleTree, snowPine: PROPS.snowPine, water: null
 };
+const PLACES = makePlaces({ G, PROPS, lathe, bend, shade0: (...a) => shade0(...a), tint }); Object.assign(BIOME_PROP, PLACES.penProps);
 
 // ---------- track ----------
 export const HALF_W = 8.5, CURB = 1.3, FENCE = 14, LANE = 6.4, GATE_U = 8;      // GATE_U = where the entrance gate stands
@@ -201,23 +204,25 @@ export function buildTrack() {
   };
 }
 
-function ribbon(scene, T, offA, offB, y, colorFn, skip, mat) {
-  const { N, pts, nor } = T;
-  const pos = [], col = [], idx = [], nrm = [];
-  for (let i = 0; i <= N; i++) {
-    const j = i % N;
-    const a = pts[j].clone().addScaledVector(nor[j], offA), b = pts[j].clone().addScaledVector(nor[j], offB);
-    pos.push(a.x, y, a.z, b.x, y, b.z); nrm.push(0, 1, 0, 0, 1, 0);
-    const c = colorFn(i); col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+// flat bands along the road, all in one mesh (one draw call): [offset, offset, height, colour]
+const flat = off => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -off, polygonOffsetUnits: -off });
+function bands(parent, T, list, extra) {
+  const { N, pts, nor } = T, pos = [], col = [], idx = [], c = new THREE.Color();
+  for (const [a, b, y, color] of list) {
+    const o = pos.length / 3; c.set(color);
+    for (let i = 0; i <= N; i++) { const p = pts[i % N], n = nor[i % N]; pos.push(p.x + n.x * a, y, p.z + n.z * a, p.x + n.x * b, y, p.z + n.z * b); col.push(c.r, c.g, c.b, c.r, c.g, c.b); if (i < N) { const v = o + i * 2; idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); } }
   }
-  for (let i = 0; i < N; i++) { if (skip && skip(i)) continue; const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
-  const m = new THREE.Mesh(g, mat || new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
-  m.receiveShadow = true; scene.add(m); return m;
+  if (extra) for (let i = 0, o = pos.length / 3; i < extra.pos.length / 3; i++) { pos.push(extra.pos[i * 3], extra.pos[i * 3 + 1], extra.pos[i * 3 + 2]); col.push(extra.col[i * 3], extra.col[i * 3 + 1], extra.col[i * 3 + 2]); idx.push(o + i); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, flat(1)); m.receiveShadow = true; parent.add(m); return m;
+}
+// rounded patches that lie along the road (sq < 1 = longer straight sides)
+function blobs(T) {
+  const pos = [], col = [], c = new THREE.Color();
+  return { pos, col, add(u, d, len, wid, y, color, sq = 1) {
+    c.set(color); const n = 16, P = []; for (let k = 0; k < n; k++) { const a = k / n * TAU, x = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), sq), z = Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), sq); const p = T.pos(u + x * len, d + z * wid); P.push([p.x, y, p.z]); }
+    const o = T.pos(u, d); for (let k = 0; k < n; k++) { pos.push(o.x, y, o.z, ...P[k], ...P[(k + 1) % n]); for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b); }
+  } };
 }
 
 // a rounded kerb along the road: painted blocks with an ink joint between them and ink along both edges
@@ -237,120 +242,24 @@ function kerb(scene, T, side, blocks, step = 8) {
 }
 
 // ---------- the static zoo ----------
+// Built once: the road, its kerbs, the gate, and the places of the enclosures. Everything around it belongs to a world
+// (meadow, snow or sunset; theme.js), which is built when it is first asked for with use(name). The meadow is always kept,
+// one other world stays beside it; a third one takes the second one's place, which is then given back completely.
+// slots / trees / decor / lines / clouds always speak of the world that is showing.
 export function buildZoo(scene, T) {
-  let setBanner = () => {};
-  const R = rng(4242);
-  const C = h => new THREE.Color(h);
-  buildSky(scene);
-  // ground
-  // painted grass: flat patches of two greens with little tufts, one tile = 36 units
-  const grassTex = canvasTexture(1024, 1024, (g, w, h) => {
-    g.fillStyle = '#92da66'; g.fillRect(0, 0, w, h); g.fillStyle = '#8ad65f'; for (let k = 0; k < 2; k++) g.fillRect(k * w / 2, 0, w / 4, h);      // mown in two tones
-    const r = rng(9), wrap = (x, y, R, f) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) if (x + dx > -R && x + dx < w + R && y + dy > -R && y + dy < h + R) { g.save(); g.translate(x + dx, y + dy); f(); g.restore(); } };
-    for (let i = 0; i < 16; i++) { const R = 60 + r() * 90, n = 9, a = Array.from({ length: n }, () => R * (0.75 + r() * 0.3)), c = i % 2 ? '#88d15c' : '#9de373'; wrap(r() * w, r() * h, R * 1.2, () => { g.fillStyle = c; g.beginPath(); for (let k = 0; k <= n; k++) { const q = k / n * TAU, q0 = (k - 0.5) / n * TAU, R1 = a[k % n]; k ? g.quadraticCurveTo(Math.cos(q0) * R1 * 1.12, Math.sin(q0) * R1 * 0.8, Math.cos(q) * R1, Math.sin(q) * R1 * 0.72) : g.moveTo(R1, 0); } g.fill(); }); }
-    for (let i = 0; i < 70; i++) { const s = 9 + r() * 8, c = i % 3 ? '#6fbd4a' : '#b5ee8b'; wrap(r() * w, r() * h, 40, () => { g.fillStyle = c; for (const t of [-0.6, 0, 0.6]) { g.save(); g.rotate(t); g.beginPath(); g.moveTo(-s * 0.2, 0); g.quadraticCurveTo(-s * 0.12, -s, s * 0.12, -s * 1.35); g.quadraticCurveTo(s * 0.26, -s * 0.6, s * 0.2, 0); g.fill(); g.restore(); } }); }
-  });
-  grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping; grassTex.repeat.set(50, 50); grassTex.anisotropy = 8;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800), new THREE.MeshLambertMaterial({ map: grassTex }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-
-  // road: flat paint with worn patches, white edge lines, round-ended dashes, chunky rainbow kerbs, sand verge
-  const roadA = C(0x747a94), inkC = C(INK), edge = C(0x5d6280);
-  ribbon(scene, T, -HALF_W, HALF_W, 0.05, () => roadA);
-  for (const s of [1, -1]) { ribbon(scene, T, s * (HALF_W - 0.5) - 0.5, s * (HALF_W - 0.5) + 0.5, 0.055, () => edge); ribbon(scene, T, s * (HALF_W - 1.35) - 0.14, s * (HALF_W - 1.35) + 0.14, 0.065, () => C(0xfff6e6)); ribbon(scene, T, s * (HALF_W + CURB / 2) - CURB / 2 - 0.13, s * (HALF_W + CURB / 2) + CURB / 2 + 0.13, 0.06, () => inkC); }
+  const slots = roadSlots(T), kept = new Map(); let setBanner = () => {};
+  const roadA = 0x747a94, edge = 0x5d6280, road = [[-HALF_W, HALF_W, 0.05, roadA]];
+  // road: flat paint with worn patches, white edge lines, round-ended dashes, chunky rainbow kerbs
+  for (const s of [1, -1]) road.push([s * (HALF_W - 0.5) - 0.5, s * (HALF_W - 0.5) + 0.5, 0.055, edge], [s * (HALF_W - 1.35) - 0.14, s * (HALF_W - 1.35) + 0.14, 0.065, 0xfff6e6], [s * (HALF_W + CURB / 2) - CURB / 2 - 0.13, s * (HALF_W + CURB / 2) + CURB / 2 + 0.13, 0.06, INK]);
+  bands(scene, T, road);
   const rainbow = [0xff6467, 0xff9d55, 0xffd24d, 0x8fd14f, 0x4aa8e8, 0x9a74d6];
   kerb(scene, T, 1, rainbow); kerb(scene, T, -1, rainbow);
-  const sand = C(0xf8e3b0), sandE = C(0xe2bf80);
-  for (const s of [1, -1]) { const a = HALF_W + CURB, b = FENCE - 0.5, lo = Math.min(s * a, s * b), hi = Math.max(s * a, s * b); ribbon(scene, T, lo, hi, 0.03, () => sand); ribbon(scene, T, s * b - 0.16, s * b + 0.16, 0.035, () => sandE); }
-  // flat marks: dashes, worn patches and pebbles, all in one mesh that lies on the road and takes shadows
   {
-    const pos = [], col = [], c = new THREE.Color();
-    const blob = (u, d, len, wid, y, color, sq = 1) => {        // a rounded patch along the road (sq < 1 = longer straight sides)
-      c.set(color); const n = 16, P = []; for (let k = 0; k < n; k++) { const a = k / n * TAU, x = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), sq), z = Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), sq); const p = T.pos(u + x * len, d + z * wid); P.push([p.x, y, p.z]); }
-      const o = T.pos(u, d); for (let k = 0; k < n; k++) { pos.push(o.x, y, o.z, ...P[k], ...P[(k + 1) % n]); for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b); }
-    };
-    for (let i = 0; i < 260; i++) blob(R() * T.L, (R() - 0.5) * 12.5, 0.8 + R() * 2.6, 0.3 + R() * 0.8, 0.058, R() < 0.5 ? 0x7e859f : 0x6b718b);
-    for (let i = 0; i < 420; i++) { const s = R() < 0.5 ? 1 : -1; blob(R() * T.L, s * (HALF_W + CURB + 0.5 + R() * 2.8), 0.12 + R() * 0.3, 0.1 + R() * 0.16, 0.045, R() < 0.5 ? 0xe9cd92 : 0xfff3cf); }
-    for (let u = 0; u < T.L - 4; u += 9.4) { blob(u + 2.4, 0, 2.5, 0.5, 0.075, 0x5d6280, 0.45); blob(u + 2.4, 0, 2.36, 0.37, 0.085, 0xfff6e6, 0.45); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; scene.add(m);
+    const R = rng(4242), B = blobs(T);
+    for (let i = 0; i < 260; i++) B.add(R() * T.L, (R() - 0.5) * 12.5, 0.8 + R() * 2.6, 0.3 + R() * 0.8, 0.058, R() < 0.5 ? 0x7e859f : 0x6b718b);
+    for (let u = 0; u < T.L - 4; u += 9.4) { B.add(u + 2.4, 0, 2.5, 0.5, 0.075, 0x5d6280, 0.45); B.add(u + 2.4, 0, 2.36, 0.37, 0.085, 0xfff6e6, 0.45); }
+    const m = bands(scene, T, [], B); m.material = flat(2);
   }
-
-  const env = new Batch();
-  // wooden fence along both sides: round-topped posts and soft planks
-  const step = 4;
-  for (let u = 0; u < T.L; u += step) {
-    for (const s of [1, -1]) {
-      const p = T.pos(u, s * FENCE), q = T.pos(u + step, s * FENCE);
-      env.add(G.post, 0xb97a4a, p.x, 0, p.z, 0, 0, 0, 0.3, 1.85, 0.3);
-      const mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2, len = Math.hypot(q.x - p.x, q.z - p.z), ang = Math.atan2(q.x - p.x, q.z - p.z);
-      env.add(G.plank, 0xe0a56b, mx, 1.3, mz, 0, ang, 0, 0.18, 0.32, len);
-      env.add(G.plank, 0xe0a56b, mx, 0.65, mz, 0, ang, 0, 0.18, 0.32, len);
-    }
-  }
-  // lamps + flowers along the verge
-  const trees = [];      // where trees and lamps stand, so that a finish scene never ends up behind one
-  for (let u = 20; u < T.L; u += 70) { const s = ((u / 70) | 0) % 2 ? 1 : -1; const p = T.pos(u, s * (FENCE + 1.6)); PROPS.lamp(env, p.x, p.z); trees.push({ x: p.x, z: p.z }); }
-  for (let i = 0; i < 170; i++) {
-    const u = R() * T.L, s = R() < 0.5 ? 1 : -1, p = T.pos(u, s * (FENCE + 1.6 + R() * 3.4));
-    PROPS.clump(env, p.x, p.z, 0.95 + R() * 0.5, [0xff6b9e, 0xffd23f, 0xffffff, 0xc77dff, 0xff924c][(R() * 5) | 0]);
-  }
-
-  // enclosure slots (filled per level with the animals the child already met)
-  const slots = [];
-  const SLOT_N = 14;
-  for (let k = 0; k < SLOT_N; k++) {
-    const u = (k + 0.5) / SLOT_N * T.L;
-    if (u < 45 || u > T.L - 30) continue;
-    for (const s of k % 2 ? [1, -1] : [-1, 1]) {
-      const c = T.pos(u, s * (FENCE + 14.5));
-      if (T.clearance(c.x, c.z) < FENCE + 12.5) continue;
-      const roadP = T.pos(u, 0);
-      slots.push({ u, side: s, x: c.x, z: c.z, face: Math.atan2(roadP.x - c.x, roadP.z - c.z) });
-      break;
-    }
-  }
-  const nearSlot = (x, z, r) => slots.some(s => (s.x - x) ** 2 + (s.z - z) ** 2 < r * r);
-
-  // mushroom houses set well back, each with a small garden; flag strings along the outside of the fence
-  // (each one is its own group in `decor`, so it can step aside when a level's stage is built on its spot)
-  const homes = [], decor = [], decorInk = [];
-  const place = (e, p) => { const g = new THREE.Group(); g.userData.at = p; decorInk.push(...e.build(g, { cast: false, ink: [0.02, 0.06] }).filter(m => m.userData.ink)); scene.add(g); decor.push(g); };
-  for (let k = 0; k < 9; k++) for (const [d, s] of [[21, 1], [21, -1], [27, 1], [27, -1]]) {
-    const u = 62 + k * T.L / 9, p = T.pos(u, s * (FENCE + d)); if (T.clearance(p.x, p.z) < FENCE + d - 5 || nearSlot(p.x, p.z, 19)) continue;
-    const q = T.pos(u - 22, 0), e = new Batch(); homes.push(p); PROPS.house(e, p.x, p.z, 1.35 + (k % 3) * 0.15, Math.atan2(q.x - p.x, q.z - p.z), [0xff5c7a, 0x8a5cf6, 0xffa53d][k % 3]);
-    for (let j = 0; j < 4; j++) { const a = j * 1.7 + k; PROPS.clump(e, p.x + Math.cos(a) * 4.6, p.z + Math.sin(a) * 4.6, 1.3, [0xffd23f, 0xff6b9e, 0xffffff][j % 3]); }
-    place(e, p); break;
-  }
-  for (let k = 0; k < 10; k++) {
-    const u0 = 36 + k * T.L / 10, s = k % 2 ? 1 : -1, H = 4.6, W = 15, n = 7, y = t => H - 4.6 * t * (1 - t), e = new Batch();
-    const pole = p => { e.add(G.post, 0xfff0d2, p.x, 0, p.z, 0, 0, 0, 0.17, H + 0.25, 0.17); e.add(G.stone, 0xffd23f, p.x, H + 0.4, p.z, 0, 0, 0, 0.3); };
-    for (let j = 0; j < 2; j++) {
-      const a = T.pos(u0 + j * W, s * (FENCE + 2.4)), b = T.pos(u0 + (j + 1) * W, s * (FENCE + 2.4)), dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz);
-      if (!j) pole(a); pole(b);
-      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, dy = y((i + 1) / n) - y(i / n); e.dab(G.plank, 0xfff0d2, a.x + dx * t, y(t), a.z + dz * t, -Math.atan2(dy, L / n), ry, 0, 0.07, 0.07, Math.hypot(L / n, dy)); e.add(G.flag, [0xff5c7a, 0xffd23f, 0x5db8ff, 0x7fd35f, 0x8a5cf6][i % 5], a.x + dx * t, y(t), a.z + dz * t, 0, ry + Math.PI / 2, 0, 0.62, 1.15, 0.62); }
-    }
-    place(e, T.pos(u0 + W, s * (FENCE + 2.4)));
-  }
-  const nearHome = (x, z) => homes.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 64);
-
-  // trees / bushes / rocks across the park (outside the road and enclosures)
-  let placed = 0;
-  for (let tries = 0; tries < 9000 && placed < 340; tries++) {
-    const x = (R() - 0.5) * 760, z = (R() - 0.5) * 760;
-    const cl = T.clearance(x, z);
-    if (cl < FENCE + 5 || nearSlot(x, z, 17) || nearHome(x, z)) continue;
-    if (x * x + z * z > 420 * 420) continue;
-    const k = R(), s = 0.8 + R() * 0.7; env.far = cl > FENCE + 22;
-    if (k < 0.45) PROPS.roundTree(env, x, z, s, [0x5fc24a, 0x4fb54a, 0x7acb55, 0x45ad5e][(R() * 4) | 0]);
-    else if (k < 0.7) PROPS.pine(env, x, z, s);
-    else if (k < 0.85) PROPS.bush(env, x, z, s);
-    else if (k < 0.93) PROPS.rock(env, x, z, s);
-    else PROPS.palm(env, x, z, s);
-    if (k < 0.7 || k >= 0.93) trees.push({ x, z });
-    placed++;
-  }
-  env.far = false;
   // entrance arch at the start
   const arch = new THREE.Group();
   {
@@ -380,18 +289,135 @@ export function buildZoo(scene, T) {
     const p = T.pos(GATE_U, 0); arch.position.set(p.x, 0, p.z); arch.rotation.y = T.heading(GATE_U) + Math.PI;
     scene.add(arch);
   }
-  buildHills(scene, rng(77));
-  const lines = env.build(scene, { cast: false, cell: 80, ink: [0.02, 0.06] }); // scenery doesn't cast shadows: big saving on phones
   outlineAll(arch);
 
-  const clouds = buildClouds(scene, rng(31));
-  return { slots, clouds, arch, setBanner, decor, trees, lines: lines.filter(m => m.userData.ink).concat(decorInk) };
+  const Z = {
+    slots, arch, setBanner, world: '', kept,
+    // show a world; returns true when it had to be built
+    use(name) {
+      if (!LOOK[name]) name = 'meadow'; if (name === Z.world) return false;
+      if (kept.has(Z.world)) kept.get(Z.world).root.visible = false;
+      const fresh = !kept.has(name);
+      if (fresh) { for (const [k, w] of kept) if (k !== 'meadow') { dropWorld(w); kept.delete(k); } kept.set(name, buildWorld(scene, T, name, slots)); }
+      const w = kept.get(name); w.root.visible = true; Z.world = name; Z.look = LOOK[name]; Z.trees = w.trees; Z.decor = w.decor; Z.lines = w.lines; Z.clouds = w.clouds; Z.air = w.air; Z.free(null); return fresh;
+    },
+    // the finish scene stands at c: houses, strings and their light step aside (no c: everything is back)
+    free(c) { for (const g of Z.decor) g.visible = !c || g.userData.at.distanceTo(c) > 34; if (Z.air) Z.air.free(c, 34); }
+  };
+  Z.use('meadow'); return Z;
+}
+// the shaders of the other worlds, prepared while the title is on the screen (they stay: nothing of this is ever drawn)
+export function warmWorlds(renderer, camera, scene) {
+  const g = new THREE.Group(); for (const W of Object.values(LOOK)) if (W.cel) { const b = new Batch(); b.add(G.box, 0xffffff, 0, 0, 0); b.build(g, { cast: false, shade: W.cel }); }
+  buildClouds(g, rng(1), LOOK.snow); new Air(g, 'snow', []); renderer.compile(g, camera, scene); return g;
+}
+// enclosure slots (filled per level with the animals the child already met)
+function roadSlots(T) {
+  const slots = [];
+  const SLOT_N = 14;
+  for (let k = 0; k < SLOT_N; k++) {
+    const u = (k + 0.5) / SLOT_N * T.L;
+    if (u < 45 || u > T.L - 30) continue;
+    for (const s of k % 2 ? [1, -1] : [-1, 1]) {
+      const c = T.pos(u, s * (FENCE + 14.5));
+      if (T.clearance(c.x, c.z) < FENCE + 12.5) continue;
+      const roadP = T.pos(u, 0);
+      slots.push({ u, side: s, x: c.x, z: c.z, face: Math.atan2(roadP.x - c.x, roadP.z - c.z) });
+      break;
+    }
+  }
+  return slots;
+}
+// everything of a world leaves the graphics card; only the sheet of clouds and the paint and ink are shared
+function dropWorld(w) {
+  w.root.removeFromParent();
+  w.root.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); const m = o.material; if (m.userData.paint || o.userData.ink) return; if (m.map) m.map.dispose(); m.dispose(); });
+}
+function buildWorld(scene, T, name, slots) {
+  const D = PLACES[name], W = LOOK[name], root = new THREE.Group(), R = rng(4242), glows = [], grass0 = GRASS; scene.add(root); GRASS = D.shade;
+  buildSky(root, W);
+  // painted ground, one tile = 36 units
+  const tex = canvasTexture(1024, 1024, (g, w, h) => {
+    const wrap = (x, y, R, f) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) if (x + dx > -R && x + dx < w + R && y + dy > -R && y + dy < h + R) { g.save(); g.translate(x + dx, y + dy); f(); g.restore(); } };
+    D.ground(g, w, h, rng(9), wrap);
+  });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(50, 50); tex.anisotropy = 8;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800), new THREE.MeshLambertMaterial({ map: tex })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; root.add(ground);
+  // the verge between kerb and fence, with pebbles (or lumps of snow, or petals)
+  for (let i = 0; i < 1300; i++) R();      // the road's patches used these before: the meadow stays as it was
+  {
+    const [sand, rim, p1, p2] = D.verge, B = blobs(T), list = [];
+    for (const s of [1, -1]) { const a = HALF_W + CURB, b = FENCE - 0.5; list.push([Math.min(s * a, s * b), Math.max(s * a, s * b), 0.03, sand], [s * b - 0.16, s * b + 0.16, 0.035, rim]); }
+    for (let i = 0; i < 420; i++) { const s = R() < 0.5 ? 1 : -1; B.add(R() * T.L, s * (HALF_W + CURB + 0.5 + R() * 2.8), 0.12 + R() * 0.3, 0.1 + R() * 0.16, 0.045, R() < 0.5 ? p1 : p2); }
+    bands(root, T, list, B);
+  }
+
+  const env = new Batch(), step = 4;
+  for (let u = 0; u < T.L; u += step) for (const s of [1, -1]) {
+    const p = T.pos(u, s * FENCE), q = T.pos(u + step, s * FENCE);
+    D.fence(env, p, (p.x + q.x) / 2, (p.z + q.z) / 2, Math.hypot(q.x - p.x, q.z - p.z), Math.atan2(q.x - p.x, q.z - p.z));
+  }
+  // lamps + flowers along the verge
+  const trees = [];      // where trees and lamps stand, so that a finish scene never ends up behind one
+  for (let u = 20, i = 0; u < T.L; u += 70, i++) { const s = ((u / 70) | 0) % 2 ? 1 : -1, p = T.pos(u, s * (FENCE + 1.6)), q = T.pos(u, 0); D.lamp(env, p, i, Math.atan2(q.x - p.x, q.z - p.z), glows); trees.push({ x: p.x, z: p.z }); }
+  for (let i = 0; i < D.clumps; i++) {
+    const u = R() * T.L, s = R() < 0.5 ? 1 : -1, p = T.pos(u, s * (FENCE + 1.6 + R() * 3.4));
+    D.clump(env, p.x, p.z, 0.95 + R() * 0.5, (R() * 5) | 0);
+  }
+  const nearSlot = (x, z, r) => slots.some(s => (s.x - x) ** 2 + (s.z - z) ** 2 < r * r);
+
+  // houses set well back, each with a small garden; strings of flags or lights along the outside of the fence
+  // (each one is its own group in `decor`, so it can step aside when a level's stage is built on its spot)
+  const homes = [], decor = [], decorInk = [], shade = W.cel;
+  const place = (e, p) => { const g = new THREE.Group(); g.userData.at = p; decorInk.push(...e.build(g, { cast: false, ink: [0.02, 0.06], shade }).filter(m => m.userData.ink)); root.add(g); decor.push(g); };
+  for (let k = 0; k < 9; k++) for (const [d, s] of [[21, 1], [21, -1], [27, 1], [27, -1]]) {
+    const u = 62 + k * T.L / 9, p = T.pos(u, s * (FENCE + d)); if (T.clearance(p.x, p.z) < FENCE + d - 5 || nearSlot(p.x, p.z, 19)) continue;
+    const q = T.pos(u - 22, 0), e = new Batch(); homes.push(p); D.house(e, p.x, p.z, 1.35 + (k % 3) * 0.15, Math.atan2(q.x - p.x, q.z - p.z), k, glows);
+    place(e, p); break;
+  }
+  for (let k = 0; k < 10; k++) {
+    const u0 = 36 + k * T.L / 10, s = k % 2 ? 1 : -1, H = 4.6, W = 15, n = 7, y = t => H - 4.6 * t * (1 - t), e = new Batch(), m = D.hangs;
+    for (let j = 0; j < 2; j++) {
+      const a = T.pos(u0 + j * W, s * (FENCE + 2.4)), b = T.pos(u0 + (j + 1) * W, s * (FENCE + 2.4)), dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz);
+      if (!j) D.pole(e, a, H, ry, 0); D.pole(e, b, H, ry, 1);
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, dy = y((i + 1) / n) - y(i / n); e.dab(G.plank, D.rope, a.x + dx * t, y(t), a.z + dz * t, -Math.atan2(dy, L / n), ry, 0, 0.07, 0.07, Math.hypot(L / n, dy)); }
+      for (let i = 0; i < m; i++) { const t = (i + 0.5) / m; D.hang(e, i, a.x + dx * t, y(t), a.z + dz * t, ry); }
+    }
+    place(e, T.pos(u0 + W, s * (FENCE + 2.4)));
+  }
+  const nearHome = (x, z) => homes.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 64);
+  // something to look at right beside the road now and then
+  if (D.side) for (let u = 30, i = 0; u < T.L - 20; u += 47, i++) for (const s of i % 2 ? [1, -1] : [-1, 1]) {
+    const d = FENCE + 7.5, p = T.pos(u, s * d), q = T.pos(u - 16, 0);
+    if (T.clearance(p.x, p.z) < d - 1 || nearSlot(p.x, p.z, 16.5) || nearHome(p.x, p.z) || decor.some(g => g.userData.at.distanceTo(p) < 19)) continue;
+    D.side(env, p.x, p.z, Math.atan2(q.x - p.x, q.z - p.z), i); trees.push({ x: p.x, z: p.z }); break;
+  }
+
+  // trees / bushes / rocks across the park (outside the road and enclosures)
+  let placed = 0; const own = trees.slice();
+  for (let tries = 0; tries < 9000 && placed < D.trees; tries++) {
+    const x = (R() - 0.5) * 760, z = (R() - 0.5) * 760;
+    const cl = T.clearance(x, z);
+    if (cl < FENCE + 5 || nearSlot(x, z, 17) || nearHome(x, z)) continue;
+    if (x * x + z * z > 420 * 420) continue;
+    if (D.side && own.some(t => (t.x - x) ** 2 + (t.z - z) ** 2 < 42)) continue;
+    const k = R(), s = 0.8 + R() * 0.7; env.far = cl > FENCE + D.far;
+    if (D.tree(env, x, z, s, k, R)) trees.push({ x, z });
+    placed++;
+  }
+  env.far = false;
+  buildHills(root, rng(77), W);
+  const lines = env.build(root, { cast: false, cell: 80, ink: [0.02, 0.06], shade }); // scenery doesn't cast shadows: big saving on phones
+  const clouds = buildClouds(root, rng(31), W), air = D.air ? new Air(root, D.air, glows) : null;
+  GRASS = grass0; return { root, trees, decor, clouds, air, lines: lines.filter(m => m.userData.ink).concat(decorInk) };
 }
 
 // ---------- habitat (enclosure with animals + sign) ----------
 export function makeHabitat(biomeName, animalIds, sign, opts = {}) {
   const R = opts.radius || 10.5;
-  const biome = BIOMES[biomeName] || BIOMES.savanna;
+  const pen = PLACES.pens[opts.world], biome0 = BIOMES[biomeName] || BIOMES.savanna, shade = pen ? LOOK[opts.world].cel : null, grass0 = GRASS;      // in the snow and sunset worlds the enclosure belongs to its world
+  const biome = pen ? { ground: pen.ground(new THREE.Color(biome0.ground)), props: biome0.props.map(p => pen.prop[p] || p) } : biome0;
+  if (pen) GRASS = new THREE.Color(biome.ground).multiplyScalar(0.82).getHex();
   const group = new THREE.Group();
   const b = new Batch();
   const r = rng(opts.seed || 7);
@@ -402,21 +428,23 @@ export function makeHabitat(biomeName, animalIds, sign, opts = {}) {
   const n = 26;
   for (let k = 0; k < n; k++) {
     const a = k / n * TAU, x = Math.sin(a) * (R + 0.4), z = Math.cos(a) * (R + 0.4);
-    b.add(G.stone, k % 2 ? 0xcfcddd : 0xbab8cc, x, 0.28, z, 0, a, 0, 1.15, 0.55, 0.75);
+    b.add(G.stone, pen ? pen.stone[k % 2] : k % 2 ? 0xcfcddd : 0xbab8cc, x, 0.28, z, 0, a, 0, 1.15, 0.55, 0.75);
     if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.5) continue; // open front so the animal is easy to see
-    b.add(G.post, 0xb97a4a, x, 0, z, 0, 0, 0, 0.24, 2.1, 0.24);
+    b.add(G.post, pen ? pen.post : 0xb97a4a, x, 0, z, 0, 0, 0, 0.24, 2.1, 0.24);
     const a2 = (k + 1) / n * TAU;
     if (Math.abs(Math.atan2(Math.sin(a2), Math.cos(a2))) < 0.5) continue;
     const x2 = Math.sin(a2) * (R + 0.4), z2 = Math.cos(a2) * (R + 0.4);
-    b.add(G.plank, 0xe0a56b, (x + x2) / 2, 1.5, (z + z2) / 2, 0, Math.atan2(x2 - x, z2 - z), 0, 0.16, 0.3, Math.hypot(x2 - x, z2 - z));
+    b.add(G.plank, pen ? pen.rail : 0xe0a56b, (x + x2) / 2, 1.5, (z + z2) / 2, 0, Math.atan2(x2 - x, z2 - z), 0, 0.16, 0.3, Math.hypot(x2 - x, z2 - z));
+    if (pen && pen.snow) b.dab(G.plank, 0xffffff, (x + x2) / 2, 1.7, (z + z2) / 2, 0, Math.atan2(x2 - x, z2 - z), 0, 0.24, 0.14, Math.hypot(x2 - x, z2 - z));
   }
   // biome props in the back half
   const props = biome.props;
   if (props.includes('water')) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.48, R * 0.48, 0.1, 28), new THREE.MeshLambertMaterial({ color: 0x4dabf7 }));
+    const wet = pen ? pen.water : [0x4dabf7, 0xa5d8ff, 0x69db7c];
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.48, R * 0.48, 0.1, 28), new THREE.MeshLambertMaterial({ color: wet[0] }));
     w.position.set(-R * 0.25, 0.4, -R * 0.3); w.receiveShadow = true; group.add(w);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(R * 0.48, 0.2, 6, 28), lam(0xa5d8ff)); rim.rotation.x = Math.PI / 2; rim.position.copy(w.position); rim.position.y = 0.42; group.add(rim);
-    for (let k = 0; k < 3; k++) { const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.05, 10), lam(0x69db7c)); pad.position.set(-R * 0.25 + Math.cos(k * 2.1) * R * 0.28, 0.47, -R * 0.3 + Math.sin(k * 2.1) * R * 0.25); group.add(pad); }
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(R * 0.48, 0.2, 6, 28), lam(wet[1])); rim.rotation.x = Math.PI / 2; rim.position.copy(w.position); rim.position.y = 0.42; group.add(rim);
+    for (let k = 0; k < 3; k++) { const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.05, 10), lam(wet[2])); pad.position.set(-R * 0.25 + Math.cos(k * 2.1) * R * 0.28, 0.47, -R * 0.3 + Math.sin(k * 2.1) * R * 0.25); group.add(pad); }
   }
   for (let k = 0; k < 9; k++) {
     const name = props[k % props.length]; const f = BIOME_PROP[name];
@@ -424,11 +452,11 @@ export function makeHabitat(biomeName, animalIds, sign, opts = {}) {
     const a = Math.PI * (0.55 + r() * 0.9), d = R * (0.45 + r() * 0.42);
     let x = Math.sin(a) * d; const z = Math.cos(a) * d;
     if (opts.clear && opts.clear(x, z)) continue; // the finish scene keeps its places free
-    if (sign && opts.signBack && Math.abs(x + R * 0.45) < (name === 'palm' ? 7 : 5) && z > -R * (name === 'palm' ? 0.9 : 0.62)) x = -x; // keep the name sign in view
-    if (name === 'pine' && biomeName === 'snow') PROPS.snowPine(b, x, z, 0.75 + r() * 0.3);
-    else f(b, x, z, ['acacia', 'pine', 'palm', 'round'].includes(name) ? 0.75 + r() * 0.3 : 0.8 + r() * 0.5);
+    if (sign && opts.signBack && Math.abs(x + R * 0.45) < (/palm/i.test(name) ? 7 : 5) && z > -R * (/palm/i.test(name) ? 0.9 : 0.62)) x = -x; // keep the name sign in view
+    if (!pen && name === 'pine' && biomeName === 'snow') PROPS.snowPine(b, x, z, 0.75 + r() * 0.3);
+    else f(b, x, z, ['acacia', 'pine', 'palm', 'round', 'snowPine', 'snowTree', 'dusk', 'duskPalm'].includes(name) ? 0.75 + r() * 0.3 : 0.8 + r() * 0.5);
   }
-  b.build(group, { cast: false });
+  b.build(group, { cast: false, shade }); GRASS = grass0;
 
   // sign at the front facing the road
   let signMesh = null;

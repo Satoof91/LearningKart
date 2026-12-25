@@ -53,6 +53,20 @@ const PROP = {
   stump: { w: 36, h: 24, f: () => shadow(18) + P('M-15 -1Q-13 -10 -13 -18H13Q13 -10 17 -1Q0 5 -15 -1z', '#a86a3c', 2.8) + O(0, -18, 13, '#f0c890', 2.8, 5) + L('M-6 -18a6 2.4 0 1 0 6 -2', '#c98b62', 1.8) + at(12, 2, 0.5, mush(0, 1, ['#ff5c7a', '#d93a62'])) },
   shrooms: { w: 40, h: 32, f: (r, p) => { const c = p.cap[(r() * 3) | 0]; return at(-7, 0, 0.95, mush(0, 1, c)) + at(11, 3, 0.62, mush(0, 1, c)); } },
   rock: { w: 40, h: 22, f: () => shadow(19) + P('M-18 0Q-20 -13 -8 -17Q2 -22 10 -15Q20 -11 18 0Q0 5 -18 0z', '#b9b6cc') + F('M4 -17Q18 -12 16.6 -0.4Q8 2 3 2Q12 -8 4 -17z', '#928eab') + L('M-11 -10Q-7 -14 -2 -14', '#e6e4f2', 3) },
+  // the snow and sunset stretches of a road (theme.js: worldTheme)
+  snowpine: { w: 50, h: 108, f: () => { const t = (y, w, h) => P(`M0 ${y - h}Q${w * 0.35} ${y - h * 0.4} ${w} ${y - 3}q${-w * 0.5} 9 ${-w} 3q${-w * 0.5} 6 ${-w} -3Q${-w * 0.35} ${y - h * 0.4} 0 ${y - h}z`, '#4fa98f') + F(`M2 ${y - h + 4}Q${w * 0.34} ${y - h * 0.36} ${w - 5} ${y - 2}q${-w * 0.3} 5 ${-w * 0.6} 2Q${w * 0.3} ${y - h * 0.4} 2 ${y - h + 4}z`, '#35806f') + F(`M0 ${y - h + 2}Q${w * 0.24} ${y - h * 0.56} ${w * 0.62} ${y - h * 0.3}q${-w * 0.2} 7 ${-w * 0.36} 0q${-w * 0.2} 9 ${-w * 0.46} 1q${-w * 0.2} 6 ${-w * 0.42} -1Q${-w * 0.24} ${y - h * 0.56} 0 ${y - h + 2}z`, '#fff'); return shadow(24) + P('M-6 0V-18H6V0Q0 3 -6 0z', '#8d5f4a') + t(-14, 26, 38) + t(-38, 22, 36) + t(-61, 17, 38); } },
+  cabin: { w: 104, h: 104, f: () => shadow(48) + P('M18 -66V-104H33V-56z', '#d0605a') + P('M14 -103Q25 -114 37 -103z', '#fff', 2.8) + P('M-36 0V-44L0 -80L36 -44V0z', '#c07f48') + L('M-33 -34H33M-34 -22H34M-34 -10H34', '#9a6238', 2.4) + arched(0, 2, 20, 34, '#ff5c7a', 2.8) + O(6, -13, 2, '#ffd23f') + [-24, 24].map(x => P(`M${x - 8} -14V-30H${x + 8}V-14z`, '#ffe27a', 2.8) + L(`M${x} -30V-14M${x - 8} -22H${x + 8}`, INK, 2)).join('') + O(0, -50, 6.5, '#ffe27a', 2.8)
+    + P('M0 -98Q8 -96 14 -88L52 -44Q56 -34 46 -33Q38 -32 34 -40L0 -74L-34 -40Q-38 -32 -46 -33Q-56 -34 -52 -44L-14 -88Q-8 -96 0 -98z', '#fff', 3.2) + F('M50 -44Q54 -36 46 -35Q39 -34 35 -41L14 -62Q34 -50 50 -44z', '#cfe0f6') + F('M-46 5Q-40 -8 -26 -3Q-20 -9 -12 0zM16 2Q26 -9 36 -3Q46 -6 48 6z', '#fff') },
+  snowman: { w: 46, h: 66, f: r => { const c = BR[(r() * 4) | 0]; return shadow(20) + L('M-14 -22L-24 -32M14 -22L24 -34', '#7a4a34', 3.4) + O(0, -15, 17, '#fff', 3) + F('M10 -28A15 15 0 0 1 3 0Q12 -12 10 -28z', '#cfe0f6') + O(0, -40, 13, '#fff', 3) + P('M-11 -31Q0 -25 11 -31L12 -26Q0 -19 -12 -26z', c, 2.6) + P('M5 -26L12 -25L11 -11L5 -12z', c, 2.4) + O(-4.6, -42, 1.9, INK) + O(4.6, -42, 1.9, INK) + P('M-1 -39L11 -36L-1 -34.6z', '#ff9a3d', 2) + P('M-13 -48Q-10 -64 0 -64Q10 -64 13 -48z', c, 2.8) + P('M-14 -51H14V-45H-14z', '#fff', 2.6) + O(0, -65, 4, '#fff', 2.4); } },
+  cane: { w: 34, h: 66, f: () => shadow(10) + ['M0 0V-44A10 10 0 0 1 20 -44V-40'].map(d => L(d, INK, 13) + L(d, '#fff', 7.4) + `<path d="${d}" fill="none" stroke="#ff4d66" stroke-width="7.4" stroke-dasharray="7 7"/>`).join('') + P('M-11 3Q-8 -8 0 -7Q9 -8 12 3z', '#fff', 2.6) },
+  ice: { w: 74, h: 26, f: () => P('M-36 -10Q-34 -23 -8 -23Q30 -26 35 -12Q37 1 6 2Q-32 4 -36 -10z', '#fff') + F('M-30 -11Q-27 -19 -7 -19Q26 -21 29 -12Q29 -4 5 -2.6Q-26 -1 -30 -11z', '#8fd2f5') + L('M-14 -13H2M-6 -8H4M12 -15H20', '#f2fdff', 2.8) },
+  drift: { w: 40, h: 15, f: () => P('M-19 1Q-15 -11 -5 -9Q3 -17 10 -8Q18 -8 19 1Q0 5 -19 1z', '#fff', 2.8) + F('M8 -8Q17 -6 16 0Q8 2 2 2Q10 -2 8 -8z', '#cfe0f6') },
+  bloom: { w: 66, h: 104, f: r => { const c = [['#d9568f', '#ff8fbe', '#ffd3e4'], ['#e8706f', '#ffa89a', '#ffe0cc'], ['#b85aa8', '#ec86cc', '#ffc9ec']][(r() * 3) | 0]; return shadow(30) + P('M-8 0Q-5 -20 -7 -42H7Q5 -20 10 0Q0 4 -8 0z', '#7a4560') + F('M2 -40H5.6Q4 -20 8 -0.6L2 0.4z', '#5c3048') + puff([[0, -80, 23], [-20, -60, 19], [20, -60, 19], [0, -52, 21]], c) + O(-20, 1, 2.6, c[1]) + O(17, 3, 2.6, c[1]) + O(24, -2, 2, c[2]); } },
+  duskpalm: { w: 84, h: 108, f: () => { const leaf = (a, l, k) => `<g transform="translate(8 -80) rotate(${a}) scale(${l} ${l * k})">` + P('M0 0Q18 -20 44 -5Q34 -4 29 1Q22 -4 12 3Q6 0 0 0z', a > 20 && a < 160 ? '#4a2f86' : '#6b48a8', 3) + '</g>'; return shadow(22) + P('M-11 0Q-7 -42 4 -82L12 -80Q3 -42 3 0Q-5 4 -11 0z', '#7a4a86') + leaf(148, 0.9, -1) + leaf(35, 0.9, 1) + leaf(178, 1, -1) + leaf(3, 1, 1) + leaf(215, 0.9, -1) + leaf(-38, 0.9, 1) + leaf(-85, 0.6, 1); } },
+  dome: { w: 96, h: 106, f: r => { const [c, d] = [['#8a5cf6', '#6a3fd0'], ['#2fb3b0', '#1f8f92'], ['#ff5c8a', '#d43a6c']][(r() * 3) | 0]; return shadow(44) + P('M-34 0V-46H34V0Q0 6 -34 0z', '#ffdcb0') + F('M18 -44H32.4V-1Q24 2 16 2.6z', '#eebd98') + P('M-38 -44Q-46 -62 -28 -80Q-14 -92 0 -96Q14 -92 28 -80Q46 -62 38 -44Q0 -36 -38 -44z', c, 3.4) + F('M8 -92Q26 -86 33 -72Q41 -58 36 -45Q26 -42 16 -41.4Q32 -66 8 -92z', d) + L('M-29 -58Q-28 -70 -17 -79', '#ffffff99', 3.6) + O(0, -98, 5, '#ffd23f', 2.6) + arched(0, 3, 21, 34, '#6a3f9a') + O(6, -12, 2, '#ffd23f') + arched(-23, -12, 11, 20, '#ffe27a', 2.6) + arched(23, -12, 11, 20, '#ffe27a', 2.6) + [-2, -1, 0, 1, 2].map(i => P(`M${i * 6.4 - 3.2} -38L${i * 7.4 - 3.7} -29H${i * 7.4 + 3.7}L${i * 6.4 + 3.2} -38z`, i % 2 ? '#fff' : '#ff6f91', 2)).join(''); } },
+  lantern: { w: 40, h: 74, f: () => shadow(9) + O(15, -42, 19, '#ffcf5a55') + P('M-6 0L-5 -66H-1L0 0z', '#6a4080', 2.8) + P('M-8 -64H17V-60H-8z', '#6a4080', 2.6) + L('M15 -60V-54', INK, 2.4) + P('M7 -34Q2 -44 7 -53H23Q28 -44 23 -34z', '#ff9a3a', 2.8) + F('M6 -41H24V-46H6z', '#ffe39a') },
+  plume: { w: 40, h: 50, f: () => shadow(12) + [[-22, 0.86], [20, 0.9], [-9, 1], [9, 1.08]].map(([a, s], i) => `<g transform="rotate(${a}) scale(${s})">` + L('M0 0V-26', '#c98338', 2.8) + P('M0 -48Q8 -36 4 -23Q0 -20 -4 -23Q-8 -36 0 -48z', i % 2 ? '#fff0cc' : '#ffd3a0', 2.6) + '</g>').join('') },
+  goldtuft: { w: 24, h: 16, f: r => F('M-11 1Q-9 -7 -12 -12Q-5 -8 -4 -1Q-3 -10 0 -16Q3 -9 3 -1Q5 -8 11 -11Q8 -4 9 1z', r() < 0.5 ? '#e2a04a' : '#fff0ba') },
   flowers: { w: 34, h: 24, f: r => { const c = ['#ff94bd', '#ff5c7a', '#ffffff', '#c9a0ff', '#ff9a3d'], a = c[(r() * 5) | 0], b = c[(r() * 5) | 0]; return F('M-15 2q2 -9 5 0q3 -11 6 0q3 -10 6 0q3 -9 6 0z', '#4da647') + flower(-9, 1, a, 0.85) + flower(1, 0, b, 1.1) + flower(11, 2, a, 0.8); } },
   tuft: { w: 24, h: 14, f: (r, p) => F('M-11 1Q-9 -6 -12 -10Q-5 -7 -4 -1Q-3 -9 0 -14Q3 -8 3 -1Q5 -7 11 -9Q8 -4 9 1z', p.wood) },
   fence: { w: 92, h: 30, f: () => [-20, -11].map(y => P(`M-44 ${y}H44V${y + 5.4}H-44z`, '#d99a5b', 2.6)).join('') + [-36, -12, 12, 36].map(x => P(`M${x - 5} 1V-25Q${x} -31 ${x + 5} -25V1z`, '#e8ad6c', 2.8) + F(`M${x + 1.4} 0V-26.6L${x + 3.7} -24.6V0z`, '#c07c42')).join('') },
@@ -86,6 +100,8 @@ const PLACE = {
   river: { y: 226, a: 52, river: 1, big: ['big', 'cottage', 'oak', 'big'], small: ['reeds', 'rock', 'flowers', 'bush', 'tuft', 'reeds'] },
   forest: { y: 226, a: 60, big: ['pine', 'tent', 'big', 'pine', 'oak', 'pine'], small: ['shrooms', 'stump', 'pine', 'shrooms', 'bush', 'rock', 'fire', 'tuft'] },
   beach: { y: 262, a: 30, big: ['palm', 'parasol', 'light', 'palm', 'parasol'], small: ['shell', 'ball', 'sandcastle', 'shell', 'rock', 'palm'] },
+  snow: { y: 226, a: 58, big: ['snowpine', 'cabin', 'snowpine', 'ice', 'snowman', 'cabin'], small: ['drift', 'snowman', 'cane', 'snowpine', 'drift', 'ice', 'drift'] },
+  sunset: { y: 226, a: 58, big: ['bloom', 'dome', 'duskpalm', 'bloom', 'dome', 'duskpalm'], small: ['goldtuft', 'plume', 'lantern', 'flowers', 'goldtuft', 'plume', 'goldtuft'] },
   fair: { y: 226, a: 56, big: ['big_top', 'stall', 'wheel', 'big_top', 'stall'], small: ['balloons', 'flowers', 'lamp', 'bush', 'balloons', 'flowers'] }
 };
 // which places a road visits; the last word (castle or fair) is what stands at its end
@@ -99,15 +115,25 @@ const GAP = 207, LEAD = 172, TAIL = 330, RIVER = 96, EDGE = 116;
 const edgeY = x => EDGE + 7 * Math.sin(x / 170) + 4 * Math.sin(x / 61);
 
 // where the road, the badges and the places are; minW: the picture is never narrower than the screen (in units)
-export function mapPlan(world, key, n, minW) {
+// worlds: for each badge the world its race drives through (null: the places of the route, evenly)
+export function mapPlan(world, key, n, minW, worlds = null) {
   const route = ROUTE[key] || ROUTE[world === 'letter' ? 'sound' : world] || ROUTE.letter, end = route[route.length - 1];
   let W = LEAD + GAP * (n - 1) + TAIL, places = route.slice(0, -1);
   places = places.slice(0, Math.max(2, Math.min(places.length, Math.round((W - TAIL) / 520))));
-  const rv = places.indexOf('river'), base = Math.max(GAP, (minW - LEAD - TAIL - RIVER) / Math.max(1, n - 1)), span = n / places.length;
-  const pl = i => Math.min(places.length - 1, Math.floor(i / span)), y = i => { const p = PLACE[places[pl(i)]]; return p.y + Math.sin(i * 1.15) * p.a; };
+  // first[i]: the badge where place i starts. A stretch of snow or sunset is a place of its own; the meadow between them
+  // visits the route's places in turn
+  let first = places.map((_, i) => Math.ceil(i * n / places.length));
+  if (worlds && worlds.some(w => w !== 'meadow')) {
+    const visit = route.slice(0, -1), runs = []; let v = 0; places = []; first = [];
+    worlds.forEach((w, i) => { if (!i || w !== worlds[i - 1]) runs.push([w, i, 0]); runs[runs.length - 1][2]++; });
+    for (const [w, at, len] of runs) { places.push(w === 'meadow' ? visit[v++ % visit.length] : w); first.push(at); }
+  }
+  first.push(n);
+  const rv = places.indexOf('river'), base = Math.max(GAP, (minW - LEAD - TAIL - RIVER) / Math.max(1, n - 1));
+  const pl = i => { let k = 0; while (first[k + 1] <= i && k < places.length - 1) k++; return k; }, y = i => { const p = PLACE[places[pl(i)]]; return p.y + Math.sin(i * 1.15) * p.a; };
   // the bridge stands between two badges of about the same height, near the middle of its place
   let bi = -1, best = 1e9;
-  if (rv >= 0) for (let i = Math.ceil(rv * span); i < Math.min(n - 1, (rv + 1) * span); i++) { const c = Math.abs(y(i) - y(i + 1)) + Math.abs(i + 0.5 - (rv + 0.5) * span) * 26; if (c < best) { best = c; bi = i; } }
+  if (rv >= 0) for (let i = first[rv]; i < Math.min(n - 1, first[rv + 1]); i++) { const c = Math.abs(y(i) - y(i + 1)) + Math.abs(i + 0.5 - (first[rv] + first[rv + 1]) / 2) * 26; if (c < best) { best = c; bi = i; } }
   const nodes = []; let x = LEAD; for (let i = 0; i < n; i++) { nodes.push({ x, y: y(i) }); x += base + (i === bi ? RIVER : 0); }
   W = nodes[n - 1].x + TAIL;
   const gate = { x: W - (end === 'light' || end === 'hot' ? 100 : 142), y: 232 }, knots = [{ x: -40, y: nodes[0].y + 6 }];
@@ -122,7 +148,7 @@ export function mapPlan(world, key, n, minW) {
     for (let k = i > 1 ? 1 : 0; k <= 24; k++) { const t = k / 24, u = 1 - t, X = u * u * u * a.x + 3 * u * t * (u * mx + t * nx) + t * t * t * b.x, Y = u * u * (u + 3 * t) * a.y + 3 * u * t * t * ny + t * t * t * b.y, q = pts[pts.length - 1]; if (q) len += Math.hypot(X - q.x, Y - q.y); pts.push({ x: X, y: Y, s: len }); }
     if (b.node != null) stop[b.node] = len;
   }
-  const xs = places.map((_, i) => (i ? (nodes[Math.ceil(i * span)].x + nodes[Math.ceil(i * span) - 1].x) / 2 : -60)); xs.push(end === 'light' ? W + 60 : W - 285);
+  const xs = places.map((_, i) => (i ? (nodes[first[i]].x + nodes[first[i] - 1].x) / 2 : -60)); xs.push(end === 'light' ? W + 60 : W - 285);
   return { world, W, nodes, pts, stop, d, bridge, places, xs, end, gate };
 }
 // the point of the road s units from its start; the kart waits PARK units before a badge
@@ -187,6 +213,12 @@ function ground(plan, p) {
   places.forEach((pn, i) => {
     const a = xs[i], b = xs[i + 1];
     if (pn === 'forest') { out.push([a - 60, b + 60, `<g clip-path="url(#g)">${patch(a, b, p.wood)}</g>`]); for (let x = Math.max(-20, a) + 10, k = 0; x < Math.min(b, W - 190); x += 25 + r() * 14, k++) add(x, 40, at(x, edgeY(x) + 8 + r() * 6, 0.5 + r() * 0.16, PROP[k % 3 === 1 ? 'oak' : 'pine'].f(r, p))); deco(a, b, p.pine[1] + '66', p.grass[0]); }
+    else if (pn === 'snow' || pn === 'sunset') {
+      // the ground of that world, and its trees along the far edge
+      const sn = pn === 'snow', [c, l, d] = sn ? ['#eef5fd', '#ffffff', '#d3e2f5'] : ['#f9cf7c', '#ffe3a4', '#efb45c'];
+      out.push([a - 60, b + 60, `<g clip-path="url(#g)">${patch(a, b, d) + patch(a + 8, b - 8, c)}</g>`]); deco(a + 40, b - 40, d, l);
+      for (let x = Math.max(0, a) + 34, k = 0; x < Math.min(b - 24, W - 200); x += 38 + r() * 40, k++) add(x, 40, at(x, edgeY(x) + 8 + r() * 4, 0.42 + r() * 0.16, PROP[sn ? 'snowpine' : k % 3 === 2 ? 'duskpalm' : 'bloom'].f(r, p)));
+    }
     else if (pn === 'beach') { out.push([a - 60, b + 60, `<g clip-path="url(#g)">${patch(a, b, '#f7cf80') + patch(a + 9, b - 9, '#ffe3a3')}</g>`]); deco(a + 40, b - 40, '#f7d188', '#fff0c4'); out.push([a - 60, b + 60, sea(a, b, p)]); }
     else { deco(a, b, p.grass[2], p.grass[1]); for (let x = Math.max(0, a) + 30; x < Math.min(b, W - 200); x += 70 + r() * 90) add(x, 40, at(x, edgeY(x) + 7, 0.42 + r() * 0.12, PROP[r() < 0.7 ? 'oak' : 'bush'].f(r, p))); }
   });
