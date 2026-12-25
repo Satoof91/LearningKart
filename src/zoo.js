@@ -11,13 +11,13 @@ import { makeRunner } from './models.js';
 import { Batch, PROPS, Confetti, blobTex, rng } from './world.js';
 import { buildSky, buildHills, buildClouds } from './sky.js';
 import { LOOK } from './theme.js';
-
-const DAY = LOOK.meadow, HAZE = DAY.fog[0];                 // the zoo always stands in the meadow's light
 import { cel } from './toon.js';
 import { canvasTexture, FONT } from './text.js';
 import { medalURL } from './show.js';
 import { KIT, MAPICON } from './mapart.js';
 import { calmOn, STARTERS } from './parade.js';
+
+const DAY = LOOK.meadow, HAZE = DAY.fog[0];                 // the zoo always stands in the meadow's light
 
 const { P, F, L, O, I, at, INK } = KIT, $ = id => document.getElementById(id), TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -299,7 +299,7 @@ export class Zoo {
     const a = makeRunner(id), h = this.home.get(id), tall = 2.7 + a.height * 0.6; a.root.traverse(o => { o.castShadow = false; }); let hw = tall * 0.4; const m = a.meshes && a.meshes[1];
     if (m) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; hw = tall / (b.max.y - b.min.y) * Math.max(b.max.x, -b.min.x) * 0.95; }
     const r = { id, a, k: tall / a.height, h: tall, hw, pal: slot >= 0, slot: Math.max(0, slot), stay: true, x: 0, z: 0, ry: (Math.random() - 0.5) * 0.8, v: 0, c: Math.random(), state: 'idle', st: 0, wait: 0.6 + Math.random() * 3, joy: 0, born: all ? -0.12 * this.acts.length : 0, wet: 0, y: 0 };
-    r.z = r.pal ? [1.4, 0.2, -0.4, -3.6, -4.2][r.slot] : h.z; r.x = r.pal ? this.palX(r) : h.x;
+    r.z = r.pal ? [1.4, 0.2, -0.4, -3.6, -4.2][r.slot] : h.z; r.x = r.pal ? this.palX(r) : h.x; if (r.pal) r.z = this.dry(r.x, r.z);
     // not at the start: it comes running from outside the picture
     if (!all && Math.abs(r.x - this.cx) < this.half(r.z) + 2) { const s = Math.sign(r.x - this.cx) || 1; r.x = this.cx + s * (this.half(r.z) + 2.6); r.born = 9; this.goTo(r, r.pal ? this.palX(r) : h.x, r.z, 8); }
     a.root.scale.setScalar(0.001); this.scene.add(a.root); this.acts.push(r); return r;
@@ -314,7 +314,7 @@ export class Zoo {
     let go = 0, face = null, dip = 0;
     const move = (x, z, sp, near = 0.25) => { const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz); if (d <= near) return true; go = Math.min(sp * (calm ? 0.8 : 1), 1.2 + (d - near) * 3); face = Math.atan2(dx, dz); return false; };
     const toMe = Math.atan2(this.cam.position.x - r.x, this.cam.position.z - r.z);
-    if (r.pal && this.free(r) && Math.abs(this.palX(r) - r.x) > 7) this.goTo(r, this.palX(r), r.z, clamp(Math.abs(this.palX(r) - r.x), 8, 26));       // friends come along
+    if (r.pal && this.free(r) && Math.abs(this.palX(r) - r.x) > 7) this.goTo(r, this.palX(r), this.dry(this.palX(r), r.z), clamp(Math.abs(this.palX(r) - r.x), 8, 26));       // friends come along
     if (r.state === 'idle') { if ((r.wait -= dt) < 0) { r.wait = 2.5 + Math.random() * 4; if (Math.random() < 0.55) this.stroll(r); else r.look = Math.random() < 0.7 ? toMe : (Math.random() - 0.5) * 1.8; } if (r.look != null) face = r.look; if (this.danceT >= 0) face = toMe; }
     else if (r.state === 'walk') { if (move(r.tx, r.tz, r.sp) || r.st > 12) { r.state = 'idle'; r.look = toMe * 0.8; r.wait = 1.5 + Math.random() * 4; } }
     else if (r.state === 'greet') { face = toMe; if (r.st > 2) r.state = 'idle'; }
@@ -349,11 +349,12 @@ export class Zoo {
     const e = r.born < 0.5 ? (calm ? r.born * 2 : pop(r.born * 2)) : 1; a.root.scale.setScalar(Math.max(0.001, r.k * e)); a.root.position.set(r.x, -r.wet * r.h * 0.2 + (r.wet > 0.5 ? Math.sin(t * 2 + r.c) * 0.05 : 0), r.z); a.root.rotation.y = r.ry; r.y = a.inner.position.y * r.k;
   }
   stroll(r) {
-    const h = this.home.get(r.id), X = r.pal ? this.palX(r) : h.x; let best = null, m = -1;
-    for (let i = 0; i < 6; i++) { const x = X + (Math.random() - 0.5) * 6, z = clamp((r.pal ? r.z : h.z) + (Math.random() - 0.5) * 4, Z0, Z1); let d = 9; for (const q of [...this.acts, ...this.bushes]) if (q !== r) d = Math.min(d, Math.abs((q.tx != null && q.state === 'walk' ? q.tx : q.x) - x) + Math.abs(q.z - z) * 0.35); if (h.p.id === 'pond' && !r.pal && !this.wetAt(x, z) && Math.random() < 0.7) d -= 4; if (d > m) { m = d; best = [x, z]; } }
+    const h = this.home.get(r.id), X = r.pal ? this.palX(r) : h.x; let best = null, m = -99;
+    for (let i = 0; i < 6; i++) { const x = X + (Math.random() - 0.5) * 6, z = clamp((r.pal ? this.dry(X, r.z) : h.z) + (Math.random() - 0.5) * 4, Z0, Z1); let d = 9; for (const q of [...this.acts, ...this.bushes]) if (q !== r) d = Math.min(d, Math.abs((q.tx != null && q.state === 'walk' ? q.tx : q.x) - x) + Math.abs(q.z - z) * 0.35); if (h.p.id === 'pond' && !r.pal && !this.wetAt(x, z) && Math.random() < 0.7) d -= 4; if (h.p.id !== 'pond' && this.wetAt(x, z, 0.8)) d -= 20; if (d > m) { m = d; best = [x, z]; } }
     this.goTo(r, best[0], best[1], 2.4 + Math.random() * 1.2);
   }
-  wetAt(x, z) { const [lx, lz, rx, rz] = LAKE, X = x - this.places[POND].x - lx; return (X / (rx - 0.7)) ** 2 + ((z - lz) / (rz - 0.5)) ** 2 < 1; }
+  dry(x, z) { return this.wetAt(x, z, 1.6) ? 2.6 + (Math.abs(z) % 1) : z; }      // visitors wait on the front bank, only the pond's own animals swim
+  wetAt(x, z, more = 0) { const [lx, lz, rx, rz] = LAKE, X = x - this.places[POND].x - lx; return (X / (rx - 0.7 + more)) ** 2 + ((z - lz) / (rz - 0.5 + more * 0.6)) ** 2 < 1; }
   dance(r, calm) {
     const a = r.a, b = this.danceT / BEAT, u = b % 1, s = Math.sin(b * Math.PI), bar = b % 8;
     if (calm) { a.inner.rotation.z = s * 0.07; if (a.head) a.head.rotation.z += s * 0.1; return; }

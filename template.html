@@ -111,12 +111,13 @@ body.calm .wcard{animation:none}
 #stk{background:linear-gradient(#8fd3fb 0,#d8f3ff 26vh,#9be28a 26.2vh,#7ccf62)}
 #stk{--gate:clamp(92px,29vh,220px);--top:calc(8px + var(--st))}
 #stk .bback,#zoback{border:3px solid #2a1a1e;box-shadow:0 3px 0 #2a1a1e}
-#stkzoo{position:absolute;top:var(--top);left:50%;width:min(calc(var(--gate) * 4),calc(100vw - 2*(clamp(52px,13vh,96px) + 28px + var(--sl)) - 6vw));height:var(--gate);transform:translateX(-50%);padding:0;border-radius:clamp(18px,5vh,34px);border:clamp(3px,.8vh,5px) solid #2a1a1e;box-shadow:0 clamp(5px,1.3vh,9px) 0 #2a1a1e;overflow:hidden;background:#8fd8ff;transition:transform .1s}
+#stkzoo{position:absolute;top:var(--top);left:50%;width:min(calc(var(--gate) * 4),calc(100vw - 2*(clamp(52px,13vh,96px) + 28px + var(--sl)) - 6vw),calc(67vw - 46px - 2*var(--sl)));height:var(--gate);transform:translateX(-50%);padding:0;border-radius:clamp(18px,5vh,34px);border:clamp(3px,.8vh,5px) solid #2a1a1e;box-shadow:0 clamp(5px,1.3vh,9px) 0 #2a1a1e;overflow:hidden;background:#8fd8ff;transition:transform .1s}
 #stkzoo:active{transform:translateX(-50%) translateY(4px)}
 #stkzoo .gart{position:absolute;inset:0;width:100%;height:100%}
 #stkzoo img{position:absolute;bottom:-6%;height:82%;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(30,60,30,.25))}
 #stkzoo img{animation:zopeek 3s ease-in-out infinite;transform-origin:50% 100%}#stkzoo .zp1{animation-delay:-1.4s}@keyframes zopeek{50%{transform:scale(.97,1.04) rotate(2deg)}}body.calm #stkzoo img{animation:none}
-@media (max-aspect-ratio:8/5){#stk{--gate:clamp(92px,25vh,200px)}#stkzoo{width:calc(100vw - 470px)}#stkzoo .zp0{left:calc(50% - var(--gate) * 1.36)!important}}
+#stkzoo{animation:zogate 3.4s ease-in-out infinite}@keyframes zogate{0%,66%,100%{scale:1}76%{scale:1.045}88%{scale:.99}}body.calm #stkzoo{animation:none}
+@media (max-aspect-ratio:8/5){#stk{--gate:clamp(92px,25vh,200px)}#stkzoo{width:calc(100vw - 540px)}#stkzoo .zp0{left:calc(50% - var(--gate) * 1.36)!important}}
 #stkzoo .zp0{left:calc(50% - var(--gate) * 1.5)}#stkzoo .zp1{left:calc(50% + var(--gate) * .72)}
 #stkhead{position:absolute;top:calc(var(--top) + 3px);inset-inline-end:calc(12px + var(--sr));height:clamp(40px,10vh,70px);display:flex;align-items:center;gap:.35em;padding:0 .7em 0 .55em;border-radius:999px;background:#5b4bb5;border:3px solid #2a1a1e;box-shadow:0 3px 0 #2a1a1e;color:#fff;font-weight:800;font-size:clamp(15px,4.6vh,36px);z-index:2}
 #stkhead svg{width:1.35em;height:1.35em}
