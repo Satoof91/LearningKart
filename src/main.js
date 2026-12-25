@@ -980,7 +980,7 @@ function showScreen(name) {
   screenAt = performance.now(); if (name !== 'zoo') zoo.close();
   showPoster(name === 'title');
   for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk', 'zoo']) $(id).classList.toggle('hidden', id !== name);
-  document.body.classList.toggle('board', ['mail', 'add', 'vg', 'mg', 'rv'].includes(name)); document.querySelectorAll('.bcheer.show').forEach(e => e.classList.remove('show'));   // or the last praise would come again
+  document.body.classList.toggle('sums', name === 'add' || name === 'mg'); document.body.classList.toggle('board', ['mail', 'add', 'vg', 'mg', 'rv'].includes(name)); document.querySelectorAll('.bcheer.show').forEach(e => e.classList.remove('show'));   // or the last praise would come again
   $('bend').classList.add('hidden'); $('mpick').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }

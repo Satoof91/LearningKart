@@ -982,6 +982,8 @@ body.big #friend{font-size:clamp(18px,5vh,30px)}
 /* captions */
 #cap{position:fixed;left:50%;bottom:calc(1.2vh + var(--sb));transform:translateX(-50%);max-width:88vw;background:rgba(20,16,60,.86);color:#fff;font-weight:800;font-size:clamp(17px,5vh,34px);line-height:1.5;padding:.05em .8em .15em;border-radius:14px;z-index:45;pointer-events:none;text-align:center}
 body.board #cap{top:calc(var(--st) + max(32px,8.3vh));bottom:auto}   /* on a board the answers are at the bottom: the caption lies over the sign */
+body.sums #cap{top:auto;bottom:calc(2.6vh + var(--sb) + var(--ans) + 2vh)}   /* the sum is at the top: over the sign above the answers */
+body.sums:has(.screen.lesson:not(.hidden)) #cap{bottom:calc(1.2vh + var(--sb))}
 body.big #cap{font-size:clamp(21px,6.2vh,42px)}
 /* the kart sleeps when the play time of the day is used */
 #sleep{z-index:35;background:linear-gradient(#1b1b4b,#3b2f7a)}
