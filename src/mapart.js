@@ -328,3 +328,5 @@ export const hubApples = d => `<svg class="hero apples" viewBox="0 0 160 124" ar
 export const hubBlocks = l => `<svg class="blocks" viewBox="${[52, 29, 6][Math.min(3, l.length) - 1]} 0 146 62" aria-hidden="true">${l.slice(0, 3).map((t, i) => block((l.length < 2 ? 98 : l.length < 3 ? 55 : 9) + i * 46, 14, 42, BR[[0, 2, 4][i]], ['#d93a62', '#2f8fd6', '#e0741c'][i], t)).join('')}</svg>`;
 export const svgUrl = s => URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
 export const KIT = { P, F, L, O, I, at, INK, PROP, PAL, star };
+// the board games draw with the same pen (boardbg.js, boardart.js)
+export { INK, rng, P, F, L, O, at, puff, shadow, arched, flower, star, apple, cloud, PAL, PROP };

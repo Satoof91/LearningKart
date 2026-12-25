@@ -7,7 +7,8 @@ import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
 import { MUL_LEVELS } from './mult.js';
 import { initMulGames, startMul, mulState, mulAnswer } from './mgames.js';
 import { initVowelGames, startVowel, vowelState, vowelAnswer, introState } from './vgames.js';
-import { STREET, ORCHARD, bgUrl } from './boardbg.js';
+import { paintBg, PLACE_OF } from './boardbg.js';
+import { BOARD_ICON, MAIL_COLORS, mailbox, PARCEL, balloon, POP, helpHtml } from './boardart.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
 import { mathLevel, mathLevels } from './addition.js';
 import { CallRace, callLevels, CALL_ROUNDS, EAR, BUSH } from './calls.js';
@@ -71,6 +72,7 @@ function kartSvg(color) {
 }
 // the logo: every letter hops on its own; an ink copy lies behind, so no outline covers its neighbour
 document.querySelectorAll('.logo').forEach(el => { const w = [...el.children].map((l, r) => '<div>' + [...l.textContent].map((c, i) => `<i style="--i:${i + r * 4};--r:${[-5, 4, -3, 5, -4, 3, -5, 4][(i + r) % 8]}deg;--y:${[0, -0.05, 0.03, -0.03][(i + r) % 4]}em">${c}</i>`).join('') + '</div>').join(''); el.innerHTML = `<div class="lk ink" aria-hidden="true">${w}</div><div class="lk" aria-hidden="true">${w}</div>`; });
+Object.assign(ICON, BOARD_ICON);
 document.querySelectorAll('[data-icon]').forEach(el => { el.insertAdjacentHTML('afterbegin', ICON[el.dataset.icon]); });
 $('gear').insertAdjacentHTML('afterbegin', ICON.gear);
 
@@ -1226,7 +1228,7 @@ function renderMap(back) {
     const group = world === 'letter' ? soundGroup(tLang) : [], inGroup = group.includes(tKind), pre = tLang === 'en' ? 'en' : '';
     if (inGroup) chip(MAPICON.back, ui().worlds.letter, false, () => { lastMode.letter = 'letter'; mapTab = pre + 'letter'; renderMap(); });
     for (const m of worldModes(world, tLang).filter(m => group.includes(m) === inGroup)) {
-    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'call' ? EAR : MAPICON[m] || MODE_ICON[m] || MAPICON.number;
+    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'call' ? EAR : MAPICON[m] || MAPICON.number;
     chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m === 'letter' || m === 'haraka', isNewMode(m));
     }
     if (group.length && !inGroup) { const m0 = group.includes(lastSound[tLang]) ? lastSound[tLang] : group[0]; chip(MAPICON.sound, ui().soundGames, false, () => { lastMode.letter = m0; mapTab = pre + m0; renderMap(); }, false, group.some(isNewMode)).dataset.group = 'sound'; }
@@ -1339,16 +1341,16 @@ const mapKart = () => { try { return `<img alt="" src="${kartPic('kart')}">`; } 
 const practiceMix = () => !!set().practiceMix;
 function practiceOrder() {
   const u = ui(), mix = practiceMix(), D = TRACKS[$('mpick').dataset.lang].digits;
-  $('mporder').innerHTML = `<button data-o="0" class="${mix ? '' : 'on'}">${[1, 2, 3].map(D).join(' ')} <span>${u.practiceOrdered}</span></button><button data-o="1" class="${mix ? 'on' : ''}">🔀 <span>${u.practiceMixed}</span></button>`;
+  $('mporder').innerHTML = `<button data-o="0" class="${mix ? '' : 'on'}">${[1, 2, 3].map(D).join(' ')} <span>${u.practiceOrdered}</span></button><button data-o="1" class="${mix ? 'on' : ''}">${MAPICON.swap} <span>${u.practiceMixed}</span></button>`;
 }
 function openPractice() {
   const { lang } = tabInfo(mapTab), tr = TRACKS[lang], pick = $('mpick');
-  $('mptitle').textContent = ui().practicePick; pick.dataset.lang = lang;
+  $('mptitle').textContent = ui().practicePick; $('mptitle').dir = ui().dir; pick.dataset.lang = lang;
   $('mpgrid').dir = lang === 'en' ? 'ltr' : 'rtl'; $('mporder').dir = ui().dir;
   practiceOrder();
-  $('mpgrid').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-t="${i + 1}"><i>×</i>${tr.digits(i + 1)}</button>`).join('') + `<button data-t="0" class="mix" aria-label="${ui().practiceMix}">🔀</button>`
+  $('mpgrid').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-t="${i + 1}"><i>×</i>${tr.digits(i + 1)}</button>`).join('') + `<button data-t="0" class="mix" aria-label="${ui().practiceMix}">${MAPICON.swap}</button>`
     // 💪 the facts this child got wrong (only once there are some)
-    + (Store.trickyFacts().length ? `<button data-t="-1" class="mix tricky" aria-label="${ui().tricky}">💪</button>` : '');
+    + (Store.trickyFacts().length ? `<button data-t="-1" class="mix tricky" aria-label="${ui().tricky}">${MAPICON.target}</button>` : '');
   pick.classList.remove('hidden');
 }
 $('mprac').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); openPractice(); }); // practice is free for every child: no purchase, no parent check
@@ -1370,14 +1372,15 @@ $('mpgrid').addEventListener('click', e => {
 let M = null;
 function startMail(index) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
+  paintBg($('mail'), PLACE_OF.mailbox);
   S.kind = 'mailbox'; S.index = index; S.paused = false;
   S.mode = 'mail'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
   M = { ...mailLevel(TR.lang, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, guide: !Store.data.seen.includes('guide:mailbox'), run: (M ? M.run : 0) + 1 };
-  $('mlhelp').textContent = ui().mailHint; $('mlhelp').dir = ui().dir;
+  setHelp('mlhelp', ui().mailHint, false); $('mlhelp').dir = ui().dir;
   const boxes = $('mlboxes'); boxes.innerHTML = '';
   M.boxes.forEach((L, k) => {
     const b = document.createElement('button'); b.className = 'mbox m' + k; b.dataset.k = k;
-    b.innerHTML = `<div class="bd"><div class="sl"></div><div class="pl${TR.lang === 'en' ? ' en' : ''}">${L.ch}</div><div class="fl"></div></div><div class="po"></div>`;
+    b.innerHTML = mailbox(MAIL_COLORS[k]) + `<img class="pl" alt="" src="${glyphURL(L.ch, '#2b1b6b')}">`;
     b.setAttribute('aria-label', L.ch);
     b.addEventListener('click', () => mailTap(k));
     boxes.appendChild(b);
@@ -1489,6 +1492,7 @@ function boardNext() {
   for (let i = S.index + 1; i < TR.letters.length; i++) if (mailPlayable(TR.lang, i)) return i;
   return -1;
 }
+$('mlparcel').insertAdjacentHTML('afterbegin', PARCEL);
 $('mlguide').addEventListener('click', () => { if (!M || M.busy || M.done) return; Sound.init(); Sound.click(); M.guide = true; clearTimeout(M.idleT); Voice.say(M.parcels[M.round].say); mailGuide(); });
 $('mlparcel').addEventListener('click', () => { if (M && !M.done && !M.busy) { Sound.init(); Voice.say(M.parcels[M.round].say); } });
 $('mlback').addEventListener('click', () => { Sound.click(); toMap(); });
@@ -1537,7 +1541,7 @@ function reviewRound() {
   const box = $('rvopts'); box.innerHTML = '';
   R.opts.forEach((i, k) => {
     const b = document.createElement('button'); b.className = 'rvb enter'; b.dataset.k = k; b.style.setProperty('--c', cols[k]); b.style.animationDelay = k * 0.08 + 's';
-    b.innerHTML = `<span>${TR.letters[i].ch}</span>`; b.setAttribute('aria-label', TR.letters[i].ch);
+    b.innerHTML = `<div class="fly">${balloon(cols[k])}${POP}<img class="gl" alt="" src="${glyphURL(TR.letters[i].ch, '#ffffff', '#2a1a1e')}"><img class="gl dk" alt="" src="${glyphURL(TR.letters[i].ch, '#2b1b6b')}"></div>`; b.setAttribute('aria-label', TR.letters[i].ch);
     b.addEventListener('click', () => reviewTap(k));
     box.appendChild(b);
   });
@@ -1579,19 +1583,22 @@ let A = null;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function startAdd(op, index) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
+  paintBg($('add'), PLACE_OF[op]);
   S.kind = op; S.index = index; S.paused = false;
   S.mode = 'add'; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
   A = { op, guide: !Store.data.seen.includes('guide:' + op), list: mathLevel(op, index), round: 0, errs: 0, assisted: 0, wrongNow: 0, busy: false, done: false, run: (A ? A.run : 0) + 1 };
-  $('adhelp').textContent = op === 'sub' ? ui().subHint : ui().addHint; $('adhelp').dir = ui().dir;
+  $('add').classList.remove('lesson'); // left in the middle of a lesson last time
+  setHelp('adhelp', op === 'sub' ? ui().subHint : ui().addHint, false); $('adhelp').dir = ui().dir;
   showScreen('add');
   Sound.startMusic();
   // the first time: the lesson of what the sign means, then the game (📖 plays it again)
   if (!Store.data.seen.includes(lessonSeen(op))) mathLesson().then(on => { if (on) addRound(); });
   else addRound();
 }
+const appleCols = n => (n <= 3 ? Math.max(1, n) : n === 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : 5);
 const apples = (n, from, cls = '') => {
-  const cols = n <= 3 ? Math.max(1, n) : n <= 6 ? 3 : 5;
-  return `<div class="ap" style="--cols:${cols}">${Array.from({ length: n }, (_, i) => `<span data-i="${from + i}"${cls ? ` class="${cls}"` : ''}>🍎</span>`).join('')}</div>`;
+  const cols = appleCols(n);
+  return `<div class="ap" style="--cols:${cols}">${Array.from({ length: n }, (_, i) => `<span data-i="${from + i}"${cls ? ` class="${cls}"` : ''}></span>`).join('')}</div>`;
 };
 // the sum on the board: the apples of each number, the sign, «=» and the empty answer box
 function drawEq(P, op) {
@@ -1601,7 +1608,22 @@ function drawEq(P, op) {
   eq.innerHTML = `<div class="grp" id="adA">${apples(P.a, 0)}<div class="dg${en}">${D(P.a)}</div></div><div class="op">${sub ? '−' : '+'}</div>`
     + `<div class="grp" id="adB">${sub ? apples(P.b, 100, 'x') : apples(P.b, P.a)}<div class="dg${en}">${D(P.b)}</div></div><div class="op">=</div><div class="q${en}" id="adQ">?</div>`;
   if (TR.lang === 'ar') $('adQ').textContent = '؟';
+  // the apples as large as the room allows: both crates, the signs and the answer side by side
+  const vh = innerHeight / 100, rows = n => Math.ceil(n / appleCols(n)) || 1, r = Math.max(rows(P.a), rows(P.b));
+  eq.style.setProperty('--s', '0px');
+  const w = e => e.offsetWidth, crate = [...eq.querySelectorAll('.ap')], room = eq.clientHeight - 2 * vh - Math.max(...[...eq.querySelectorAll('.grp')].map(e => e.offsetHeight));
+  const wide = eq.clientWidth * 0.95 - 4 * parseFloat(getComputedStyle(eq).columnGap) - [...eq.querySelectorAll(':scope > .op, :scope > .q'), ...crate].reduce((a, e) => a + w(e), 0);
+  eq.style.setProperty('--s', Math.max(18, Math.min((A.inLesson ? 24 : 19) * vh, room / r / 1.06, wide / (appleCols(P.a) + appleCols(P.b)) / 1.06)) + 'px');
 }
+// the parts of the lesson's sum come in one by one; what is there already slides to its new place
+function reveal(els) {
+  const was = [...$('adeq').children].filter(e => !e.classList.contains('ghost')).map(e => [e, e.getBoundingClientRect().left]);
+  els.forEach(e => e.classList.remove('ghost')); if (calmOn()) return;
+  for (const [e, x] of was) e.animate([{ transform: `translateX(${x - e.getBoundingClientRect().left}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,1.3,.6,1)' });
+  for (const e of els) e.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.3,1.5,.6,1)' });
+}
+// the friend beside the lesson's board: one the child has met, else a starter
+function lessonPal(id) { const met = metAnimals(); try { $(id).src = thumb(pick(met.length ? met : STARTERS)); } catch (e) { /* no second WebGL context: the board alone */ } }
 // the question, each part lighting up while it is said; false when the board was left meanwhile
 async function sayQuestion(P, op, live) {
   const eq = $('adeq'), sub = op === 'sub', ops = eq.querySelectorAll('.op'), q = TR.lang === 'ar' ? mathQuestion(op, P.a, P.b) : '';
@@ -1636,13 +1658,13 @@ const LESSON_SUM = { add: { a: 2, b: 1, ans: 3 }, sub: { a: 5, b: 2, ans: 3 } };
 async function mathLesson() {
   const op = A.op, sub = op === 'sub', P = LESSON_SUM[op], L = MATH_LESSON[TR.lang === 'en' ? 'en' : 'ar'][op];
   const run = A.run, my = A.les = (A.les || 0) + 1, live = () => run === A.run && my === A.les && S.mode === 'add';
-  A.busy = true; A.inLesson = true; guideOff(); $('add').classList.add('lesson');
+  A.busy = true; A.inLesson = true; guideOff(); $('add').classList.add('lesson'); lessonPal('adpal');
   $('adprog').innerHTML = ''; $('adans').innerHTML = '';
   drawEq(P, op);
   const eq = $('adeq'), ops = eq.querySelectorAll('.op'), help = $('adhelp');
   help.dir = TR.lang === 'en' ? 'ltr' : 'rtl';
   [ops[0], $('adB'), ops[1], $('adQ')].forEach(e => e.classList.add('ghost'));
-  const show = (...els) => els.forEach(e => e.classList.remove('ghost'));
+  const show = (...els) => reveal(els);
   const line = async t => { setHelp('adhelp', t, true); await (Voice.hasClip(t) ? Voice.say(t) : sleep(1300 + t.length * 40)); return live(); };
   const count = async idx => {
     for (let k = 0; k < idx.length; k++) {
@@ -1764,9 +1786,9 @@ function boardCheer(box, cheerId, st) {
   const el = $(cheerId); el.textContent = TR.praiseShow[i]; el.dir = TR.lang === 'ar' ? 'rtl' : 'ltr';
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  for (let k = 0; k < 12; k++) {
-    const s = document.createElement('i'); s.className = 'burst'; s.textContent = k % 3 ? '⭐' : '🎉';
-    const a = (k / 12) * Math.PI * 2, d = 70 + Math.random() * 70;
+  if (!calmOn()) for (let k = 0; k < 14; k++) {
+    const s = document.createElement('i'); s.className = 'burst b' + (k % 2 ? 0 : 1 + (k / 2) % 3); s.style.setProperty('--rt', (Math.random() * 500 - 250 | 0) + 'deg');
+    const a = (k / 14) * Math.PI * 2, d = innerHeight * (0.2 + Math.random() * 0.2);
     s.style.left = cx + 'px'; s.style.top = cy + 'px'; s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
     document.body.appendChild(s); setTimeout(() => s.remove(), 1100);
   }
@@ -1784,19 +1806,16 @@ function handTo(el) {
   h.style.left = (r.left + r.width / 2) + 'px'; h.style.top = (r.top + r.height * 0.55) + 'px';
   h.classList.remove('hidden');
 }
-function setHelp(id, text, on) { const el = $(id); el.textContent = text; el.classList.toggle('guide', !!on); }
+function setHelp(id, text, on) { const el = $(id); el.innerHTML = helpHtml(text); el.classList.toggle('guide', !!on); }
 function guideStart(id, text) { setHelp(id, text, true); return ++guideRun; }
 function guideOff() { guideRun++; $('ghand').classList.add('hidden'); }
 // the guide shows once per game; the ? button brings it back
 function guideDone(mode) { guideOff(); const k = 'guide:' + mode; if (!Store.data.seen.includes(k)) { Store.data.seen.push(k); Store.save(); } }
-$('mail').style.backgroundImage = bgUrl(STREET);
-$('add').style.backgroundImage = bgUrl(ORCHARD);
-$('vg').style.setProperty('--street', bgUrl(STREET)); $('vg').style.setProperty('--orchard', bgUrl(ORCHARD)); $('mg').style.setProperty('--orchard', bgUrl(ORCHARD));
 // the vowel games (src/vgames.js) get the board helpers from here
-const MODE_ICON = { mul: '✖️', houses: '🏠', swap: '🔁', choir: '🎵', madd: '🐛', train: '🚂', baskets: '🧺', shapes: '🧩' };
 function prepBoard(kind, index, mode) {
   clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
   S.kind = kind; S.index = index; S.paused = false;
+  paintBg($(mode), PLACE_OF[kind]);
   S.mode = mode; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
 }
 initVowelGames({
@@ -1805,7 +1824,7 @@ initVowelGames({
 });
 // multiplication (src/mgames.js): the same helpers, and the child's own kart for the jumps
 initMulGames({
-  S, TR: () => TR, ui, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap, kart: () => kartSvg(KART_COLORS[Store.data.kart] || KART_COLORS[1]),
+  S, TR: () => TR, ui, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap, kart: mapKart, pal: () => lessonPal('mgpal'),
   guide: { handTo, setHelp, start: guideStart, run: () => guideRun, done: guideDone, off: guideOff }
 });
 

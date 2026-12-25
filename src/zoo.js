@@ -9,7 +9,10 @@
 import * as THREE from 'three';
 import { makeRunner } from './models.js';
 import { Batch, PROPS, Confetti, blobTex, rng } from './world.js';
-import { buildSky, buildHills, buildClouds, HAZE } from './sky.js';
+import { buildSky, buildHills, buildClouds } from './sky.js';
+import { LOOK } from './theme.js';
+
+const DAY = LOOK.meadow, HAZE = DAY.fog[0];                 // the zoo always stands in the meadow's light
 import { cel } from './toon.js';
 import { canvasTexture, FONT } from './text.js';
 import { medalURL } from './show.js';
@@ -202,8 +205,8 @@ export class Zoo {
   open() {
     const scene = this.scene = new THREE.Scene(); scene.fog = new THREE.Fog(HAZE, 190, 640); this.on = true; this.t = 0; this.run++; this.acts = []; this.treats = []; this.bubbles = []; this.blow = 0; this.ball = null; this.danceT = -1; this.slow = 0; this.less = 0; this.dir = this.g.rtl() ? -1 : 1; this.saying = null; this.queue = 0;
     this.cam = new THREE.PerspectiveCamera(36, 1, 1, 2000); this.v = new THREE.Vector3(); this.o = new THREE.Object3D(); this.ptr = new Map(); this.openAt = performance.now();
-    buildSky(scene); const sky = scene.children[0]; sky.rotation.y = 2.5; this.sky = new THREE.Group(); scene.add(this.sky); this.sky.add(sky);      // the sun looks in at the edge of the picture
-    const hills = buildHills(scene, rng(77)), clouds = this.clouds = buildClouds(scene, rng(31)); hills.renderOrder = -4; hills.rotation.y = 0.35; this.sky.add(hills, clouds);
+    buildSky(scene, DAY); const sky = scene.children[0]; sky.rotation.y = 2.5; this.sky = new THREE.Group(); scene.add(this.sky); this.sky.add(sky);      // the sun looks in at the edge of the picture
+    const hills = buildHills(scene, rng(77), DAY), clouds = this.clouds = buildClouds(scene, rng(31), DAY); hills.renderOrder = -4; hills.rotation.y = 0.35; this.sky.add(hills, clouds);
     this.places = PLACES.map((p, i) => ({ ...p, x: this.dir * (i - (PLACES.length - 1) / 2) * W }));
     scene.add(this.ground()); this.water = this.pond(); scene.add(this.water);
     for (const p of this.places) { const b = new Props(SOIL[p.id][4]), G = new THREE.Group(); FILL[p.id](b); this.front(b, p); b.build(G, { cast: false, ink: [0.02, 0.07] }); G.position.x = p.x; scene.add(G); }

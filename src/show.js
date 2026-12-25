@@ -179,7 +179,7 @@ function url(key, w, h, draw) {
   if (!URLS.has(key)) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); URLS.set(key, c.toDataURL('image/png')); if (URLS.size > 120) URLS.delete(URLS.keys().next().value); }
   return URLS.get(key);
 }
-export const glyphURL = (text, fill = '#ffffff') => url('g' + text + fill, 200, 200, g => drawGlyph(g, text, 100, 100, 176, fill));
+export const glyphURL = (text, fill = '#ffffff', stroke = '') => url('g' + text + fill + stroke, 200, 200, g => drawGlyph(g, text, 100, 100, stroke ? 190 : 176, fill, stroke));
 export const medalURL = (text, color) => url('m' + text + color, 440, 440, g => medal(g, 220, 216, 200, color, text));
 // a word in one colour with an ink-tight box, as an image: { src, r: width / height }
 export function wordURL(text, fill) {

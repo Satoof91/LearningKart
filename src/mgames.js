@@ -15,6 +15,8 @@ import { MATH_WORDS } from './data.js';
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
 import { Store } from './store.js';
+import { paintBg } from './boardbg.js';
+import { FLAME } from './boardart.js';
 
 let X = null; // main.js helpers: S, TR(), ui(), kart(), haptic, sleep, showScreen, boardEnd, boardCheer, guide, prepBoard, toMap
 let G = null; // the level being played
@@ -29,7 +31,9 @@ const say = n => numSay(lang(), n);
 // the help line is interface text: its numbers follow the interface language, not the track
 const UD = n => (X.ui().dir === 'rtl' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n));
 // the apple size: as big as the screen allows for `across` apples side by side and `rows` apples high (at most `vh`)
-const fit = (vh, across, rows, min = 14) => Math.max(min, Math.min(innerHeight * vh / 100, innerWidth * 0.8 / across, innerHeight * 0.36 / rows)) + 'px';
+// (the stage is measured: the lesson's board leaves another room than a round)
+const fit = (vh, across, rows, min = 14) => Math.max(min, Math.min(innerHeight * vh / 100, $('mgstage').clientWidth * 0.86 / across, $('mgstage').clientHeight * 0.96 / rows)) + 'px';
+const fruit = n => '<span class="fr"></span>'.repeat(n);
 const QM = () => (lang() === 'ar' ? '؟' : '?');
 const ansEl = () => q(`#mgans [data-n="${R().ans}"]`);
 const group = k => q(`.mgp[data-g="${k}"]`);
@@ -47,15 +51,15 @@ const tok = t => (typeof t === 'string' ? `<i>${t}</i>` : t.z != null ? `<b>${D(
 const GAMES = {
   baskets: {
     render(a, b) {
-      const cols = b <= 3 ? Math.max(b, 1) : b === 4 ? 2 : 3;
-      $('mgstage').innerHTML = `<div class="mbks enter" style="font-size:${fit(9, a * (cols + 1.3), Math.max(1, Math.ceil(b / cols)) * 1.15)}">${Array.from({ length: a }, (_, i) => `<div class="mbk mgp" data-g="${i}"><div class="in" style="--c:${cols}">${'<span>🍎</span>'.repeat(b)}</div><b class="tot"></b></div>`).join('')}</div>`;
+      const cols = b <= 3 ? Math.max(b, 1) : b === 4 ? 2 : b <= 6 ? 3 : 4;
+      $('mgstage').innerHTML = `<div class="mbks enter" style="font-size:${fit(17, a * (cols + 1.1), Math.max(1, Math.ceil(b / cols)) * 0.84 + 1.3)}">${Array.from({ length: a }, (_, i) => `<div class="mbk mgp${b ? '' : ' nil'}" data-g="${i}"><div class="in" style="--c:${cols}">${fruit(b)}</div><i class="bf"></i><b class="tot"></b></div>`).join('')}</div>`;
     },
     step(k, a, b) { const el = group(k - 1); clearLit(); el.classList.add('lit', 'on'); el.querySelector('.tot').textContent = D(k * b); },
     spot: k => group(k - 1)
   },
   garden: {
     render(a, b) {
-      $('mgstage').innerHTML = `<div class="mgd enter" style="font-size:${fit(8, Math.max(a, b) * 1.5, Math.max(a, b) * 1.25)}">${Array.from({ length: a }, (_, i) => `<div class="mgr mgp" data-g="${i}">${'<span>🍎</span>'.repeat(b)}<b class="tot"></b></div>`).join('')}</div>`;
+      $('mgstage').innerHTML = `<div class="mgd enter" style="font-size:${G.lv.turn ? fit(14, Math.max(a, b) * 1.5, Math.max(a, b) * 1.24 + 0.5) : fit(17, b * 1.2 + 5, a * 1.24 + 0.5)}">${Array.from({ length: a }, (_, i) => `<div class="mgr mgp" data-g="${i}">${fruit(b)}<b class="tot"></b></div>`).join('')}</div>`;
     },
     step(k, a, b) { const el = group(k - 1); clearLit(); el.classList.add('lit', 'on'); el.querySelector('.tot').textContent = D(k * b); },
     spot: k => group(k - 1)
@@ -65,7 +69,7 @@ const GAMES = {
     render(a, b, r) {
       const step = b === 2 ? 1 : b, ticks = [];
       for (let n = 0; n <= b * ROAD_JUMPS; n += step) ticks.push(`<div class="tk${n % b ? ' minor' : ''}${r.hide && n ? ' hid' : ''}" data-n="${n}"><i></i><b>${D(n)}</b></div>`);
-      $('mgstage').innerHTML = `<div class="mroad"><svg class="arcs"></svg><div class="lane"></div><div class="tks">${ticks.join('')}</div><div class="mkart"><div>${X.kart()}</div></div></div>`;
+      $('mgstage').innerHTML = `<div class="mroad"><svg class="arcs"></svg><div class="lane"></div><div class="tks">${ticks.join('')}</div><div class="mkart${lang() === 'en' ? ' flip' : ''}"><div>${X.kart()}</div></div></div>`;
       G.at = 0; this.layout();
       if (r.arcs || G.guide) this.reveal(false);
     },
@@ -98,8 +102,8 @@ const GAMES = {
     render(a, b, r) {
       const tr = G.trick = mulTrick(a, b, r && r.miss), n = tr.groups, cols = n > 5;
       const edges = tr.plain ? [] : tr.steps.map(s => s.lit).filter(e => e && e < n), part = i => edges.filter(e => e <= i).length;
-      $('mgstage').innerHTML = `<div class="mtab${r && r.pic === 'fade' && !G.picOn ? ' faded' : ''}"><div class="mgd enter${cols ? ' cols' : ''}" style="font-size:${fit(8, (cols ? n : b) * 1.3 + 5, (cols ? b : n) * 1.25, 9)}">`
-        + Array.from({ length: n }, (_, i) => `<div class="mgr mgp p${part(i) % 3}${i && part(i) !== part(i - 1) ? ' gap' : ''}" data-g="${i}">${'<span>🍎</span>'.repeat(b)}</div>`).join('')
+      $('mgstage').innerHTML = `<div class="mtab${r && r.pic === 'fade' && !G.picOn ? ' faded' : ''}"><div class="mgd enter${cols ? ' cols' : ''}" style="font-size:${fit(11, (cols ? n : b) * 1.3 + 5, (cols ? b : n) * 1.18 + 0.8, 9)}">`
+        + Array.from({ length: n }, (_, i) => `<div class="mgr mgp p${part(i) % 3}${i && part(i) !== part(i - 1) ? ' gap' : ''}" data-g="${i}">${fruit(b)}</div>`).join('')
         + `</div><div class="mtr">${tr.plain ? '<div class="st"></div>' : tr.steps.map(s => `<div class="st">${s.tok.map(tok).join('')}</div>`).join('')}</div></div>`;
     },
     steps: () => G.trick.steps.length,
@@ -144,7 +148,7 @@ export function startMul(index, t, mixed) {
   mg.dataset.game = lv.game; mg.classList.toggle('en', !rtl); mg.classList.remove('lesson', 'nopic'); mg.classList.toggle('four', !!lv.four);
   $('mgbook').classList.toggle('hidden', !lv.demo); $('mgstreak').className = '';
   $('mgeq').dir = $('mgstage').dir = rtl ? 'rtl' : 'ltr'; $('mghelp').dir = X.ui().dir;
-  X.showScreen('mg');
+  X.showScreen('mg'); paintBg(mg, lv.game === 'jumps' ? 'meadow' : 'orchard');
   Sound.startMusic();
   const run = G.run;
   // a table level starts with the lesson of its trick (once)
@@ -174,7 +178,7 @@ async function round() {
   show(r.g, r.s, r, lv.game !== 'table' || r.pic !== 'hide');
   const eq = $('mgeq'); eq.className = '';
   // levels 1-2 have no written sum yet (only «؟ 🍎»); level 3 writes the adding that will fold into ×
-  if (lv.game === 'baskets' && !lv.fold && !lv.ones) eq.innerHTML = `<span class="q" id="mgQ">${QM()}</span><span class="ic">🍎</span>`;
+  if (lv.game === 'baskets' && !lv.fold && !lv.ones) eq.innerHTML = `<span class="q" id="mgQ">${QM()}</span><span class="ic"></span>`;
   else if (lv.fold) eq.innerHTML = `<span class="adds">${Array(r.g).fill(`<span class="n">${D(r.s)}</span>`).join('<span class="op">+</span>')}</span><span class="op">=</span><span class="q" id="mgQ">${QM()}</span>`;
   else if (r.miss) eq.innerHTML = factMiss(r.g, r.total);
   else eq.innerHTML = fact(r.g, r.s, lv.turn && r.type === 'ask' ? r.ans : null);
@@ -243,7 +247,7 @@ async function turn(run, line) {
 const lessonKey = () => 'lesson:mul-' + (G.index + 1);
 async function lesson(run) {
   const lv = G.lv, mg = $('mg'), my = ++G.les, ok = () => live(run) && my === G.les, L = MUL_LINES[lang()];
-  G.busy = true; G.inLesson = true; X.guide.off(); mg.classList.add('lesson');
+  G.busy = true; G.inLesson = true; X.guide.off(); mg.classList.add('lesson'); X.pal();
   $('mgprog').innerHTML = ''; $('mgans').innerHTML = '';
   for (const [a, b, key] of lv.demo) {
     if (!ok()) break;
@@ -277,7 +281,7 @@ async function guide() {
 // answers in a row (the hero level): the flame grows with the streak
 function streak(n) {
   G.streak = n; const el = $('mgstreak');
-  el.textContent = n >= 2 ? '🔥' + UD(n) : ''; el.className = n >= 2 ? 'on' : '';
+  el.innerHTML = n >= 2 ? FLAME + UD(n) : ''; el.className = n >= 2 ? 'on' : '';
   if (n >= 2) { void el.offsetWidth; el.classList.add('pop'); }
 }
 
