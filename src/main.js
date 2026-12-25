@@ -29,7 +29,7 @@ import { makeFriend, isAnimal } from './friends.js';
 import { Purchase, FREE_WORDS } from './purchase.js';
 import { buildTrack, buildZoo, warmWorlds, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowMaterial, blobTex, Confetti, FENCE, LANE, GATE_U } from './world.js';
 import { LOOK, worldTheme } from './theme.js';
-import { loadFonts, bubbleTexture, drawWord, drawWordProgress, drawSyllable, syllableURL, FONT, roundRect } from './text.js';
+import { loadFonts, bubblesKept, bubbleTexture, drawWord, drawWordProgress, drawSyllable, syllableURL, FONT, roundRect } from './text.js';
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
 import { Store } from './store.js';
@@ -2395,6 +2395,6 @@ async function boot() {
   requestAnimationFrame(frame);
   setTimeout(() => { S.warm = warmWorlds(renderer, camera, scene); }, 1500);
   // test hook (headless checks)
-  window.__lk = { worldTheme, zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { worldTheme, bubblesKept, zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

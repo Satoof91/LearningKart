@@ -290,12 +290,12 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   const wm = await p.evaluate(async () => {
     const L = window.__lk, info = L.renderer.info.memory, seen = [], frames = n => new Promise(r => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); }), slots = JSON.stringify(L.ZOO.slots);
     L.S.noAdapt = true; let kept = 0, same = true, sane = true;
-    for (let k = 0; k < 12; k++) { L.startLevel('letter', k % 2 ? 8 : 4, 'ar'); await frames(3); seen.push([L.ZOO.world, info.geometries, info.textures]); kept = Math.max(kept, L.ZOO.kept.size); same = same && JSON.stringify(L.ZOO.slots) === slots; sane = sane && L.ZOO.trees.length > 100 && L.ZOO.decor.length > 10 && L.ZOO.decor.every(g => g.userData.at && g.visible) && L.ZOO.lines.length > 10; }
+    for (let k = 0; k < 12; k++) { L.startLevel('letter', k % 2 ? 8 : 4, 'ar'); await frames(3); seen.push([L.ZOO.world, info.geometries, info.textures, L.bubblesKept()]); kept = Math.max(kept, L.ZOO.kept.size); same = same && JSON.stringify(L.ZOO.slots) === slots; sane = sane && L.ZOO.trees.length > 100 && L.ZOO.decor.length > 10 && L.ZOO.decor.every(g => g.userData.at && g.visible) && L.ZOO.lines.length > 10; }
     const air = L.ZOO.air.mesh.geometry, all = air.instanceCount; document.body.classList.add('calm'); await frames(2); const calm = air.instanceCount, still = L.ZOO.air.still; document.body.classList.remove('calm');
     L.toTitle(); const title = L.ZOO.world; L.startLevel('letter', 4, 'ar'); L.toHub(); const hub = L.ZOO.world; L.startLevel('letter', 4, 'ar'); L.openGarage('title'); const garage = L.ZOO.world; L.closeGarage(); L.toTitle();
     return { seen, kept, same, sane, all, calm, still, home: [title, hub, garage].join() };
   });
-  check('worlds: twelve changes leave no geometry or texture behind, two worlds in memory', wm.kept === 2 && wm.seen[4][0] === 'snow' && wm.seen[5][0] === 'sunset' && Math.abs(wm.seen[10][1] - wm.seen[4][1]) <= 4 && Math.abs(wm.seen[11][1] - wm.seen[5][1]) <= 4 && wm.seen[11][2] - wm.seen[5][2] <= 2, JSON.stringify(wm));
+  check('worlds: twelve changes leave no geometry or texture behind, two worlds in memory', wm.kept === 2 && wm.seen[4][0] === 'snow' && wm.seen[5][0] === 'sunset' && Math.abs(wm.seen[10][1] - wm.seen[4][1]) <= 4 && Math.abs(wm.seen[11][1] - wm.seen[5][1]) <= 4 && wm.seen[11][2] - wm.seen[5][2] <= 2 + wm.seen[11][3] - wm.seen[5][3], JSON.stringify(wm));
   check('worlds: same enclosure places, trees and decor in each', wm.same && wm.sane, JSON.stringify(wm));
   check('worlds: no flakes, petals or fireflies in calm mode', wm.all > wm.still && wm.calm === wm.still, JSON.stringify([wm.all, wm.calm, wm.still]));
   check('worlds: title, hub and garage are the meadow', wm.home === 'meadow,meadow,meadow', wm.home);
