@@ -77,17 +77,20 @@ export const Sound = {
     })().catch(() => null);
     this._calls.set(id, p); return p;
   },
-  animalCall(id) {
+  // vol + ok: the parade's quiet calls; ok() is asked again once the sound is decoded (a voice line may have started)
+  animalCall(id, vol = 0.9, ok = null) {
     if (!this.ctx || !this.sfxOn || !this.hasCall(id)) return Promise.resolve(0);
     return this._callBuf(id).then(buf => {
-      if (!buf) return 0;
+      if (!buf || (ok && !ok())) return 0;
       try { if (this._callSrc) this._callSrc.stop(); } catch (e) { /* already stopped */ }
       const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
-      s.buffer = buf; g.gain.value = 0.9; s.connect(g); g.connect(this.sfxBus); s.start();
-      this._callSrc = s; s.onended = () => { if (this._callSrc === s) this._callSrc = null; };
+      s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(this.sfxBus); s.start();
+      this._callSrc = s; this._callGain = g; s.onended = () => { if (this._callSrc === s) this._callSrc = null; };
       return buf.duration;
     });
   },
+
+  stopCall() { const s = this._callSrc; if (!s) return; this._callSrc = null; try { this._callGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03); s.stop(this.ctx.currentTime + 0.15); } catch (e) { /* already stopped */ } },
 
   // ---- music: I-V-vi-IV in C, bouncy bass + arpeggio + light percussion ----
   startMusic() {

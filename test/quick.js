@@ -196,6 +196,29 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   }
   await ev(() => window.__lk.toHub());
 
+  // ---- animal parade: friends run along after right picks, for show only ----
+  const pr = await ev(async () => {
+    const L = window.__lk, S = L.S, P = L.parade, d = L.Store.data, sleep = ms => new Promise(r => setTimeout(r, ms)), until = async f => { for (let i = 0; i < 400 && !f(); i++) await sleep(50); };
+    S.noAdapt = true; if (!d.seen.includes('tut')) d.seen.push('tut'); d.letters.fill(0); d.letters[3] = d.letters[4] = d.letters[5] = 1; L.toMap('letter');
+    const start = async () => { L.startLevel('letter', 9, 'ar'); S.introDone = true; await until(() => S.mode === 'drive' && S.pickups.some(q => q.kind === 'target')); };
+    const take = kind => { const q = S.pickups.find(q => q.kind === kind && q.alive); L.hitPickup(q); };
+    await start(); const n = [P.count], own = L.cur().animal; take('target'); n.push(P.count); take('wrong'); n.push(P.count); take('target'); n.push(P.count);
+    const ids = () => P.r.map(r => r.a.id); L.Voice.stop(); await until(() => S.pickups.some(q => q.kind === 'target' && q.alive)); take('target'); n.push(P.count); const three = ids();
+    await until(() => S.pickups.some(q => q.kind === 'target' && q.alive)); take('target'); n.push(P.count); const wrong = S.wrong;
+    const inScene = () => { let c = 0; L.scene.children.forEach(o => { if (/^animal:/.test(o.name)) c++; }); return c; }; const on = inScene();
+    L.setPaused(true); L.toMap('letter'); const left = [P.count, P.stock.length, inScene()];
+    await start(); take('target'); await start(); const again = P.count;                      // restart
+    S.collected = S.need; await until(() => S.arch); S.speed = 25; S.timeScale = 4; await until(() => S.mode === 'celebrate'); S.timeScale = 1; const stars = L.Store.prog('letter', 'ar')[9]; L.toHub();
+    return { n, three, own, wrong, on, left, again, stars, gone: inScene() };
+  });
+  check('parade: one friend per right pick, three at most, none for a wrong pick', pr.n.join() === '0,1,1,2,3,3' && pr.wrong === 1, JSON.stringify(pr));
+  check('parade: friends already met, all different, never the animal of the level', new Set(pr.three).size === 3 && !pr.three.includes(pr.own), JSON.stringify(pr));
+  check('parade: everybody is gone after leaving, on a restart too', pr.on === 3 && pr.left.join() === '0,0,0' && pr.again === 0 && pr.gone === 0, JSON.stringify(pr));
+  check('parade: does not change the stars', pr.stars === 3, JSON.stringify(pr));
+  const pw = await ev(async () => { const L = window.__lk, S = L.S; L.startLevel('word', 0, 'ar'); S.introDone = true; for (let i = 0; i < 200 && !(S.mode === 'drive' && S.pickups.some(q => q.kind === 'target')); i++) await new Promise(r => setTimeout(r, 50)); L.hitPickup(S.pickups.find(q => q.kind === 'target')); const c = L.parade.count; L.toHub(); return c; });
+  check('parade: only on letter levels', pw === 0, pw);
+  await ev(() => { const d = window.__lk.Store.data; d.letters.fill(0); window.__lk.Store.save(); });
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }

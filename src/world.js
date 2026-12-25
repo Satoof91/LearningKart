@@ -524,6 +524,80 @@ let GLOW = null;
 // help halo: a ring with a hollow centre, drawn behind the bubble, so it never washes out the letter
 export function glowTex() { if (!GLOW) GLOW = canvasTexture(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 30, 64, 64, 63); r.addColorStop(0, 'rgba(255,214,10,0)'); r.addColorStop(0.35, 'rgba(255,214,10,.95)'); r.addColorStop(0.6, 'rgba(255,190,0,.5)'); r.addColorStop(1, 'rgba(255,170,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }); return GLOW; }
 
+// the halo is a flat card and the road cut its lower edge off: its depth is moved a little towards the camera
+// (about 3 units at the kart's distance), so it lies over the road but still behind anything in front of the bubble
+export function glowMaterial() {
+  const m = new THREE.SpriteMaterial({ map: glowTex(), depthWrite: false, transparent: true, opacity: 0.9 });
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace(/}\s*$/, 'gl_Position.z -= 0.0085 * gl_Position.w;\n}'); };
+  m.customProgramCacheKey = () => 'halo'; return m;
+}
+
+// ---------- pick effects: white flash, ring, inked stars, grey puffs, and speed lines at the screen edges ----------
+// One draw call for all of it (at most 40 sprites). Drawn before the letter bubbles and without writing depth, so a
+// bubble always stays on top.
+const FX_MAX = 40;
+let FX_TEX = null;
+function fxTex() {
+  if (!FX_TEX) FX_TEX = canvasTexture(1024, 256, g => {
+    const star = (cx, cy, n, R, r) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI - Math.PI / 2, q = i % 2 ? r : R; g.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } g.closePath(); };
+    g.lineJoin = 'round'; g.fillStyle = '#fff';
+    star(128, 128, 8, 120, 50); g.fill();                                                                                       // 0 flash
+    g.strokeStyle = '#fff'; g.lineWidth = 22; g.beginPath(); g.arc(384, 128, 104, 0, TAU); g.stroke();                             // 1 ring
+    star(640, 134, 5, 92, 48); g.strokeStyle = '#1c1216'; g.lineWidth = 44; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 16; g.stroke(); g.fill();   // 2 cartoon star, tinted per sprite
+    const puff = k => { g.beginPath(); for (const [x, y, r] of [[860, 146, 46], [908, 150, 44], [884, 104, 48], [928, 118, 38], [846, 116, 32]]) { g.moveTo(x + r + k, y); g.arc(x, y, r + k, 0, TAU); } g.fill(); };
+    g.fillStyle = '#1c1216'; puff(11); g.fillStyle = '#fff'; puff(0);                                                              // 3 puff of dust
+  });
+  return FX_TEX;
+}
+export class PickFx {
+  constructor(scene) {
+    const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
+    const at = (n, c) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(FX_MAX * c), c); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+    this.at = at('aAt', 4); this.look = at('aLook', 3); this.col = at('aCol', 3);
+    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: fxTex() } },
+      vertexShader: 'attribute vec4 aAt; attribute vec3 aLook; attribute vec3 aCol; varying vec2 vUv; varying vec4 vC; void main(){ float c = cos(aLook.x), s = sin(aLook.x); vec2 p = mat2(c, s, -s, c) * position.xy * aAt.w; vec4 m = viewMatrix * vec4(aAt.xyz, 1.); m.xy += p; gl_Position = projectionMatrix * m; vUv = vec2((uv.x + aLook.y) * .25, uv.y); vC = vec4(aCol, aLook.z); }',
+      fragmentShader: 'uniform sampler2D map; varying vec2 vUv; varying vec4 vC; void main(){ vec4 t = texture2D(map, vUv); gl_FragColor = vec4(t.rgb * vC.rgb, t.a * vC.a);\n#include <colorspace_fragment>\n}' }));
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 1; this.mesh.visible = false; scene.add(this.mesh);
+    // speed lines: thin wedges that point at the middle and stop well before it (r = 1 touches the screen's sides)
+    const pos = [], R = rng(5); for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + R() * 0.12, w = 0.012 + R() * 0.02, r = 0.78 + R() * 0.14, ph = R(); pos.push(a - w, 1.5, ph, a + w, 1.5, ph, a, r, ph); }
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    this.lines = new THREE.Mesh(lg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, k: { value: 0 } },
+      vertexShader: 'uniform float t; uniform float k; void main(){ float r = position.y < 1.4 ? mix(1.5, position.y + .10 * fract(position.z + t * 3.), k) : 1.5; gl_Position = vec4(vec2(cos(position.x), sin(position.x)) * r, 0., 1.); }',
+      fragmentShader: 'uniform float k; void main(){ gl_FragColor = vec4(1., 1., 1., 0.7 * k); }' }));
+    this.lines.frustumCulled = false; this.lines.renderOrder = 1; this.lines.visible = false; scene.add(this.lines);
+    this.halo = new THREE.Sprite(glowMaterial()); this.halo.scale.setScalar(1e-4); this.halo.frustumCulled = false; scene.add(this.halo);
+    this.first = 2; this.p = []; this.boost = false; this.c = new THREE.Color();
+  }
+  add(q) { if (this.p.length >= FX_MAX) this.p.shift(); this.p.push({ vx: 0, vy: 0, vz: 0, g: 0, rot: 0, vr: 0, s0: 1, s1: 1, t: 0, col: 0xffffff, ...q }); }
+  // h: the way the kart drives, v: its speed. The effect travels along a little, or the camera would run past it.
+  right(at, h, v, calm) {
+    const go = { x: at.x, y: at.y, z: at.z, vx: Math.sin(h) * v * 0.8, vz: Math.cos(h) * v * 0.8 };
+    this.add({ ...go, cell: 1, life: 0.25, s0: 2.5, s1: 8, col: 0xfff3b0, fade: 1 });
+    if (calm) return;
+    this.add({ ...go, cell: 0, life: 0.08, s0: 4.5, s1: 6.5 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i + Math.random() * 0.5) / 8 * TAU, p = 7 + Math.random() * 3, sx = Math.cos(a) * p;
+      this.add({ ...go, vx: go.vx + Math.cos(h) * sx, vz: go.vz - Math.sin(h) * sx, vy: Math.sin(a) * p + 3, g: 16, cell: 2, life: 0.5, rot: a, vr: (Math.random() - 0.5) * 10, s0: 1.9 + Math.random() * 0.6, s1: 0.9, col: [0xffd23f, 0xff5c7a, 0x5db8ff, 0xffffff][i % 4] });
+    }
+  }
+  puff(at, n = 4, size = 1, col = 0xc9ccd6, h = 0, v = 0) {
+    for (let i = 0; i < n; i++) { const a = i / n * TAU + Math.random(), p = 1.4 * size; this.add({ x: at.x + Math.cos(a) * 0.5 * size, y: at.y + Math.random() * 0.4 * size, z: at.z + Math.sin(a) * 0.5 * size, vx: Math.cos(a) * p + Math.sin(h) * v, vy: 0.8 + Math.random(), vz: Math.sin(a) * p + Math.cos(h) * v, cell: 3, life: 0.35 + Math.random() * 0.2, s0: size * 0.7, s1: size * 1.5, rot: Math.random() * 0.6 - 0.3, col, fade: 1 }); }
+  }
+  clear() { this.p = []; this.boost = false; this.lines.material.uniforms.k.value = 0; }
+  update(dt) {
+    // drawn (empty) in the first two frames, so the first pick, boost or halo does not wait for its shader
+    if (this.first > 0) { this.first--; this.mesh.visible = this.lines.visible = true; this.mesh.geometry.instanceCount = 0; return; } this.halo.visible = false;
+    let n = 0; this.p = this.p.filter(q => (q.t += dt) < q.life && q.y > 0.3);
+    for (const q of this.p) {
+      q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.rot += q.vr * dt;
+      const k = q.t / q.life, e = 1 - (1 - k) * (1 - k); this.c.setHex(q.col);
+      this.at.setXYZW(n, q.x, q.y, q.z, q.s0 + (q.s1 - q.s0) * (q.cell === 2 ? k * k : e)); this.look.setXYZ(n, q.rot, q.cell, q.fade ? Math.min(1, 2 - 2 * k) : 1); this.col.setXYZ(n, this.c.r, this.c.g, this.c.b); n++;
+    }
+    this.mesh.visible = n > 0; this.mesh.geometry.instanceCount = n; if (n) this.at.needsUpdate = this.look.needsUpdate = this.col.needsUpdate = true;
+    const u = this.lines.material.uniforms; u.t.value = (u.t.value + dt) % 100; u.k.value += ((this.boost ? 1 : 0) - u.k.value) * Math.min(1, dt * 9); this.lines.visible = u.k.value > 0.02; this.boost = false;
+  }
+}
+
 // ---------- confetti ----------
 export class Confetti {
   constructor(scene, max = 260) {
@@ -532,6 +606,7 @@ export class Confetti {
     this.mesh.frustumCulled = false; this.mesh.count = 0; scene.add(this.mesh);
     this.p = []; this.max = max; this.d = new THREE.Object3D(); this.c = new THREE.Color();
     this.cols = [0xff595e, 0xffca3a, 0x8ac926, 0x1982c4, 0x6a4c93, 0xff70a6, 0xffffff];
+    this.fx = new PickFx(scene);
   }
   burst(pos, n = 40, power = 12, cols, size = 1) {
     for (let i = 0; i < n; i++) {
@@ -541,6 +616,7 @@ export class Confetti {
     }
   }
   update(dt) {
+    this.fx.update(dt);
     const d = this.d; let n = 0;
     this.p = this.p.filter(q => (q.life -= dt) > 0 && q.y > -0.5);
     for (const q of this.p) {

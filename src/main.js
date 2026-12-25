@@ -24,12 +24,13 @@ import { makeAnimal, ANIMAL_IDS } from './animals.js';
 import { preloadModels } from './models.js';
 import { makeFriend, isAnimal } from './friends.js';
 import { Purchase, FREE_WORDS } from './purchase.js';
-import { buildTrack, buildZoo, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowTex, blobTex, Confetti, FENCE, LANE, GATE_U } from './world.js';
+import { buildTrack, buildZoo, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowMaterial, blobTex, Confetti, FENCE, LANE, GATE_U } from './world.js';
 import { HAZE } from './sky.js';
 import { loadFonts, bubbleTexture, drawWord, drawWordProgress, drawSyllable, syllableURL, FONT, roundRect } from './text.js';
 import { Voice } from './voice.js';
 import { Sound } from './audio.js';
 import { Store } from './store.js';
+import { Parade, STARTERS, calmOn } from './parade.js';
 import { GARAGE, GARAGE_TABS, TAB_ICON, KART_COLORS, DRIVERS, newlyOpened, nextGift, isOwned } from './garage.js';
 
 const $ = id => document.getElementById(id);
@@ -237,7 +238,8 @@ function disposeOwned(obj) {
   // only geometry merged for this object and its own sign textures; shared caches stay alive
   obj.traverse(o => {
     if (!o.isMesh) return;
-    if (o.geometry && o.geometry.type === 'BufferGeometry' && !o.geometry.userData.shared) o.geometry.dispose();
+    // (the arch's hoops, floors and signs are made anew each time too: they stayed on the graphics card, about 13 per level)
+    if (o.geometry && /^(Buffer|Torus|Circle|Plane)Geometry$/.test(o.geometry.type) && !o.geometry.userData.shared) o.geometry.dispose();
     if (o.userData.ownTex && o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
   });
 }
@@ -278,6 +280,7 @@ function clearLevel() { if (S.tut) { S.tut = null; $('hud').classList.remove('tu
   S.pickups = [];
   if (S.arch) { scene.remove(S.arch.group); disposeOwned(S.arch.group); S.arch = null; }
   if (S.stage) { scene.remove(S.stage.group); disposeOwned(S.stage.group); S.stage = null; for (const g of ZOO.decor) g.visible = true; }
+  parade.clear(); confetti.fx.clear();
   Voice.stop();
 }
 // menu words are spoken only from recorded clips (none yet: see MENU_SAY in data.js)
@@ -385,7 +388,7 @@ function pingChip() { $('target').classList.remove('ping'); void $('target').off
 
 // ---------- pickups ----------
 function addPickup(p) { scene.add(p.obj); S.pickups.push(p); return p; }
-function removePickup(p) { scene.remove(p.obj); if (p.mat) p.mat.dispose(); if (p.glowMat) p.glowMat.dispose(); }
+function removePickup(p) { scene.remove(p.obj); if (p.mat) p.mat.dispose(); if (p.glowMat) p.glowMat.dispose(); if (p.kind === 'boost') p.obj.geometry.dispose(); }
 // one shared shadow for every bubble (was a new geometry + material per bubble, never freed)
 let SHADOW_GEO = null, SHADOW_MAT = null;
 function bubble(u, d, L, isTarget, color) {
@@ -397,7 +400,7 @@ function bubble(u, d, L, isTarget, color) {
   let glow = null, glowMat = null;
   if (isTarget) {
     // help halo, hidden until the child has made a mistake; drawn behind the bubble with normal blending
-    glowMat = new THREE.SpriteMaterial({ map: glowTex(), depthWrite: false, transparent: true, opacity: 0.9 });
+    glowMat = glowMaterial();
     glow = new THREE.Sprite(glowMat); glow.scale.set(7, 7, 1); glow.position.y = 3; glow.renderOrder = 1; glow.visible = false; g.add(glow);
   }
   if (!SHADOW_GEO) { SHADOW_GEO = new THREE.PlaneGeometry(3.4, 3.4); SHADOW_MAT = new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false }); }
@@ -486,13 +489,17 @@ function praise() {
 }
 // a big red ✕ for a wrong pick, in every mode (the voice still names what was picked)
 function showX() { $('praise').classList.remove('show'); const el = $('xmark'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+// a right pick: ring, flash and inked stars that travel along with the kart (calm mode: the ring only)
+function pickFx(at) { confetti.fx.right(at, T.heading(S.u), S.speed, calmOn()); if (kart.cheer) kart.cheer(); }
+function wrongFx(at) { S.wobble = calmOn() ? 0 : 0.6; if (!calmOn()) confetti.fx.puff(at, 4, 1.3, 0xc2c6d2, T.heading(S.u), S.speed * 0.8); }
 function hitPickup(p) {
   p.alive = false;
   const wp = p.obj.position.clone(); wp.y += 2.5;
   const C = cur();
   if (p.kind === 'target') {
     const n = S.collected++; S.missStreak = 0; S.recentWrong = false; kart.cheerT = 1.4;
-    Sound.collect(n); haptic('tick'); confetti.burst(wp, 22, 6, null, 0.45);
+    Sound.collect(n); haptic('tick'); pickFx(wp);
+    if (S.kind === 'letter') parade.right();
     if (isWord()) {
       // the letter flies into the word, which fills in; the bubbles ahead switch to the next letter
       flyToWord(wp, p.letter.ch); retarget(); chipShowsTarget(); pingChip();
@@ -523,7 +530,7 @@ function hitPickup(p) {
     else Voice.say([C.name, praise(), askNext(p)], { gap: 300 });
     p.pop = 0;
   } else if (p.kind === 'wrong') {
-    S.wrong++; S.wobble = 0.6; S.recentWrong = true; S.missStreak++; // wrong picks lead to help too, not only missed letters
+    S.wrong++; wrongFx(wp); parade.wrong(); S.recentWrong = true; S.missStreak++; // wrong picks lead to help too, not only missed letters
     if (p.pair) p.pair.handled = true; // its target will pass behind the kart: already counted as this mistake
     const T0 = p.pair && p.pair.letter ? p.pair.letter : C;
     addMissNow();
@@ -544,7 +551,7 @@ function hitPickup(p) {
     p.pop = 0;
   } else if (p.kind === 'apple') {
     const n = S.collected++;
-    Sound.collect(n); haptic('tick'); confetti.burst(wp, 20, 6, [0xff3b3b, 0xffd60a, 0x51cf66, 0xffffff], 0.45);
+    Sound.collect(n); haptic('tick'); pickFx(wp);
     flyToSlot(wp, `<span style="font-size:.8em">${TR.digits(n + 1)}</span>`, n, '#ff4d4d');
     const num = TR.numbers[n + 1] ? TR.numbers[n + 1].say : '';
     if (S.collected >= S.need) {
@@ -558,11 +565,11 @@ function hitPickup(p) {
     for (const q of S.pickups) if (q.kind === 'digit' && q !== p && q.alive) { q.alive = false; q.pop = 0; }
     if (p.right) {
       S.quiz = 'done'; kart.cheerT = 1.4;
-      Sound.collect(S.need); haptic('tick'); confetti.burst(wp, 26, 6, null, 0.45);
+      Sound.collect(S.need); haptic('tick'); pickFx(wp);
       setChip(C.digit, 'var(--org)'); pingChip();
       Voice.say([praise(), TR.lines.gate], { gap: 350 });
     } else {
-      S.wrong++; S.quizWrong++; S.wobble = 0.6;
+      S.wrong++; S.quizWrong++; wrongFx(wp);
       Sound.wrong(); haptic('bump'); showX();
       p.mat.color.setHex(0x9aa5b1);
       // name the digit that was picked, then ask again
@@ -570,12 +577,19 @@ function hitPickup(p) {
     }
     p.pop = 0;
   } else if (p.kind === 'coin') {
-    S.coins++; $('hstars').textContent = S.coins; Sound.star(); confetti.burst(wp, 6, 4, [0xffd60a, 0xfff3bf], 0.35);
+    S.coins++; $('hstars').textContent = S.coins; Sound.star(); if (!calmOn()) confetti.burst(wp, 6, 4, [0xffd60a, 0xfff3bf], 0.35);
     p.pop = 0;
   } else if (p.kind === 'boost') {
     S.boostT = 1.6; Sound.boost(); haptic('boost'); p.alive = true; p.used = true;
   }
 }
+// the animal parade: friends already met run along (not the one being earned, nor those riding in the kart),
+// then the starter friends; a weaker phone gets fewer
+const parade = new Parade({ scene, camera, S, Sound, Voice, get T() { return T; }, get fx() { return confetti.fx; }, max: () => [3, 2, 1][Q.level],
+  friends: () => {
+    const no = cur().animal, L = Store.data.look, met = shuffle(metAnimals().filter(id => id !== no && id !== L.pilot && id !== L.driver)), spare = [...STARTERS, 'sheep', 'horse'];
+    return [...new Set([...met, ...spare])].filter(id => id !== no && isAnimal(id));
+  } });
 // the next target bubble still ahead of the kart (skipping `not`)
 function nextTarget(not) {
   let best = null, bd = 1e9;
@@ -645,17 +659,20 @@ function flyToWord(worldPos, ch) {
   setTimeout(() => { f.remove(); drawWordHud(); $('wordhud').classList.remove('pop'); void $('wordhud').offsetWidth; $('wordhud').classList.add('pop'); }, 720);
 }
 function updatePickups(dt) {
-  const t = S.t;
+  const t = S.t; confetti.fx.boost = S.boostT > 0 && !calmOn();
   for (const p of S.pickups) {
     if (p.spr) {
       // bubbles far away are drawn bigger, so the letter is readable early enough to choose a side
       const du0 = T.delta(S.u, p.u);
+      p.obj.children[p.obj.children.length - 1].visible = du0 < 80;      // its shadow is a line of a pixel far away
       if (p.alive) p.base = clamp(4.6 + (du0 - 22) * 0.04, 4.6, 8);
       const bob = Math.sin(t * 3 + p.ph) * 0.35;
       p.spr.position.y = 3 + bob + (p.base - 4.6) * 0.3;
       if (p.glow) { p.glow.position.y = p.spr.position.y; const s = p.base * 1.55 + Math.sin(t * 6 + p.ph) * 0.4; p.glow.scale.set(s, s, 1); }
       if (p.alive) { const s = p.base + (p.kind === 'target' ? Math.sin(t * 5 + p.ph) * 0.2 : 0); p.spr.scale.set(s, s, 1); }
     } else if (p.kind === 'apple' || p.kind === 'coin') {
+      // far coins are a few pixels: no ink line, and further on not drawn (pays for the parade's draw calls)
+      if (p.kind === 'coin') { const du = T.delta(S.u, p.u); p.obj.visible = du < 115; if (p.obj.children[0]) p.obj.children[0].visible = du < 50; }
       p.obj.rotation.y += dt * 2.5; if (p.alive) p.obj.position.y = (p.kind === 'apple' ? 2 : 1.8) + Math.sin(t * 3 + p.ph) * 0.3;
     }
     if (p.pop != null) {
@@ -2197,7 +2214,7 @@ function frame(now) {
   if (kart.driverAnimal) kart.driverAnimal.update(S.t, mood, dt);
   if (S.arch) S.arch.sign.rotation.y = Math.sin(S.t * 2) * 0.12;
   ZOO.clouds.rotation.y += dt * 0.004;
-  confetti.update(dt);
+  parade.frame(dt); confetti.update(dt);
   renderer.render(scene, camera);
 }
 
@@ -2230,6 +2247,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { parade, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();
