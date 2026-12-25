@@ -108,6 +108,7 @@ const PLACE = {
 const ROUTE = {
   letter: ['meadow', 'river', 'forest', 'beach', 'castle'], mailbox: ['village', 'beach', 'river', 'fair', 'castle'], shapes: ['forest', 'river', 'meadow', 'castle'],
   number: ['fair', 'meadow', 'river', 'wheel'], add: ['river', 'village', 'forest', 'castle'], sub: ['beach', 'forest', 'river', 'wheel'], mul: ['forest', 'river', 'beach', 'fair', 'castle'],
+  bridge: ['river', 'forest', 'river', 'beach', 'castle'],
   zoo: ['forest', 'river', 'castle'], home: ['village', 'river', 'castle'], market: ['fair', 'river', 'wheel'], sea: ['river', 'beach', 'light'], sky: ['meadow', 'river', 'hot'], sound: ['river', 'fair', 'meadow', 'castle']
 };
 export const NODE = 106;                       // a level badge, in units
@@ -293,6 +294,7 @@ export const MAPICON = {
   number: I(apple()),
   add: I(P(plus, '#4cc96a') + F('M28.400 7.600V19.600H40.400V28.400H30L28.400 40.400H25V24z', '#2fa552', 0.55) + L('M21.500 10V20.500H10', '#d4fbc4', 3)),
   sub: I(P('M6 17H42V31H6z', '#ff9a3d') + F('M7.600 25H40.400V29.400H7.600z', '#e0741c') + L('M11 21.400H26', '#ffe2bd', 3)),
+  bridge: I(P('M3 25Q24 8 45 25V42H37Q36 29 24 29Q12 29 11 42H3z', '#e8ad6c') + L('M13 18V26M24 14.500V24M35 18V26', '#a86a3c', 3) + L('M4 21Q24 3 44 21', '#ff5c7a', 4)),
   mul: I(`<g transform="rotate(45 24 24)">${P(plus, '#8a5cf6') + F('M28.400 7.600V19.600H40.400V28.400H30L28.400 40.400H25V24z', '#6a3fd0', 0.6) + L('M21.500 10V20.500H10', '#dccfff', 3)}</g>`),
   houses: I(P('M31 6H38V18H31z', '#c98b62') + P('M9 22H39V43H9z', '#fff0d8') + F('M30 24H37.500V41.500H30z', '#ecd0b8') + P('M3 24L24 5L45 24Q24 29 3 24z', '#ff5c7a') + P('M19 43V33a5 5 0 0 1 10 0V43z', '#a86a3c', 2.8)),
   swap: I(P('M5 19Q8 6 23 6Q32 6 37 11L42 6V21H27L32 16Q28 13 23 13Q14 13 12 19z', '#5db8ff') + P('M43 29Q40 42 25 42Q16 42 11 37L6 42V27H21L16 32Q20 35 25 35Q34 35 36 29z', '#ff9a3d')),

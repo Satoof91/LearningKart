@@ -41,6 +41,19 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   const ap = await ev(() => { const L = window.__lk, out = {}; for (const l of ['ar', 'en']) { L.startLevel('number', 1, l); out[l + 1] = document.getElementById('introtext').textContent; L.startLevel('number', 2, l); out[l + 2] = document.getElementById('introtext').textContent; L.startLevel('number', 5, l); out[l + 5] = document.getElementById('introtext').textContent; } L.toMap('number'); return out; });
   check('one apple, two apples', ap.ar1 === 'اجمع تفاحة واحدة' && ap.ar2 === 'اجمع تفاحتين' && /تفاحات/.test(ap.ar5), JSON.stringify(ap));
 
+  // ---- build the bridge: every sum fits its gaps; a wrong answer costs a star, the right one brings the kart over ----
+  const br = await ev(async () => {
+    const L = window.__lk, B = L.bridge, bad = []; L.Store.data.full = true; L.Store.data.seen.push('guide:bridge'); const voice = L.Voice.enabled; L.Voice.enabled = false;
+    const f = B.frame, go = async n => { for (let i = 0; i < n * 20; i++) { f.call(B, 0.05); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }, R0 = B.g.renderer.render; B.frame = () => {};
+    B.g.renderer.render = () => {};
+    for (const l of ['ar', 'en']) for (let i = 0; i < 20; i++) { L.Store.data.unlockAll = true; L.startLevel('bridge', i, l); for (const R of B.lv.rounds) { const open = R.spans.reduce((n, p) => n + p.len - p.pre, 0); if (open !== (R.per ? R.ans * R.spans.length : R.ans) || !R.choices.includes(R.ans) || new Set(R.choices).size !== R.choices.length || R.choices.some(x => x < 1)) bad.push(R); } }
+    L.startLevel('bridge', 3, 'ar'); let first = true;
+    for (let k = 0; k < 400 && !B.done; k++) { await go(0.5); if (B.busy) continue; const n = first ? B.R.choices.find(x => x !== B.R.ans) : B.R.ans; first = false; document.querySelector(`#brans [data-n="${n}"]`).click(); }
+    await go(4); const out = { bad: bad.length, stars: L.Store.prog('bridge', 'ar')[3], end: !document.getElementById('bend').classList.contains('hidden') };
+    L.toMap(); out.closed = !B.on; delete B.frame; B.g.renderer.render = R0; L.Voice.enabled = voice; L.Store.data.unlockAll = false; L.Store.data.full = false; L.Store.data.bridge.fill(0); return out;
+  });
+  check('build the bridge: sums fit the gaps, one mistake gives two stars', br.bad === 0 && br.stars === 2 && br.end && br.closed, JSON.stringify(br));
+
   // ---- music ----
   await p.click('body', { force: true });
   const mus = await ev(() => { const S = window.__lk.Sound; S.init(); S.setMusic(true); S.startMusic(); const a = !!S._timer; S.setMusic(false); const b = !!S._timer; S.setMusic(true); const c = !!S._timer; S.stopMusic(); const d = !!S._timer; S.setMusic(window.__lk.Store.data.settings.music); return [a, b, c, d].join(); });

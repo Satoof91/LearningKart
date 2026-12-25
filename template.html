@@ -356,6 +356,23 @@ body.calm .mbox.got .bx,body.calm .lpal,body.calm .rvb .fly,body.calm #mg .mkart
 @keyframes popin{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.1);opacity:1}}
 #rvcheer{bottom:3vh}
 /* ---------- multiplication (src/mgames.js): one board, three pictures; [data-game] picks the look ---------- */
+/* build the bridge: the river is drawn by src/bridge.js, only the sum, the sign and the answers are HTML */
+#br{font-family:LKFont,"Trebuchet MS",sans-serif;--ans:clamp(56px,17.5vh,150px)}#br button{font-family:inherit}
+#breq{position:absolute;left:0;right:0;top:calc(var(--st) + max(38px,10vh));height:13vh;display:flex;justify-content:center;align-items:center;gap:clamp(5px,1.2vw,16px);z-index:2;pointer-events:none}
+#breq .n,#breq .q{font-weight:800;font-size:clamp(25px,8.8vh,78px);line-height:1.2;min-width:1.5em;text-align:center;border-radius:.3em .34em .28em .36em;padding:0 .22em .05em}
+#breq .n{color:var(--ink);background:linear-gradient(var(--cream) 84%,#ecdcc0 84%);border:3.5px solid var(--line);box-shadow:0 4px 0 var(--line)}
+#breq .q{color:var(--pink);background:rgba(255,250,240,.92);border:4px dashed #ff5c7a;box-shadow:0 0 0 3px var(--line)}
+#breq .q.done{border:3.5px solid var(--line);background:linear-gradient(#ffe27a 84%,#f0b93a 84%);color:var(--ink);box-shadow:0 5px 0 var(--line)}#breq .q.win{animation:pop .5s}
+#breq .op{font-weight:800;font-size:clamp(28px,9.6vh,84px);line-height:1;color:#ff8a1f;-webkit-text-stroke:.13em var(--line);paint-order:stroke fill}
+#brans{position:absolute;left:0;right:0;bottom:calc(2.6vh + var(--sb));display:flex;justify-content:center;gap:clamp(18px,5vw,80px);direction:ltr;transform:translateY(calc(var(--ans) + 12vh));transition:transform .35s cubic-bezier(.4,0,.3,1);pointer-events:none}
+#br.ask #brans{transform:none;pointer-events:auto}#br.four #brans{gap:clamp(10px,3.2vw,54px)}
+#brans button{min-width:calc(var(--ans)*1.2);height:var(--ans);border-radius:clamp(16px,4.4vh,36px) clamp(18px,5vh,42px) clamp(16px,4.6vh,38px) clamp(20px,5.2vh,44px);border:3.5px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 30%,rgba(140,76,24,.22) 30% 31.5%) 0 0/100% 100%,#ffd59a;box-shadow:0 6px 0 var(--line),inset 0 calc(var(--ans)*-.1) 0 #d9924e;color:var(--ink);font-weight:800;font-size:calc(var(--ans)*.62);line-height:1;padding:0 .2em .08em}
+#brans button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line),inset 0 calc(var(--ans)*-.1) 0 #d9924e}
+#brans button.no{opacity:.45;filter:saturate(.4)}#brans button.hint{background:#ffe27a;animation:pulse 1s infinite}
+#brhelp{bottom:calc(3.4vh + var(--sb));transition:bottom .35s}#br.ask #brhelp{bottom:calc(2.6vh + var(--sb) + var(--ans) + 2vh)}#brhelp.guide{animation:none;font-size:clamp(18px,5.4vh,42px)}#br.ask #brhelp.guide{font-size:clamp(14px,3.9vh,30px)}
+#brcheer{bottom:calc(9vh + var(--sb))}
+/* which kind of sum a bridge level asks */
+.node .opb{position:absolute;top:-6%;inset-inline-end:-10%;width:1.25em;height:1.25em;display:grid;place-items:center;font-weight:800;font-size:calc(var(--u)*25);line-height:1;color:#fff;background:#8a5cf6;border:2.5px solid #2a1a1e;border-radius:50%;z-index:2}
 #mg{font-family:LKFont,"Trebuchet MS",sans-serif;--et:calc(var(--st) + max(40px,10.8vh))}
 #mg button{font-family:inherit}
 #mgeq{position:absolute;left:0;right:0;top:var(--et);height:14vh;display:flex;justify-content:center;align-items:center;gap:clamp(5px,1.3vw,18px);z-index:2}
@@ -1080,6 +1097,16 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
   <button id="rvask" data-icon="speaker" data-aria="hear" aria-label="hear"></button>
   <div id="rvcheer" class="bcheer rib"></div>
   <div id="rvopts"></div>
+</div>
+
+<div id="br" class="screen hidden">
+  <button id="brback" class="cbtn blue round bback" data-icon="home" data-aria="map" aria-label="map"></button>
+  <div id="brprog" class="bprog"></div>
+  <button id="brguide" class="bhelp" data-icon="help" data-aria="help" aria-label="help"></button>
+  <div id="breq"></div>
+  <div id="brhelp" class="bsign"></div>
+  <div id="brcheer" class="bcheer rib"></div>
+  <div id="brans"></div>
 </div>
 
 <div id="mg" class="screen hidden">

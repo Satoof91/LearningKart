@@ -3,6 +3,7 @@ import { Preferences } from '@capacitor/preferences';
 import { isNative } from './platform.js';
 import { DEFAULT_LOOK, GARAGE, BUY_KINDS } from './garage.js';
 import { WORDS, EN_WORDS } from './data.js';
+import { BRIDGE_STARTS } from './bridgedata.js';
 
 const KEY = 'learningkart_v1';
 // a test build (LK_TEST_UNLOCK=1 in build.js) opens the whole game: full game + every level, on a new or an old save
@@ -37,6 +38,8 @@ const DEFAULT = () => ({
   houses: Array(10).fill(0), swap: Array(10).fill(0), choir: Array(10).fill(0), madd: Array(10).fill(0), train: Array(10).fill(0), baskets: Array(10).fill(0), shapes: Array(10).fill(0),
   // listening race «من ينادي؟»: stars per level, per language
   call: Array(10).fill(0), enCall: Array(10).fill(0),
+  // «build the bridge»: stars per level, per language
+  bridge: Array(20).fill(0), enBridge: Array(20).fill(0),
   // game modes the child has opened (a new mode shows a NEW tag until then)
   seen: [],
   settings: { sfx: true, music: true, voice: true, haptics: true, hint: true, tilt: false, flip: false, speed: 'normal', voiceName: '', voiceRate: 'normal', uiLang: 'ar', practiceMix: false, timer: 0, calm: false, bigText: false, captions: false }
@@ -56,6 +59,7 @@ function sanitize(d) {
   out.sub = arr(d.sub, 10, 3); out.enSub = arr(d.enSub, 10, 3);
   out.mul = arr(d.mul, 20, 3); out.enMul = arr(d.enMul, 20, 3);
   out.call = arr(d.call, 10, 3); out.enCall = arr(d.enCall, 10, 3);
+  out.bridge = arr(d.bridge, 20, 3); out.enBridge = arr(d.enBridge, 20, 3);
   out.mulMiss = {};
   if (d.mulMiss && typeof d.mulMiss === 'object') for (const k of Object.keys(d.mulMiss).slice(0, 120)) if (/^\d{1,2}x\d{1,2}$/.test(k)) { const n = int(d.mulMiss[k], 0, 999, 0); if (n > 0) out.mulMiss[k] = n; }
   for (const k of VOWEL_KEYS) out[k] = arr(d[k], 10, 3);
@@ -88,7 +92,7 @@ function keepInUse(d) {
   for (const k of BUY_KINDS) { const it = GARAGE[k].find(x => x.id === use[k]); if (it && it.cost && !d.owned[k].includes(it.id)) d.owned[k].push(it.id); }
 }
 const sum = a => a.reduce((x, y) => x + y, 0);
-const learnStarsOf = d => sum(d.rev || []) + sum(d.enRev || []) + sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox) + sum(d.add) + sum(d.enAdd) + sum(d.sub) + sum(d.enSub) + sum(d.mul) + sum(d.enMul) + sum(d.call || []) + sum(d.enCall || []) + VOWEL_KEYS.reduce((n, k) => n + sum(d[k] || []), 0);
+const learnStarsOf = d => sum(d.bridge || []) + sum(d.enBridge || []) + sum(d.rev || []) + sum(d.enRev || []) + sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox) + sum(d.add) + sum(d.enAdd) + sum(d.sub) + sum(d.enSub) + sum(d.mul) + sum(d.enMul) + sum(d.call || []) + sum(d.enCall || []) + VOWEL_KEYS.reduce((n, k) => n + sum(d[k] || []), 0);
 export const Store = {
   data: DEFAULT(),
   async load() {
@@ -123,6 +127,7 @@ export const Store = {
     if (kind === 'add') return lang === 'en' ? d.enAdd : d.add;
     if (kind === 'sub') return lang === 'en' ? d.enSub : d.sub;
     if (kind === 'mul') return lang === 'en' ? d.enMul : d.mul;
+    if (kind === 'bridge') return lang === 'en' ? d.enBridge : d.bridge;
     if (kind === 'call') return lang === 'en' ? d.enCall : d.call;
     if (VOWEL_KEYS.includes(kind)) return d[kind]; // each vowel game belongs to one language
     return lang === 'en' ? (kind === 'letter' ? d.enLetters : d.enNumbers) : (kind === 'letter' ? d.letters : d.numbers);
@@ -143,6 +148,7 @@ export const Store = {
     if (this.data.unlockAll) return true;
     // a harakat level opens once its plain letter is learned (and the harakat level before it is done)
     if (kind === 'haraka') return arr[i] > 0 || (this.data.letters[i] > 0 && (i === 0 || arr[i - 1] > 0));
+    if (kind === 'bridge' && BRIDGE_STARTS.includes(i)) return true;   // counting, +, −, ×, ÷: each can be started
     return i === 0 || arr[i - 1] > 0 || arr[i] > 0;
   },
   complete(kind, i, stars, lang = 'ar') {

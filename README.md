@@ -32,6 +32,9 @@ Built with Three.js and packaged for **Android** and **iOS** with [Capacitor 8](
 ### Word mode (map tabs **كلمات** and **Words**)
 Hear the word, collect its letters in order, hear it blended: «دُ، دُ، دُبّ» / "F, O, X. Fox!". The word fills in at the top (Arabic stays joined). A word opens once all its letters are learned. Words: دب أسد قرد صقر جمل نمر نسر فيل · HEN DOG PIG CAT FOX OX YAK.
 
+### Build the bridge (Numbers world, «ابنِ الجسر»)
+The road is broken over a river: the child taps how many planks are missing, they fly into the gaps, and the kart drives over them to a waiting animal. A wrong answer shows itself: too few planks and the kart stops at the hole, too many and the rest falls into the water. One picture for counting, +, −, × and ÷ in 20 levels (`src/bridgedata.js`, scene in `src/bridge.js`); the first level of each operation is always open. Division and «how many are missing» have no recorded question yet: the numbers are said and the sentence is on the sign.
+
 ### Garage (🛠️ on the title screen and the map)
 Kart body, colour, hat, the **character** at the wheel (a boy or a girl with a skin tone, or any animal of the game, all free) and an **animal co-pilot** (any animal friend the child has met). Items are bought with the **stars collected on the road**: the same count the map header, the race and the garage show. Buying spends the stars and the item stays owned (no real money, no ads); free items are always owned. A level whose stars reach a new item shows "🎁 Enough stars for a garage prize!". Items and prices are in `src/garage.js`.
 
