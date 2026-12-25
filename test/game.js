@@ -262,7 +262,7 @@ console.log = (...a) => { if (a.some(x => typeof x === 'string' && /WRONG$/.test
     await p.evaluate(() => document.getElementById('bend').classList.add('hidden'));
   }
   const mchips = await p.evaluate(() => { const L = window.__lk; L.toMap('mul'); return { chips: [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(','), nodes: document.querySelectorAll('#world .node').length }; });
-  console.log('mul road', JSON.stringify(mchips), mchips.chips.split(',').length === 4 && mchips.nodes === 20 ? 'OK' : 'MUL ROAD WRONG');
+  console.log('mul road', JSON.stringify(mchips), mchips.chips.split(',').length === 5 && mchips.nodes === 20 ? 'OK' : 'MUL ROAD WRONG');
   // multiplication practice: 🎯 on the road, the table of seven: ten questions, no level stars, no «next» on the end card
   await p.evaluate(() => { window.__said.length = 0; document.getElementById('mprac').click(); });
   await wait(400); await p.screenshot({ path: `${OUT}/53-mul-practice-pick.png` });
