@@ -9,6 +9,7 @@ import { initVowelGames, startVowel, vowelState, vowelAnswer, introState } from 
 import { STREET, ORCHARD, bgUrl } from './boardbg.js';
 import { mailLevel, mailPlayable } from './mailbox.js';
 import { mathLevel, mathLevels } from './addition.js';
+import { CallRace, callLevels, CALL_ROUNDS, EAR, BUSH } from './calls.js';
 import { UI } from './i18n.js';
 // current language track (Arabic or English): letters, numbers, spoken lines, praise, digits
 let TR = TRACKS.ar;
@@ -245,7 +246,8 @@ function disposeOwned(obj) {
 }
 
 // ---------- level setup ----------
-const cur = () => (S.kind === 'review' ? TR.letters[0] : S.kind === 'letter' || S.kind === 'haraka' || S.kind === 'mailbox' ? TR.letters[S.index] : S.kind === 'word' ? TR.words[S.index] : TR.numbers[S.index]);
+const isCall = () => S.kind === 'call';
+const cur = () => (isCall() ? callLevels(TR.lang)[S.index] : S.kind === 'review' ? TR.letters[0] : S.kind === 'letter' || S.kind === 'haraka' || S.kind === 'mailbox' ? TR.letters[S.index] : S.kind === 'word' ? TR.words[S.index] : TR.numbers[S.index]);
 // harakat mode: 6 syllables of one letter (fatha, kasra, damma, then the three again in a shuffled order)
 const isHaraka = () => S.kind === 'haraka';
 const sylAt = (k = 0) => SYLLABLES[S.index][S.seq[Math.min(S.seq.length - 1, S.collected + k)]];
@@ -256,7 +258,7 @@ const sylImgs = i => `<span class="sylrow">${SYLLABLES[i].map(x => `<img class="
 const findLine = x => (x && x.mark ? HLINES.find(x) : TR.lines.find(x));
 // marks are coloured while the child learns them (first 3) and again after a mistake; white in recall
 const markColorFor = x => (x && x.mark && (!S.recall || S.missStreak > 0 || S.recentWrong) ? x.color : null);
-function addMissNow() { if (isHaraka()) Store.addHMiss(S.index); else Store.addMiss(missIdx(), TR.lang); }
+function addMissNow() { if (isCall()) return; /* a sound mixed up is not a letter mixed up */ if (isHaraka()) Store.addHMiss(S.index); else Store.addMiss(missIdx(), TR.lang); }
 // word mode: the word is built letter by letter; these give the letter objects it is made of
 const isWord = () => S.kind === 'word';
 const letterOf = ch => TR.letters.find(x => x.ch === ch);
@@ -280,7 +282,7 @@ function clearLevel() { if (S.tut) { S.tut = null; $('hud').classList.remove('tu
   S.pickups = [];
   if (S.arch) { scene.remove(S.arch.group); disposeOwned(S.arch.group); S.arch = null; }
   if (S.stage) { scene.remove(S.stage.group); disposeOwned(S.stage.group); S.stage = null; for (const g of ZOO.decor) g.visible = true; }
-  parade.clear(); confetti.fx.clear();
+  parade.clear(); race.clear(); confetti.fx.clear();
   Voice.stop();
 }
 // menu words are spoken only from recorded clips (none yet: see MENU_SAY in data.js)
@@ -324,7 +326,7 @@ function startLevel(kind, index, lang) {
   const C = cur();
   populateZoo(kind === 'letter' ? index : -1);
   S.u = GATE_U + 32; S.d = 0; S.vd = 0; S.speed = 0; S.boostT = 0; S.camH = T.heading(S.u);
-  S.collected = 0; S.wrong = 0; S.coins = 0; S.spawned = 0; S.need = kind === 'letter' ? 5 : kind === 'word' ? C.parts.length : kind === 'haraka' ? 6 : C.n;
+  S.collected = 0; S.wrong = 0; S.coins = 0; S.spawned = 0; S.need = kind === 'letter' ? 5 : kind === 'word' ? C.parts.length : kind === 'haraka' ? 6 : kind === 'call' ? CALL_ROUNDS : C.n;
   S.seq = [0, 1, 2].concat([0, 1, 2].sort(() => Math.random() - 0.5));
   S.nextU = S.u + 85; S.missStreak = 0; S.countQ = null;
   S.misses = 0; S.assisted = 0; S.recentWrong = false; S.recall = false; S.lastPraise = -1;
@@ -332,8 +334,8 @@ function startLevel(kind, index, lang) {
   S.quiz = null; S.quizWrong = 0; S.quizRows = 0;
   S.lvl = (S.lvl || 0) + 1;
   // HUD
-  const glyph = kind === 'letter' ? C.ch : kind === 'word' ? C.word : kind === 'haraka' ? sylRow(index) : C.digit;
-  if (kind === 'haraka') chipShowsTarget();
+  const glyph = kind === 'call' ? '' : kind === 'letter' ? C.ch : kind === 'word' ? C.word : kind === 'haraka' ? sylRow(index) : C.digit;
+  if (kind === 'haraka' || kind === 'call') chipShowsTarget();
   else setChip(kind === 'word' ? letterOf(C.parts[0]).ch : glyph, kind === 'number' ? 'var(--org)' : 'var(--pink)');
   const slots = $('slots'); slots.innerHTML = '';
   for (let i = 0; i < S.need; i++) { const d = document.createElement('div'); d.className = 'slot' + (kind === 'number' ? ' apple' : ''); slots.appendChild(d); }
@@ -345,20 +347,22 @@ function startLevel(kind, index, lang) {
   showScreen('hud');
   $('celebrate').classList.add('hidden'); $('pause').classList.add('hidden');
   // intro card
-  if (kind === 'haraka') $('introglyph').innerHTML = sylImgs(index); else $('introglyph').textContent = kind === 'letter' && C.card ? C.card : glyph;
+  if (kind === 'haraka') $('introglyph').innerHTML = sylImgs(index); else if (kind === 'call') $('introglyph').innerHTML = EAR; else $('introglyph').textContent = kind === 'letter' && C.card ? C.card : glyph;
   $('introglyph').style.color = kind === 'number' ? 'var(--org)' : 'var(--pink)';
-  $('introtext').textContent = kind === 'letter' ? ui().collect(C) : kind === 'word' ? ui().buildWord(C) : kind === 'haraka' ? ui().harakaCollect(C) : (C.n ? ui().apples(glyph, C.n) : ui().zero);
+  $('introtext').textContent = kind === 'call' ? ui().modes.call : kind === 'letter' ? ui().collect(C) : kind === 'word' ? ui().buildWord(C) : kind === 'haraka' ? ui().harakaCollect(C) : (C.n ? ui().apples(glyph, C.n) : ui().zero);
   $('introtext').dir = ui().dir;
   // show the animal from the start: letter -> sound -> animal is the memory hook
   const img = $('introimg');
-  if (kind !== 'number') { img.src = thumb(C.animal); img.classList.remove('hidden'); } else img.classList.add('hidden');
+  if (kind !== 'number') { img.src = kind === 'call' ? BUSH : thumb(C.animal); img.classList.remove('hidden'); } else img.classList.add('hidden');
   $('intro').classList.remove('hidden', 'out');
   S.mode = 'intro'; S.modeT = 0; S.introDone = false;
   Sound.whoosh();
+  if (kind === 'call') race.start(C);
   sayIntro();
   syncKart(0);
 }
 function sayIntro() {
+  if (isCall()) { S.introDone = true; return; } // nothing to say: the ear and the bush show what to do
   const C = cur(), lvl = S.lvl;
   // letter intro: the sound once with its animal («جَ، جَمَل») and the name once, inside the call to play;
   // the race itself repeats the name and the chant, so the card does not say the letter three times
@@ -379,6 +383,7 @@ function setChip(text, bg) {
 }
 function chipShowsTarget() {
   const C = cur();
+  if (isCall()) { $('tglyph').innerHTML = EAR; $('tglyph').style.background = 'var(--purple)'; return; }
   if (S.kind === 'word') return setChip(nextLetter().ch, 'var(--pink)');
   if (isHaraka()) { const x = sylAt(0); return S.recall ? setChip('؟', 'var(--purple)') : setChip(x.ch, x.color); }
   if (S.kind !== 'letter') return setChip(C.digit, 'var(--org)');
@@ -395,7 +400,7 @@ function bubble(u, d, L, isTarget, color) {
   const g = new THREE.Group();
   const pos = T.pos(u, d); g.position.copy(pos);
   const mc = markColorFor(L);
-  const mat = new THREE.SpriteMaterial({ map: bubbleTexture(L.ch, color, mc) });
+  const mat = new THREE.SpriteMaterial({ map: L.map || bubbleTexture(L.ch, color, mc) });
   const spr = new THREE.Sprite(mat); spr.scale.set(4.6, 4.6, 1); spr.position.y = 3; spr.renderOrder = 2; g.add(spr);
   let glow = null, glowMat = null;
   if (isTarget) {
@@ -496,6 +501,7 @@ function hitPickup(p) {
   p.alive = false;
   const wp = p.obj.position.clone(); wp.y += 2.5;
   const C = cur();
+  if (isCall() && p.letter) return race.hit(p, wp);
   if (p.kind === 'target') {
     const n = S.collected++; S.missStreak = 0; S.recentWrong = false; kart.cheerT = 1.4;
     Sound.collect(n); haptic('tick'); pickFx(wp);
@@ -585,11 +591,18 @@ function hitPickup(p) {
 }
 // the animal parade: friends already met run along (not the one being earned, nor those riding in the kart),
 // then the starter friends; a weaker phone gets fewer
-const parade = new Parade({ scene, camera, S, Sound, Voice, get T() { return T; }, get fx() { return confetti.fx; }, max: () => [3, 2, 1][Q.level],
+const parade = new Parade({ bushes: () => race.bushes, scene, camera, S, Sound, Voice, get T() { return T; }, get fx() { return confetti.fx; }, max: () => [3, 2, 1][Q.level],
   friends: () => {
     const no = cur().animal, L = Store.data.look, met = shuffle(metAnimals().filter(id => id !== no && id !== L.pilot && id !== L.driver)), spare = [...STARTERS, 'sheep', 'horse'];
     return [...new Set([...met, ...spare])].filter(id => id !== no && isAnimal(id));
   } });
+// the listening race «من ينادي؟» (src/calls.js): its rules live there; these are the game's own effects it uses
+const race = new CallRace({ S, scene, Sound, Voice, parade, thumb: id => thumb(id), bubble, addPickup, spawnCoin, assist: p => assistPair(p), get T() { return T; }, get fx() { return confetti.fx; }, get confetti() { return confetti; },
+  calm: calmOn, hintOn: () => set().hint, track: () => TR, praise, seen: () => Store.data.seen.includes('guide:call'), guideDone: () => guideDone('call'), hand: id => handTo(id && $(id)),
+  side: d => { if (S.tut) return; const on = S.mode === 'drive' && !Tilt.enabled; $('hud').classList.toggle('tut-l', on && d > 0); $('hud').classList.toggle('tut-r', on && d < 0); },
+  room: p => S.slotHabs.reduce((m, h) => (h ? Math.min(m, h.group.position.distanceTo(p)) : m), 99),
+  right: (at, n, html) => { kart.cheerT = 1.4; Sound.collect(n); haptic('tick'); pickFx(at); flyToSlot(at, html, n, '#fff3cf'); pingChip(); },
+  wrong: (p, at) => { wrongFx(at); parade.wrong(); Sound.wrong(); haptic('bump'); showX(); p.mat.color.setHex(0x9aa5b1); } });
 // the next target bubble still ahead of the kart (skipping `not`)
 function nextTarget(not) {
   let best = null, bd = 1e9;
@@ -665,7 +678,7 @@ function updatePickups(dt) {
       // bubbles far away are drawn bigger, so the letter is readable early enough to choose a side
       const du0 = T.delta(S.u, p.u);
       p.obj.children[p.obj.children.length - 1].visible = du0 < 80;      // its shadow is a line of a pixel far away
-      if (p.alive) p.base = clamp(4.6 + (du0 - 22) * 0.04, 4.6, 8);
+      if (p.alive) { const n = p.near || 4.6; p.base = clamp(n + (du0 - 22) * 0.04, n, p.far || 8); if (p.born < 0.4) { p.born += dt; const k = Math.min(1, p.born / 0.4) - 1; p.base *= Math.max(0.02, 1 + 2.4 * k * k * k + 1.4 * k * k); } }
       const bob = Math.sin(t * 3 + p.ph) * 0.35;
       p.spr.position.y = 3 + bob + (p.base - 4.6) * 0.3;
       if (p.glow) { p.glow.position.y = p.spr.position.y; const s = p.base * 1.55 + Math.sin(t * 6 + p.ph) * 0.4; p.glow.scale.set(s, s, 1); }
@@ -768,8 +781,9 @@ function spawnGate() {
   // remove anything still waiting ahead
   for (const p of S.pickups) if (T.delta(S.u, p.u) > 6 && p.kind !== 'coin') { p.dead = true; }
   S.archU = T.wrapU(S.u + (S.need === 0 ? 75 : 105));
-  const arch = S.kind === 'word' ? makeArch(C.word, '') : isHaraka() ? makeArch(sylRow(S.index), '') : makeArch(S.kind === 'letter' ? C.ch : C.digit, C.word);
+  const arch = isCall() ? makeArch('', '') : S.kind === 'word' ? makeArch(C.word, '') : isHaraka() ? makeArch(sylRow(S.index), '') : makeArch(S.kind === 'letter' ? C.ch : C.digit, C.word);
   arch.group.position.copy(T.pos(S.archU, 0)); arch.group.rotation.y = T.heading(S.archU);
+  if (isCall()) { arch.sign.material.map.dispose(); arch.sign.material.map = race.signTexture(); arch.sign.position.set(0, FENCE - 3.3, -0.8); arch.sign.scale.setScalar(1.25); parade.leave(C.animal); } // the star animal waits on the stage
   scene.add(arch.group); S.arch = arch;
   Sound.gateOpen();
   // coins leading to the gate
@@ -790,7 +804,7 @@ function buildStage() {
   for (const g of ZOO.decor) g.visible = g.userData.at.distanceTo(best.c) > 34;
   for (const h of S.slotHabs) if (h) h.group.visible = h.group.position.distanceTo(best.c) > 34;
   const ids = S.kind !== 'number' ? [C.animal] : [];
-  const hab = makeHabitat(C.biome, ids, S.kind === 'word' ? { big: C.word, word: '' } : isHaraka() ? { big: sylRow(S.index), word: '' } : { big: S.kind === 'letter' ? C.ch : C.digit, word: C.word }, { radius: 12, animalScale: 1.35, seed: 99 + S.index, signBack: true });
+  const hab = makeHabitat(C.biome, ids, S.kind === 'word' ? { big: C.word, word: '' } : isHaraka() ? { big: sylRow(S.index), word: '' } : { big: isCall() ? C.ch || C.word : S.kind === 'letter' ? C.ch : C.digit, word: isCall() && !C.ch ? '' : C.word }, { radius: 12, animalScale: 1.35, seed: 99 + S.index, signBack: true });
   hab.group.position.copy(best.c); hab.group.rotation.y = Math.atan2(road.x - best.c.x, road.z - best.c.z);
   hab.items = hab.animals.map(a => ({ root: a.root, baseScale: a.baseScale, animal: a }));
   if (S.kind === 'number') {
@@ -807,7 +821,8 @@ function drawCard() {
   const C = cur(), cv = $('wordcv'), g = cv.getContext('2d');
   g.clearRect(0, 0, cv.width, cv.height);
   const cx = cv.width / 2;
-  if (isHaraka()) {
+  if (isCall()) race.card(cv);
+  else if (isHaraka()) {
     // three circles, one per mark, with the mark's name under each (right to left: fatha first)
     SYLLABLES[S.index].forEach((x, k) => {
       const X = cx + (1 - k) * 200;
@@ -861,7 +876,7 @@ function celebrate() {
   const cs = $('cstars'); cs.innerHTML = '';
   for (let i = 0; i < 3; i++) { cs.insertAdjacentHTML('beforeend', ICON.star); }
   starPops(cs, stars, 500);
-  $('friend').textContent = S.kind === 'word' ? ui().wordDone : isHaraka() ? ui().harakaDone : first && S.kind === 'letter' ? ui().friend : '';
+  $('friend').textContent = isCall() ? ui().callDone : S.kind === 'word' ? ui().wordDone : isHaraka() ? ui().harakaDone : first && S.kind === 'letter' ? ui().friend : '';
   if (gifts.length) { giftFlag(true); setTimeout(() => sayMenu('gift', { interrupt: false }), 1500); $('friend').textContent += `  🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}`; }
   $('friend').dir = ui().dir;
   $('celebrate').classList.remove('hidden');
@@ -873,6 +888,7 @@ function celebrate() {
 }
 function sayCelebration(first) {
   const C = cur();
+  if (isCall()) { const my = S.stageT = (S.stageT || 0) + 1; setTimeout(() => { if (S.stageT === my && S.mode === 'celebrate') race.tell(praise()); }, 1300); return; } // after the fanfare
   if (isHaraka()) {
     Voice.say([HLINES.chant(S.index), praise()], { gap: 500 });
   } else if (S.kind === 'word') {
@@ -936,7 +952,7 @@ canvas.addEventListener('pointerdown', e => {
     if (callId && Sound.hasCall(callId)) {
       const tapT = S.stageT = (S.stageT || 0) + 1;
       Voice.stop();
-      Sound.animalCall(callId).then(d => setTimeout(() => { if (S.stageT === tapT && S.mode === 'celebrate') Voice.say(line); }, Math.min(d, 1.8) * 1000 + 120));
+      Sound.animalCall(callId).then(d => setTimeout(() => { if (S.stageT === tapT && S.mode === 'celebrate') Voice.say(line); }, d * 1000 + 120));
     } else { Sound.pop(); Voice.say(line); }
     confetti.burst(hits[0].point, 16, 7);
   }
@@ -998,7 +1014,7 @@ let mapTab = 'letter', wordPack = 'zoo';
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
 // worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
 const WORLDS = ['letter', 'word', 'number'];
-const worldOf = kind => (kind === 'review' || kind === 'haraka' || kind === 'mailbox' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' ? 'number' : kind);
+const worldOf = kind => (kind === 'review' || kind === 'haraka' || kind === 'mailbox' || kind === 'call' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' ? 'number' : kind);
 // the 2D board screens (no 3D drawn behind them): mailbox, math, and the vowel games
 const BOARD_SCREENS = ['mail', 'add', 'vg', 'mg', 'rv'];
 // board modes with a fixed road of numbered levels
@@ -1008,11 +1024,11 @@ const isMath = kind => kind === 'add' || kind === 'sub';
 const lastMode = { letter: 'letter', number: 'number' }, lastSound = {};
 // modes added after the first release: a NEW tag (hub card) and a dot (chip) until the child opens them once.
 // Only for children who already played: on a first start everything is new anyway.
-const NEW_MODES = ['mailbox', 'add', 'sub', 'mul', ...VOWEL_KINDS];
+const NEW_MODES = ['call', 'mailbox', 'add', 'sub', 'mul', ...VOWEL_KINDS];
 const isNewMode = m => NEW_MODES.includes(m) && !Store.data.seen.includes(m) && Store.learnStars() > 0;
 function worldModes(world, lang) {
   // the vowel games: English short vowels; Arabic madd (the caterpillar and train use the stretched clips, behind MADD_ENABLED)
-  if (world === 'letter') return lang === 'en' ? ['letter', 'mailbox', 'houses', 'swap', 'choir'] : ['letter', ...(HARAKA_ENABLED ? ['haraka'] : []), 'mailbox', 'shapes', ...(MADD_ENABLED ? ['madd', 'train'] : []), 'baskets'];
+  if (world === 'letter') return lang === 'en' ? ['letter', 'mailbox', 'call', 'houses', 'swap', 'choir'] : ['letter', ...(HARAKA_ENABLED ? ['haraka'] : []), 'mailbox', 'call', 'shapes', ...(MADD_ENABLED ? ['madd', 'train'] : []), 'baskets'];
   if (world === 'number') return ['number', 'add', 'sub', ...(MUL_ENABLED ? ['mul'] : [])];
   return ['word'];
 }
@@ -1142,7 +1158,7 @@ function thumb(id) {
 function renderMap() {
   $('totstars').textContent = Store.learnStars();
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
-  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'mul' ? MUL_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
+  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'call' ? callLevels(tLang) : tKind === 'mul' ? MUL_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
   $('mprac').classList.toggle('hidden', tKind !== 'mul'); $('mprac').innerHTML = `🎯 ${ui().practice}` + (Purchase.isFull() ? '' : ' <b>★</b>');
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
@@ -1163,7 +1179,7 @@ function renderMap() {
     const group = world === 'letter' ? soundGroup(tLang) : [], inGroup = group.includes(tKind), pre = tLang === 'en' ? 'en' : '';
     if (inGroup) chip('↩', ui().worlds.letter, false, () => { lastMode.letter = 'letter'; mapTab = pre + 'letter'; renderMap(); });
     for (const m of worldModes(world, tLang).filter(m => group.includes(m) === inGroup)) {
-    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : m === 'add' ? '➕' : m === 'sub' ? '➖' : MODE_ICON[m] || '🍎';
+    const icon = m === 'letter' ? track.letters[0].ch : m === 'haraka' ? 'بَ' : m === 'mailbox' ? '📮' : m === 'call' ? EAR : m === 'add' ? '➕' : m === 'sub' ? '➖' : MODE_ICON[m] || '🍎';
     chip(icon, ui().modes[m], m === tKind, () => { lastMode[world] = m; mapTab = (tLang === 'en' ? 'en' : '') + m; renderMap(); }, m === 'letter' || m === 'haraka', isNewMode(m));
     }
     if (group.length && !inGroup) { const m0 = group.includes(lastSound[tLang]) ? lastSound[tLang] : group[0]; chip('🎵', ui().soundGames, false, () => { lastMode.letter = m0; mapTab = pre + m0; renderMap(); }, false, group.some(isNewMode)).dataset.group = 'sound'; }
@@ -1225,7 +1241,7 @@ function renderMap() {
     const paid = !Purchase.canPlay(tKind, i);
     const done = arr[i] > 0 && !paid;
     // math levels show their number: each level asks different sums, so a sample sum on the circle looked wrong (owner)
-    const glyph = isNumbered(tKind) ? track.digits(i + 1) : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
+    const glyph = isNumbered(tKind) || tKind === 'call' ? track.digits(i + 1) : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
     el.className = 'node ' + (done ? 'done' : unlocked && !paid ? 'current' : 'locked') + (paid ? ' paid' : '');
     if (tKind === 'word' || tKind === 'haraka') el.classList.add('wordnode');
     el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
@@ -1734,6 +1750,10 @@ function dressKart(look) {
     try {
       const a = makeAnimal(look.pilot);
       a.root.scale.multiplyScalar(1.85 / Math.max(0.5, a.height)); a.root.rotation.y = 0;
+      // wide ears, a fan or a long nose must not push into the driver's helmet: a little smaller, then out to the side and back
+      let q = new THREE.Box3().setFromObject(a.root); a.root.scale.multiplyScalar(clamp(1.7 / (q.max.x - q.min.x), 0.74, 1)); q = new THREE.Box3().setFromObject(a.root);
+      a.root.position.x += clamp(-0.6 - q.min.x, 0, 0.28); a.root.position.z -= clamp(q.max.z - 0.5, 0, 0.22);
+      a.root.rotation.y = q.max.x - q.min.x > 1.5 ? 0.22 : 0; // and turned a little outwards
       k.pilot.add(a.root); k.pilotAnimal = a;
     } catch (e) { /* unknown animal: ride alone */ }
   }
@@ -1871,6 +1891,7 @@ $('play').addEventListener('click', async () => {
 // ---------- HUD buttons ----------
 $('target').addEventListener('pointerdown', e => {
   e.stopPropagation(); const C = cur();
+  if (isCall()) { race.again(); return pingChip(); }
   // letter race: the letter's name only (the owner: no animal word during the race; intro and celebration keep it)
   Voice.say(S.kind === 'letter' ? C.name : S.kind === 'word' ? [C.say, nextLetter().name] : isHaraka() ? HLINES.spell(sylAt(0)) : C.say);
   if (isHaraka() && S.recall && !S.chipBusy) { const x = sylAt(0); setChip(x.ch, x.color); clearTimeout(S.chipT); S.chipT = setTimeout(() => { if (S.mode === 'drive') chipShowsTarget(); }, 2200); }
@@ -1883,11 +1904,11 @@ $('presume').addEventListener('click', () => { Sound.click(); setPaused(false); 
 $('prestart').addEventListener('click', () => { Sound.click(); S.paused = false; $('pause').classList.add('hidden'); Sound.resume(); startLevel(S.kind, S.index); });
 $('pmap').addEventListener('click', () => { Sound.click(); S.paused = false; Sound.resume(); toMap(); });
 $('chome').addEventListener('click', () => { Sound.click(); toMap(); });
-$('chear').addEventListener('click', () => { Sound.click(); S.happyT = 2.5; const C = cur(); Voice.say(S.kind === 'letter' ? [C.name, TR.lines.sound(C)] : S.kind === 'word' ? [TR.lines.wordBlend(C)] : isHaraka() ? [HLINES.chant(S.index)] : [C.say]); });
+$('chear').addEventListener('click', () => { Sound.click(); S.happyT = 2.5; if (isCall()) return race.tell(); const C = cur(); Voice.say(S.kind === 'letter' ? [C.name, TR.lines.sound(C)] : S.kind === 'word' ? [TR.lines.wordBlend(C)] : isHaraka() ? [HLINES.chant(S.index)] : [C.say]); });
 $('cagain').addEventListener('click', () => { Sound.click(); startLevel(S.kind, S.index); });
 $('cnext').addEventListener('click', () => {
   Sound.click();
-  const list = S.kind === 'letter' || isHaraka() ? TR.letters : S.kind === 'word' ? TR.words : TR.numbers;
+  const list = isCall() ? callLevels(TR.lang) : S.kind === 'letter' || isHaraka() ? TR.letters : S.kind === 'word' ? TR.words : TR.numbers;
   // a harakat level only opens after its plain letter: otherwise back to the map
   if (isHaraka() && !Store.unlocked('haraka', S.index + 1)) return toMap();
   if (S.index + 1 < list.length) startLevel(S.kind, S.index + 1); else toMap();
@@ -1897,6 +1918,7 @@ function setPaused(p) {
   if (p === S.paused) return;
   S.paused = p;
   $('pause').classList.toggle('hidden', !p);
+  if (isCall()) { if (p) race.pause(); else race.resume(); }
   if (p) { Voice.stop(); releaseTouch(); Sound.engineHum(0, false); }
   else {
     Sound.resume(); if (Tilt.enabled) Tilt.calibrate(); last = performance.now();
@@ -1979,7 +2001,7 @@ $('agbtn').addEventListener('click', () => { $('askgu').classList.add('hidden');
 function openPaywall(fromSettings) {
   const u = ui(), full = Purchase.isFull();
   $('pwtitle').textContent = full ? u.pwOwned : u.pwTitle;
-  const mailPaid = ['ar', 'en'].reduce((n, l) => n + TRACKS[l].letters.filter((_, i) => i >= FREE_WORDS && mailPlayable(l, i)).length + mathLevels('add').length + mathLevels('sub').length - 2 * FREE_WORDS, 0)
+  const mailPaid = ['ar', 'en'].reduce((n, l) => n + TRACKS[l].letters.filter((_, i) => i >= FREE_WORDS && mailPlayable(l, i)).length + mathLevels('add').length + mathLevels('sub').length + callLevels(l).length - 3 * FREE_WORDS, 0)
     + VOWEL_KINDS.filter(k => MADD_ENABLED || (k !== 'madd' && k !== 'train')).length * (VOWEL_LEVELS - FREE_WORDS) + (MUL_ENABLED ? 2 * (MUL_LEVELS.length - FREE_WORDS) : 0);
   $('pwbody').textContent = u.pwBody(TRACKS.ar.words.length + TRACKS.en.words.length - 2 * FREE_WORDS, HARAKA_ENABLED ? TRACKS.ar.letters.length - FREE_WORDS : 0, mailPaid);
   $('pwfree').textContent = u.pwFree; $('pwparents').textContent = '🔒 ' + u.pwParents;
@@ -2152,7 +2174,7 @@ function frame(now) {
     const high = new THREE.Vector3(p.x + Math.sin(S.camH) * 30, 34, p.z + Math.cos(S.camH) * 30);
     camera.position.lerpVectors(high, tp, e); camPos.copy(camera.position);
     camLook.lerpVectors(p, tl, e); camera.lookAt(camLook);
-    syncKart(dt); followSun(p);
+    syncKart(dt); followSun(p); if (isCall()) race.warm();
     // the kart waits for the whole intro line; the time cap is only for a voice that never reports its end
     if (S.modeT > 2.6 && (S.introDone || (S.modeT > 6 && !Voice.busy) || S.modeT > 15)) {
       $('intro').classList.add('out'); setTimeout(() => { if (S.mode !== 'intro') $('intro').classList.add('hidden'); }, 500);
@@ -2160,9 +2182,10 @@ function frame(now) {
       if (S.need === 0) spawnGate();
     }
   } else if (S.mode === 'drive') {
-    driveKart(dt, true, baseSpeed());
+    driveKart(dt, true, isCall() ? race.speed(baseSpeed()) : baseSpeed());
     tutStep(dt);
-    if (!S.arch && S.collected < S.need) { while (T.delta(S.u, S.nextU) < 170) spawnAhead(); }
+    if (isCall()) race.frame(dt);
+    else if (!S.arch && S.collected < S.need) { while (T.delta(S.u, S.nextU) < 170) spawnAhead(); }
     const quiz = S.kind === 'number' && S.need > 0 && S.quiz !== 'done';
     if (quiz && S.quiz === 'ask' && !S.pickups.some(q => q.kind === 'digit' && !q.dead && q.pop == null)) spawnDigitRow();
     if (!S.arch && S.collected >= S.need && !quiz) spawnGate();
@@ -2247,6 +2270,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { parade, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { parade, race, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

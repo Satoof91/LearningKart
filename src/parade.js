@@ -40,21 +40,36 @@ export class Parade {
   }
 
   // ---- picks ----
-  right() {
-    const { S, fx } = this.g, n = this.r.length; this.picks++;
-    if (n >= Math.min(3, this.g.max())) { for (const r of this.r) r.joy = 0.0001; return; }   // full: everybody jumps for joy
-    if (!this.ids || this.lvl !== S.lvl) { this.lvl = S.lvl; this.ids = this.g.friends().slice(0, this.g.max()); }
-    if (n >= this.ids.length) return;
-    const a = this.stock[n] || this.build(this.ids[n]); if (!a.root.parent) this.g.scene.add(a.root);
+  // id, from, at (listening race): this animal joins, out of the bush at `from` on side `at`; the oldest friend makes room
+  right(id, from, at) {
+    const { S, fx } = this.g; this.picks++;
+    if (id) { if (this.has(id)) this.leave(id); while (this.r.length >= Math.min(3, this.g.max())) this.leave(this.r[0].a.id); for (const r of this.r) r.joy = 0.0001; }
+    const n = this.r.length;
+    if (!id && n >= Math.min(3, this.g.max())) { for (const r of this.r) r.joy = 0.0001; return; }   // full: everybody jumps for joy
+    if (!id && (!this.ids || this.lvl !== S.lvl)) { this.lvl = S.lvl; this.ids = this.g.friends().slice(0, this.g.max()); }
+    if (!id && n >= this.ids.length) return;
+    const a = id ? this.stock.find(a => a.id === id) || this.build(id) : this.stock[n] || this.build(this.ids[n]); if (!a.root.parent) this.g.scene.add(a.root);
     a.warm = 0; for (const m of a.meshes || []) m.frustumCulled = true;
     // half its width, from the middle of the feet: a tail swings round when they spin
     let hw = a.height * 0.42; const m = a.meshes && a.meshes[1];
     if (m) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, H = b.max.y - b.min.y; hw = a.height / H * Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z); }
-    const tall = 2.35 + a.height * 0.25, k = tall / a.height, side = n ? (n % 2 ? -this.side : this.side) : (this.side = S.d > 0 ? 1 : -1);   // the first one pops out on the side the kart is on, then they alternate
-    const r = { a, side, k, h: tall, hw: hw * k, want: 3 + n * 1.5, du: 6, d: OUT, tdu: 6, td: OUT, born: 0, joy: 0, shake: 0, c: Math.random(), state: 'run' };
+    const tall = 2.35 + a.height * 0.25, k = tall / a.height, side = id ? (this.r.filter(r => r.side === at).length > 1 ? -at : at) : n ? (n % 2 ? -this.side : this.side) : (this.side = S.d > 0 ? 1 : -1);   // the first one pops out on the side the kart is on, then they alternate
+    const r = { a, side, from, k, h: tall, hw: hw * k, want: 3 + n * 1.5, du: 6, d: OUT, tdu: 6, td: OUT, born: 0, joy: 0, shake: 0, c: Math.random(), state: 'run' };
     this.r.push(r); this.plan(r, true); r.du = r.tdu; r.d = r.td; a.root.visible = true;
-    if (!calmOn()) { const p = this.g.T.pos(S.u + r.du, r.side * r.d); p.y = 0.8; fx.puff(p, 6, 1.7, 0xfff0cf, this.g.T.heading(S.u), S.speed * 0.9); }
-    this.callQ = { id: a.id, t: S.t };
+    if (!calmOn() && !from) { const p = this.g.T.pos(S.u + r.du, r.side * r.d); p.y = 0.8; fx.puff(p, 6, 1.7, 0xfff0cf, this.g.T.heading(S.u), S.speed * 0.9); }
+    this.callQ = id ? null : { id: a.id, t: S.t };      // the listening race: no other call while the child listens
+  }
+  has(id) { return this.r.some(r => r.a.id === id); }
+  // built ahead of time and drawn tiny for two frames, so nothing is left to load when it hops out
+  prep(id) {
+    if (this.stock.some(a => a.id === id && !this.r.some(r => r.a === a))) return; const a = this.build(id);
+    a.warm = 3; a.root.visible = true; a.root.scale.setScalar(0.001); for (const m of a.meshes || []) m.frustumCulled = false; a.root.position.copy(this.g.T.pos(this.g.S.u, 0)).y = 1; this.g.scene.add(a.root);
+  }
+  // off it goes in a puff
+  leave(id) {
+    const r = this.r.find(r => r.a.id === id); if (!r) return; const { S, T, fx, scene } = this.g;
+    if (!calmOn() && r.a.root.visible) fx.puff(r.a.root.position.clone().setY(1.2), 6, 1.7, 0xfff0cf, T.heading(S.u), S.speed * 0.6);
+    this.r = this.r.filter(x => x !== r); this.stock = this.stock.filter(x => x !== r.a); scene.remove(r.a.root); r.a.free();
   }
   wrong() { for (const r of this.r) r.shake = 0.6; }
 
@@ -84,7 +99,7 @@ export class Parade {
     const { S, T } = this.g, l = [];
     for (const p of S.pickups) {
       if (!p.spr || p.dead) continue; const du = T.delta(S.u, p.u) - D; if (du < -5.5 || du > 120) continue;
-      const b = clamp(4.6 + (du - 22) * 0.04, 4.6, 8), y = 3 + (b - 4.6) * 0.3, w = b * (p.glow && p.glow.visible ? 0.72 : 0.5) + 0.35, q = this.box(this.ahead(p.u, p.d, D), w, y - w, y + w, [0, 0, 0, 0]); if (q) l.push(q);
+      const n = p.near || 4.6, b = clamp(n + (du - 22) * 0.04, n, p.far || 8), y = 3 + (b - 4.6) * 0.3, w = b * (p.glow && p.glow.visible ? 0.72 : 0.5) + 0.35, q = this.box(this.ahead(p.u, p.d, D), w, y - w, y + w, [0, 0, 0, 0]); if (q) l.push(q);
     }
     return l;
   }
@@ -114,8 +129,9 @@ export class Parade {
   // ---- every frame ----
   frame(dt) {
     const { S, T, camera } = this.g, calm = calmOn();
-    if (S.kind !== 'letter') return;
-    if (S.mode === 'intro') return this.warm();
+    if (S.kind !== 'letter' && S.kind !== 'call') return;
+    if (S.kind === 'call') for (const a of this.stock) if (a.warm > 0 && --a.warm === 0) { a.root.visible = false; for (const m of a.meshes || []) m.frustumCulled = true; }
+    if (S.mode === 'intro') { if (S.kind === 'letter') this.warm(); return; }
     if (!this.r.length || !['drive', 'arrive', 'celebrate'].includes(S.mode)) return;
     if (S.mode === 'drive') this.call(dt); else { this.hush(); this.callQ = null; }
     camera.updateMatrixWorld(); this.f = null;
@@ -128,7 +144,7 @@ export class Parade {
       if (toGate <= 48) {                                                        // the finish: run ahead, wait in front of the gate and cheer
         const at = toGate - 4.5 - row * 5; r.tdu = at; r.td = OUT - 0.2; max = 24; still = Math.abs(r.du - at) < 0.8 || r.wait; if (still) { r.wait = true; r.du = at; }
       }
-      const post = Math.abs(T.delta(S.u + r.du, 8)) < 9;                             // past the posts of the zoo's entrance: a step towards the road
+      const post = Math.abs(T.delta(S.u + r.du, 8)) < 9 || this.g.bushes().some(b => b.side === r.side && Math.abs(T.delta(S.u + r.du, b.u)) < 5);                             // past the posts of the zoo's entrance: a step towards the road (round a bush too)
       r.du += clamp((r.tdu - r.du) * 3, -max, max) * dt; r.d += clamp(((post ? 10.2 : r.td) - r.d) * 5, -6, 6) * dt;
       const u = S.u + r.du, a = r.a, p = T.pos(u, r.side * r.d, a.root.position), h = T.heading(u);
       a.root.visible = r.du > -24 && !(S.mode === 'arrive' && r.du < -14);
@@ -142,6 +158,7 @@ export class Parade {
       const k = Math.min(1, r.born / 0.42), e = calm ? Math.min(1, k * 1.2) : pop(k), st = calm ? 0 : Math.sin(Math.min(1, r.born / 0.6) * Math.PI * 3) * Math.min(1, r.room + 0.2) * (1 - Math.min(1, r.born / 0.6)) * 0.3;
       const free = still ? 1 : Math.max(0, r.room - (r.y || 0)), up = calm ? 0 : Math.min(1.2, free) * Math.sin(Math.PI * k) * (k < 1 ? 1 : 0);
       a.root.scale.set(r.k * e * (1 - st * 0.6), Math.min(r.k * e * (1 + st), r.k * (1 + (free - up) / (r.h + (r.y || 0)))), r.k * e * (1 - st * 0.6)); p.y = 0.05 + up;
+      if (r.from) { const q = Math.min(1, r.born / 0.8), w = q * q * (3 - 2 * q), y = p.y; p.lerpVectors(r.from, p, w); p.y = r.from.y * (1 - w) + y * w + (calm ? 1 : 3) * Math.sin(Math.PI * q); if (q >= 1) r.from = null; }      // out of the bush in one big hop
     });
     this.shadows();
   }

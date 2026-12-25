@@ -12,7 +12,7 @@ export const UI = {
     // home cards (worlds) and the game chips inside them
     review: 'مراجعة',
     worlds: { letter: 'الحروف', word: 'الكلمات', number: 'الأرقام', garage: 'المرآب', stickers: 'ملصقاتي' }, soundGames: 'ألعاب الأصوات',
-    modes: { letter: 'سباق الحروف', haraka: 'الحركات', mailbox: 'صندوق البريد', number: 'العدّ', add: 'الجمع', sub: 'الطرح', mul: 'الضرب', houses: 'بيوت الأصوات', swap: 'أصلح الكلمة', choir: 'الحروف المغنية', madd: 'الدودة المطاطة', train: 'قطار المد', baskets: 'سلال المد', shapes: 'أشكال الحرف' },
+    modes: { letter: 'سباق الحروف', haraka: 'الحركات', mailbox: 'صندوق البريد', call: 'مَن يُنادي؟', number: 'العدّ', add: 'الجمع', sub: 'الطرح', mul: 'الضرب', houses: 'بيوت الأصوات', swap: 'أصلح الكلمة', choir: 'الحروف المغنية', madd: 'الدودة المطاطة', train: 'قطار المد', baskets: 'سلال المد', shapes: 'أشكال الحرف' },
     // vowel games: the help line under the picture, and the two steps of the first-round guide
     // multiplication: what the picture shows (a groups of b), and the two steps of the first-round guide
     mhint: { baskets: (a, b) => `السلال: ${a} · في كل سلة: ${b} 🍎`, jumps: (a, b) => `القفزات: ${a} · كل قفزة: ${b}`, garden: (a, b) => `الصفوف: ${a} · في كل صف: ${b} 🍎`, table: (a, b) => `المجموعات: ${a} · في كل مجموعة: ${b} 🍎`, miss: (a, t) => `المجموعات: ${a} · التفاح كله: ${t} 🍎` },
@@ -40,12 +40,12 @@ export const UI = {
     // the numbers are written as words, so a child who knows the digit shapes cannot just match them
     gate: (a, b) => `للوالدين فقط: ${a} × ${b} = ؟`, gateDigit: arDigits, gateWait: s => `حاول مرة أخرى بعد ${s} ثانية`,
     askGrown: 'اطلب من شخص كبير', askBtn: 'أنا شخص كبير', pwPending: 'الدفع قيد الانتظار. سيُفتح كل شيء عند اكتماله.',
-    pwTitle: 'افتح اللعبة كاملة', pwBody: (n, h, m) => `${n} كلمة جديدة في البيت والسوق والبحر والطبيعة${h ? `، و${h} حرفاً بالحركات (بَ بِ بُ)` : ''}${m ? `، و${m} مرحلة في صندوق البريد والحساب وألعاب المد والحروف المتحركة` : ''}، وكل ما يُضاف لاحقاً.`,
+    pwTitle: 'افتح اللعبة كاملة', pwBody: (n, h, m) => `${n} كلمة جديدة في البيت والسوق والبحر والطبيعة${h ? `، و${h} حرفاً بالحركات (بَ بِ بُ)` : ''}${m ? `، و${m} مرحلة في صندوق البريد و«من ينادي؟» والحساب وألعاب المد والحروف المتحركة` : ''}، وكل ما يُضاف لاحقاً.`,
     pwFree: 'الحروف والأرقام مجانية دائماً.', pwBuy: p => `افتح الكل – ${p}`, pwRestore: 'استعادة الشراء', pwParents: 'للوالدين فقط',
     pwOk: 'شكراً! كل شيء مفتوح الآن 🎉', pwCancel: 'لم يتم الشراء.', pwFail: 'تعذّر الاتصال بالمتجر. حاول لاحقاً.', pwNone: 'لا يوجد شراء سابق لهذا الحساب.',
     pwWeb: 'الشراء متاح داخل التطبيق على الهاتف.', pwOwned: 'اللعبة كاملة ✓',
     collect: L => `اجمع حرف ${L.ch}`, apples: (d, n) => (n === 1 ? 'اجمع تفاحة واحدة' : n === 2 ? 'اجمع تفاحتين' : `اجمع ${d} تفاحات`), zero: 'صفر = لا شيء', friend: 'صديق جديد في حديقتك!',
-    buildWord: W => `ابنِ كلمة ${W.word}`, wordDone: 'كلمة جديدة!', harakaCollect: L => `اقرأ ${L.ch} بالحركات`, harakaDone: 'أحسنت! قرأت الحركات', hnames: ['فتحة', 'كسرة', 'ضمة'], packs: { zoo: 'الحيوانات', home: 'البيت', market: 'السوق', sea: 'البحر', sky: 'الطبيعة' },
+    buildWord: W => `ابنِ كلمة ${W.word}`, wordDone: 'كلمة جديدة!', callDone: 'أذنك رائعة!', harakaCollect: L => `اقرأ ${L.ch} بالحركات`, harakaDone: 'أحسنت! قرأت الحركات', hnames: ['فتحة', 'كسرة', 'ضمة'], packs: { zoo: 'الحيوانات', home: 'البيت', market: 'السوق', sea: 'البحر', sky: 'الطبيعة' },
     garage: 'المرآب', gTabs: { body: 'السيارة', color: 'اللون', hat: 'القبعة', trail: 'الأثر', skin: 'الشخصية', pilot: 'الرفيق' }, gNext: n => `الهدية التالية عند ★ ${n}`, gAll: 'فتحت كل الهدايا! 🏆',
     garageNew: 'هدية جديدة في المرآب!', pilotNone: 'بدون', pilotEmpty: 'أكمل حرفاً ليركب صديق معك!', learnStars: 'نجوم التعلّم'
   },
@@ -54,7 +54,7 @@ export const UI = {
     sub: 'Letters & Numbers Zoo', play: 'Play', gearhint: 'Hold – for parents', banner: 'Letter Zoo',
     review: 'Review',
     worlds: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage', stickers: 'Stickers' }, soundGames: 'Sound games',
-    modes: { letter: 'Letter race', haraka: 'Harakat', mailbox: 'Mailbox', number: 'Counting', add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', houses: 'Vowel houses', swap: 'Fix the word', choir: 'Singing vowels', madd: 'Stretchy caterpillar', train: 'Madd train', baskets: 'Madd baskets', shapes: 'Letter shapes' },
+    modes: { letter: 'Letter race', haraka: 'Harakat', mailbox: 'Mailbox', call: 'Who\'s calling?', number: 'Counting', add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', houses: 'Vowel houses', swap: 'Fix the word', choir: 'Singing vowels', madd: 'Stretchy caterpillar', train: 'Madd train', baskets: 'Madd baskets', shapes: 'Letter shapes' },
     mhint: { baskets: (a, b) => `${a} basket${a === '1' ? '' : 's'} · ${b} 🍎 in each`, jumps: (a, b) => `${a} jumps · ${b} steps each`, garden: (a, b) => `${a} rows · ${b} 🍎 in each`, table: (a, b) => `${a} groups · ${b} 🍎 in each`, miss: (a, t) => `${a} groups · ${t} 🍎 in all` },
     mguide: { baskets: ['Count basket by basket 🧺', 'Tap how many apples in all 👇'], jumps: ['Follow the jumps 🏎️', 'Tap where the kart lands 👇'], garden: ['Count row by row 🌱', 'Tap how many apples in all 👇'], table: ['Look at the trick 👀', 'Tap the answer 👇'] },
     vhint: { houses: 'Post it to the animal that sounds the same inside', swap: 'Pick the missing vowel', choir: 'Find the singers: A E I O U', madd: 'Listen: short or long?', train: 'Listen, then pick the wagon: ا و ي or none', baskets: 'Listen, then put the word in its madd basket', shapes: 'Where is this letter inside the word?' },
@@ -79,12 +79,12 @@ export const UI = {
     vUnknown: 'Tap "Test voice" to check the letter voice.',
     gate: (a, b) => `Parents only: ${a} × ${b} = ?`, gateDigit: n => String(n), gateWait: s => `Try again in ${s} seconds`,
     askGrown: 'Ask a grown-up', askBtn: 'I am a grown-up', pwPending: 'The payment is pending. Everything unlocks when it completes.',
-    pwTitle: 'Unlock the full game', pwBody: (n, h, m) => `${n} more words for home, market, sea and nature${h ? `, ${h} more Arabic letters with vowel marks` : ''}${m ? `, ${m} more mailbox, math and vowel game levels` : ''}, plus everything added later.`,
+    pwTitle: 'Unlock the full game', pwBody: (n, h, m) => `${n} more words for home, market, sea and nature${h ? `, ${h} more Arabic letters with vowel marks` : ''}${m ? `, ${m} more mailbox, listening, math and vowel game levels` : ''}, plus everything added later.`,
     pwFree: 'Letters and numbers are always free.', pwBuy: p => `Unlock all – ${p}`, pwRestore: 'Restore purchase', pwParents: 'For parents only',
     pwOk: 'Thank you! Everything is unlocked 🎉', pwCancel: 'No purchase was made.', pwFail: 'Could not reach the store. Please try again later.', pwNone: 'No earlier purchase found for this account.',
     pwWeb: 'Purchases are available in the phone app.', pwOwned: 'Full game ✓',
     collect: L => `Find the letter ${L.ch}`, apples: (d, n) => (n === 1 ? 'Collect 1 apple' : `Collect ${d} apples`), zero: '0 = nothing', friend: 'A new friend in your zoo!',
-    buildWord: W => `Build the word ${W.word}`, wordDone: 'You built a word!', harakaCollect: L => `Read ${L.ch} with its vowel marks`, harakaDone: 'Great reading!', hnames: ['fatha', 'kasra', 'damma'], packs: { zoo: 'Animals', home: 'Home', market: 'Market', sea: 'Sea', sky: 'Nature' },
+    buildWord: W => `Build the word ${W.word}`, wordDone: 'You built a word!', callDone: 'Great listening!', harakaCollect: L => `Read ${L.ch} with its vowel marks`, harakaDone: 'Great reading!', hnames: ['fatha', 'kasra', 'damma'], packs: { zoo: 'Animals', home: 'Home', market: 'Market', sea: 'Sea', sky: 'Nature' },
     garage: 'Garage', gTabs: { body: 'Kart', color: 'Color', hat: 'Hat', trail: 'Trail', skin: 'Character', pilot: 'Friend' }, gNext: n => `Next prize at ★ ${n}`, gAll: 'Every prize is open! 🏆',
     garageNew: 'A new garage prize!', pilotNone: 'None', pilotEmpty: 'Finish a letter and a friend can ride with you!', learnStars: 'Learning stars'
   }

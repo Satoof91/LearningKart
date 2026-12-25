@@ -162,7 +162,7 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('opening the garage ends the gift news', gf.hub === 'hub' && !gf.gift && !gf.card, JSON.stringify(gf));
   const ch = await ev(() => { const L = window.__lk, c = () => [...document.querySelectorAll('#chips .chip')].length; L.toMap('letter'); const ar = c(); document.querySelector('#chips .chip[data-group=sound]').click(); const inAr = c(), tab = L.mapTab; document.querySelector('#chips .chip').click(); const back = c(); L.toMap('enletter'); const en = c(); L.toMap('letter');
     return { ar, inAr, tab, back, en }; });
-  check('letters world: four chips, the sound games behind one', ch.ar === 4 && ch.inAr >= 2 && ch.back === 4 && ch.en === 3, JSON.stringify(ch));
+  check('letters world: five chips, the sound games behind one', ch.ar === 5 && ch.inAr >= 2 && ch.back === 5 && ch.en === 4, JSON.stringify(ch));
   await shot('chips');
   await ev(() => { const d = window.__lk.Store.data; d.letters.fill(0); d.words.fill(0); window.__lk.Store.save(); });
 
@@ -218,6 +218,37 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   const pw = await ev(async () => { const L = window.__lk, S = L.S; L.startLevel('word', 0, 'ar'); S.introDone = true; for (let i = 0; i < 200 && !(S.mode === 'drive' && S.pickups.some(q => q.kind === 'target')); i++) await new Promise(r => setTimeout(r, 50)); L.hitPickup(S.pickups.find(q => q.kind === 'target')); const c = L.parade.count; L.toHub(); return c; });
   check('parade: only on letter levels', pw === 0, pw);
   await ev(() => { const d = window.__lk.Store.data; d.letters.fill(0); window.__lk.Store.save(); });
+
+  // ---- listening race «من ينادي؟» ----
+  const cl = await ev(() => { const L = window.__lk, bad = []; const out = {};
+    for (const l of ['ar', 'en']) { const v = L.callLevels(l), tr = L.TRACKS[l]; out[l] = v.length; out[l + 'Stars'] = new Set(v.map(x => x.id)).size; out[l + 'Letters'] = v.map((x, i) => (x.letters ? i : '')).join('');
+      v.forEach((x, i) => { if (x.rounds.length !== 5 || !x.rounds.some(r => r[0].id === x.id)) bad.push(l + i + ' star');
+        for (const f of [x, ...x.rounds.flat()]) { if (!f || !f.say) { bad.push(l + i); continue; } if (!L.Voice.hasClip(f.say)) bad.push(l + i + ' no name ' + f.id); if (!L.Sound.hasCall(f.id)) bad.push(l + i + ' no call ' + f.id); if (f.sound && ![f.sound].flat().every(t => L.Voice.hasClip(t))) bad.push(l + i + ' no sound ' + f.id); }
+        for (const [a, b] of x.rounds) { if (a.id === b.id) bad.push(l + i + ' same'); if (x.letters && (!a.own || !b.own || a.ch === b.ch || !tr.letters.some(t => t.ch === a.ch && t.animal === a.id))) bad.push(l + i + ' letter ' + a.id + b.id); } }); }
+    out.free = [0, 4, 5, 9].map(i => L.Purchase.isFree('call', i)); out.bad = bad; return out; });
+  check('calls: 10 levels per language, own star animals, letters only in the last three', cl.ar === 10 && cl.en === 10 && cl.arStars === 10 && cl.enStars === 10 && cl.arLetters === '789' && cl.enLetters === '789', JSON.stringify(cl));
+  check('calls: every animal has its call and its recorded name', cl.bad.length === 0, cl.bad.join());
+  check('calls: levels 1-5 free, the rest with the full game', cl.free.join() === 'true,true,false,false', cl.free.join());
+  const cr = await ev(async () => {
+    const L = window.__lk, S = L.S, R = L.race, d = L.Store.data, o = { overlap: 0, early: 0, log: [] }, nap = ms => new Promise(r => setTimeout(r, ms)), until = async (f, n = 900) => { for (let i = 0; i < n && !f(); i++) await nap(20); return !!f(); };
+    const nums = JSON.stringify([d.numbers, d.enNumbers, d.letters]), watch = setInterval(() => { if (L.Sound.calling && L.Voice.busy) o.overlap++; if (R.phase === 'call' && S.pickups.some(q => q.spr && q.alive && q.d && q.kind !== 'coin' && q.pop == null)) o.early++; }, 4);
+    const round = async kind => { S.timeScale = 4; await until(() => R.phase === 'call'); S.timeScale = 1; o.called = (o.called || 0) + (await until(() => L.Sound.calling, 60) ? 1 : 0); if (S.pickups.some(q => q === (R.R || {}).tp && q)) o.early++; await until(() => R.phase === 'choose'); const w = R.R.who.id; S.speed = 0; L.hitPickup(kind === 'target' ? R.R.tp : R.R.wp); return w; };
+    const race = async (picks, lang, i) => { L.startLevel('call', i, lang); await until(() => S.mode === 'drive'); const who = []; for (const k of picks) who.push(await round(k)); const joined = L.parade.count; S.timeScale = 4; await until(() => S.arch); await until(() => S.mode === 'celebrate', 1500); S.timeScale = 1; return { who, joined, need: S.need, wrong: S.wrong, col: S.collected }; };
+    if (!d.seen.includes('guide:call')) d.seen.push('guide:call');
+    o.a = await race(['target', 'wrong', 'target', 'wrong', 'target', 'target', 'target'], 'ar', 0); await nap(3500); o.ar = d.call.join(''); L.toMap(); o.tab = !!document.querySelector('#chips .chip.on svg.ear');
+    o.b = await race(['target', 'target', 'target', 'target', 'target'], 'en', 1); o.en = d.enCall.join(''); o.same = JSON.stringify([d.numbers, d.enNumbers, d.letters]) === nums;
+    // sound off: the animal looks out of the bush instead, and the race goes on
+    d.settings.sfx = false; L.applySettings(); L.startLevel('call', 0, 'ar'); await until(() => S.mode === 'drive'); S.timeScale = 4; o.mute = await until(() => R.phase === 'choose') && !!R.R.bush.peep; S.timeScale = 1; d.settings.sfx = true; L.applySettings();
+    // pause during a call, then leave
+    L.startLevel('call', 0, 'ar'); await until(() => S.mode === 'drive'); S.timeScale = 4; await until(() => R.phase === 'call'); S.timeScale = 1; await until(() => L.Sound.calling, 60); L.setPaused(true); await nap(200); o.quiet = !L.Sound.calling; L.setPaused(false); o.again = await until(() => R.phase === 'choose'); L.toHub(); o.left = R.bushes.length + L.parade.count; o.on = R.on;
+    clearInterval(watch); return o; });
+  const same = cr.a.who[1] === cr.a.who[2] && cr.a.who[3] === cr.a.who[4];
+  check('calls: five right picks, the same animal calls again after a wrong one', cr.a.need === 5 && cr.a.col === 5 && cr.a.wrong === 2 && same && cr.b.wrong === 0, JSON.stringify(cr));
+  check('calls: 2 mistakes 2 stars, none 3 stars, each language its own list', cr.ar === '2000000000' && cr.en === '0300000000' && cr.tab, JSON.stringify(cr));
+  check('calls: numbers and letters keep their own progress', cr.same, JSON.stringify(cr));
+  check('calls: the bubbles wait for the call, voice and calls never together', cr.called === 12 && cr.overlap === 0 && cr.early === 0, JSON.stringify(cr));
+  check('calls: with the sound off the animal shows itself', cr.mute, JSON.stringify(cr));
+  check('calls: pause stops the call, going on repeats it, leaving clears the race', cr.quiet && cr.again && cr.left === 0 && !cr.on, JSON.stringify(cr));
 
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();

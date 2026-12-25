@@ -90,6 +90,10 @@ export const Sound = {
     });
   },
 
+  get calling() { return !!this._callSrc; },
+  // only the music steps back (a call is an effect itself: setDuck would make it quieter too)
+  hush(on) { this.duck = on ? 0.25 : 1; this._musicLevel(); },
+  rustle() { for (let i = 0; i < 5; i++) this.noiseHit(0.09, { vol: 0.12, freq: 3200 + (i % 2) * 1500, q: 0.7, at: i * 0.085 }); },
   stopCall() { const s = this._callSrc; if (!s) return; this._callSrc = null; try { this._callGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03); s.stop(this.ctx.currentTime + 0.15); } catch (e) { /* already stopped */ } },
 
   // ---- music: I-V-vi-IV in C, bouncy bass + arpeggio + light percussion ----
