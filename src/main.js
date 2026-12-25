@@ -34,6 +34,7 @@ import { Sound } from './audio.js';
 import { Store } from './store.js';
 import { Parade, STARTERS, calmOn } from './parade.js';
 import { Finish, oneMesh, medal, ribbon, glyphURL, medalURL, wordURL, onRibbon, STAR_SLOT, GIFT, TAB_SVG, trailCell } from './show.js';
+import { Zoo, gateArt, sticker } from './zoo.js';
 import { GARAGE, GARAGE_TABS, KART_COLORS, DRIVERS, newlyOpened, nextGift, isOwned } from './garage.js';
 
 const $ = id => document.getElementById(id);
@@ -959,9 +960,9 @@ canvas.addEventListener('pointerdown', e => {
 let screenAt = -1e9;
 document.addEventListener('click', e => { if (e.isTrusted && performance.now() - screenAt < 420) { e.stopPropagation(); e.preventDefault(); } }, true);
 function showScreen(name) {
-  screenAt = performance.now();
+  screenAt = performance.now(); if (name !== 'zoo') zoo.close();
   showPoster(name === 'title');
-  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk']) $(id).classList.toggle('hidden', id !== name);
+  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk', 'zoo']) $(id).classList.toggle('hidden', id !== name);
   $('bend').classList.add('hidden'); $('mpick').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
@@ -1072,10 +1073,13 @@ function openStickers() {
   S.mode = 'stickers';
   showScreen('stk');
   $('stkn').textContent = `${got.length} / ${items.length}`;
+  // the zoo's gate, with the newest friends looking over the fence
+  $('stkzoo').innerHTML = gateArt(ui().zoo) + zooMet().slice(0, 2).map((id, i) => `<img class="zp${i}" alt="" data-pal="${id}">`).join(''); $('stkzoo').setAttribute('aria-label', ui().zoo);
+  requestAnimationFrame(() => $('stkzoo').querySelectorAll('img').forEach(im => { im.src = thumb(im.dataset.pal); }));
   const grid = $('stkgrid'); grid.scrollTop = 0;
   grid.innerHTML = items.map((x, i) => x.stars > 0
-    ? `<button class="stk${x.stars >= 3 ? ' gold' : ''}" data-i="${i}"><img alt="" data-thumb="${x.id}">${x.stars >= 3 ? '<i>⭐</i>' : ''}</button>`
-    : '<div class="stk empty">?</div>').join('');
+    ? `<button class="stk${x.stars >= 3 ? ' gold' : ''}" data-i="${i}"><img alt="" data-thumb="${x.id}">${x.stars >= 3 ? `<i>${ICON.star}</i>` : ''}</button>`
+    : '<div class="stk empty"><b>?</b></div>').join('');
   grid.onclick = e => {
     const b = e.target.closest('button.stk'); if (!b) return;
     Sound.init(); haptic('tick'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
@@ -1083,7 +1087,7 @@ function openStickers() {
   };
   // the pictures are drawn a few per frame, so a full book does not freeze the page
   const imgs = [...grid.querySelectorAll('img[data-thumb]')];
-  const step = () => { if (run !== stkRun || S.mode !== 'stickers') return; imgs.splice(0, 4).forEach(img => { img.src = thumb(img.dataset.thumb); }); if (imgs.length) requestAnimationFrame(step); };
+  const step = () => { if (run !== stkRun || S.mode !== 'stickers') return; imgs.splice(0, 4).forEach(img => { const u = img.src = thumb(img.dataset.thumb); sticker(u, img.parentNode.classList.contains('gold')).then(v => { img.src = v; img.classList.add('cut'); }); }); if (imgs.length) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 function toHub() {
@@ -1138,6 +1142,8 @@ document.querySelectorAll('#trackpill button').forEach(b => b.addEventListener('
 }));
 $('mhome').addEventListener('click', () => { Sound.click(); toHub(); });
 $('stkback').addEventListener('click', () => { Sound.click(); Voice.stop(); toHub(); });
+$('stkzoo').addEventListener('click', () => { Sound.click(); openZoo(); });
+$('zoback').addEventListener('click', () => { Sound.click(); openStickers(); });
 
 // animal thumbnails for the map (rendered once with a small second renderer)
 let thumbR = null, thumbT = 0; const thumbs = new Map();
@@ -1852,6 +1858,21 @@ function metAnimals() {
   }
   return [...new Set(ids)].filter(isAnimal); // objects (cup, sun...) do not ride the kart
 }
+// ---------- my zoo (src/zoo.js): the friends live in a park; it opens from the sticker book ----------
+const firstOf = (lang, id) => TRACKS[lang].letters.findIndex(x => x.animal === id), other = l => (l === 'en' ? 'ar' : 'en');
+// newest first: the last letter of this track's road, then everybody else
+function zooMet() { const l = trackLang(); return metAnimals().map(id => { const i = firstOf(l, id); return { id, n: i >= 0 && Store.prog('letter', l)[i] > 0 ? i : -1 }; }).sort((a, b) => b.n - a.n).map(q => q.id); }
+const zoo = new Zoo({
+  renderer, Sound, Voice, haptic, ui, met: zooMet, rtl: () => document.documentElement.dir === 'rtl', max: () => [9, 8, 6][Q.level],
+  info: id => { for (const l of [trackLang(), other(trackLang())]) { const T = TRACKS[l], n = firstOf(l, id), x = n >= 0 ? T.letters[n] : T.words.find(w => w.animal === id); if (x) return { say: x.say, ch: n >= 0 ? x.ch : '', n }; } return null; },
+  // the animals on this language's roads that are still to be met, and where the next level is
+  wanted: () => { const met = metAnimals(), t = TRACKS[trackLang()]; return [...new Set([...t.letters, ...t.words].map(x => x.animal))].filter(id => isAnimal(id) && !met.includes(id)); },
+  next: () => { const l = trackLang(), t = TRACKS[l], pre = l === 'en' ? 'en' : '', i = Store.prog('letter', l).findIndex(s => !s); if (i >= 0) return { ch: t.letters[i].ch, color: '#ff4d6d', go: () => toMap(pre + 'letter') }; const w = t.words.findIndex((x, k) => isAnimal(x.animal) && !Store.prog('word', l)[k]); return w < 0 ? null : { ch: t.words[w].parts[0], color: '#8a5cf6', go: () => { wordPack = 'zoo'; toMap(pre + 'word'); } }; }
+});
+function openZoo() {
+  if (sleepCheck()) return;
+  Voice.stop(); S.mode = 'zoo'; S.modeT = 0; showScreen('zoo'); zoo.open(); Sound.startMusic();
+}
 let gTab = 'body', gFrom = 'title';
 function openGarage(from) {
   Sound.init(); Sound.click(); haptic('tick');
@@ -2005,6 +2026,7 @@ function onBack() {
   if (!$('paywall').classList.contains('hidden')) { closePaywall(); return; }
   if (S.mode === 'celebrate' || BOARD_SCREENS.includes(S.mode)) { toMap(); return; }
   if (S.mode === 'garage') { closeGarage(); return; }
+  if (S.mode === 'zoo') { openStickers(); return; }
   if (S.mode === 'map' || S.mode === 'stickers') { toHub(); return; }
   if (S.mode === 'hub') { toTitle(); return; }
   if (S.mode === 'title') exitApp();
@@ -2222,7 +2244,8 @@ function frame(now) {
   let dt = Math.min(0.05, rawDt) * (S.timeScale || 1); last = now;
   if (!S.paused) adaptQuality(Math.min(rawDt, 0.5));
   playTick(Math.min(rawDt, 0.5));
-  if (['map', 'boot', ...BOARD_SCREENS].includes(S.mode)) return; // plain HTML screens: no 3D work, saves battery
+  if (S.mode === 'zoo') { S.t += dt; zoo.frame(dt); return; }
+  if (['map', 'stickers', 'boot', ...BOARD_SCREENS].includes(S.mode)) return; // plain HTML screens: no 3D work, saves battery
   if (S.paused) { if (!pauseDrawn) { renderer.render(scene, camera); pauseDrawn = true; } return; }
   pauseDrawn = false;
   S.t += dt; S.modeT += dt;
@@ -2336,6 +2359,6 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   // test hook (headless checks)
-  window.__lk = { parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

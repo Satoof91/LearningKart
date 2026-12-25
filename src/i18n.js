@@ -11,7 +11,7 @@ export const UI = {
     sub: 'حديقة الحروف والأرقام', play: 'العب', gearhint: 'اضغط مطولاً – للوالدين', banner: 'حديقة الحروف',
     // home cards (worlds) and the game chips inside them
     review: 'مراجعة',
-    worlds: { letter: 'الحروف', word: 'الكلمات', number: 'الأرقام', garage: 'المرآب', stickers: 'ملصقاتي' }, soundGames: 'ألعاب الأصوات',
+    worlds: { letter: 'الحروف', word: 'الكلمات', number: 'الأرقام', garage: 'المرآب', stickers: 'ملصقاتي' }, soundGames: 'ألعاب الأصوات', zoo: 'حديقتي', zooPlaces: ['الثلج', 'الغابة', 'المزرعة', 'البستان', 'البركة', 'الأدغال', 'السهل', 'الصحراء'], zooTray: { apple: 'تفاحة', carrot: 'جزرة', fish: 'سمكة', leaf: 'ورق شجر', ball: 'كرة', bubbles: 'فقاعات', dance: 'هيا نرقص' },
     modes: { letter: 'سباق الحروف', haraka: 'الحركات', mailbox: 'صندوق البريد', call: 'مَن يُنادي؟', number: 'العدّ', add: 'الجمع', sub: 'الطرح', mul: 'الضرب', houses: 'بيوت الأصوات', swap: 'أصلح الكلمة', choir: 'الحروف المغنية', madd: 'الدودة المطاطة', train: 'قطار المد', baskets: 'سلال المد', shapes: 'أشكال الحرف' },
     // vowel games: the help line under the picture, and the two steps of the first-round guide
     // multiplication: what the picture shows (a groups of b), and the two steps of the first-round guide
@@ -22,7 +22,7 @@ export const UI = {
     rep: { btn: 'تقرير التقدم', title: 'تقرير التقدم', track: { ar: 'المسار العربي', en: 'المسار الإنجليزي' }, letters: 'حروف تحتاج تدريباً (اضغط حرفاً لفتح مرحلته)', facts: 'حقائق ضرب تحتاج تدريباً', none: 'لا أخطاء مسجلة بعد 👍', practise: 'تدريب عليها', note: 'هذا التقرير يبقى على هذا الجهاز فقط.' }, addHint: 'كم تفاحة معاً؟', subHint: 'كم تفاحة بقيت؟',
     mailHint: 'استمع للكلمة، ثم ضع الطرد في صندوق أول حرف منها', mailAgain: 'استمع مرة أخرى',
     guide: { mail1: 'اسمع الكلمة 🔊', mail2: 'ضع الطرد في صندوق أول حرف 📮', add1: 'عُدّ التفاح 🍎', sub1: 'التفاح المشطوب يُؤخذ، عُدّ ما بقي 🍎', math2: 'اضغط على الجواب 👇' },
-    aria: { help: 'كيف ألعب؟', picture: 'أظهر الصورة', lesson: 'الدرس', skip: 'تخطَّ', home: 'الرئيسية', track: 'لغة التعلّم', settings: 'الإعدادات', garage: 'المرآب', pause: 'استراحة', map: 'الخريطة', hear: 'استمع', again: 'مرة أخرى', next: 'التالي', resume: 'تابع', restart: 'من البداية', close: 'إغلاق' },
+    aria: { help: 'كيف ألعب؟', picture: 'أظهر الصورة', lesson: 'الدرس', skip: 'تخطَّ', home: 'الرئيسية', track: 'لغة التعلّم', settings: 'الإعدادات', garage: 'المرآب', pause: 'استراحة', map: 'الخريطة', hear: 'استمع', book: 'ملصقاتي', again: 'مرة أخرى', next: 'التالي', resume: 'تابع', restart: 'من البداية', close: 'إغلاق' },
     pause: 'استراحة', settingsTitle: 'إعدادات الوالدين',
     vtest: 'تجربة الصوت', vinstall: 'تثبيت الصوت العربي',
     unlock: 'فتح كل المراحل', lock: 'إغلاق المراحل', reset: 'مسح التقدم', resetConfirm: 'اضغط مرة أخرى للتأكيد', resetDone: 'تم المسح ✓',
@@ -53,7 +53,7 @@ export const UI = {
     dir: 'ltr', switchTo: 'ع', switchLabel: 'العربية',
     sub: 'Letters & Numbers Zoo', play: 'Play', gearhint: 'Hold – for parents', banner: 'Letter Zoo',
     review: 'Review',
-    worlds: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage', stickers: 'Stickers' }, soundGames: 'Sound games',
+    worlds: { letter: 'Letters', word: 'Words', number: 'Numbers', garage: 'Garage', stickers: 'Stickers' }, soundGames: 'Sound games', zoo: 'My zoo', zooPlaces: ['Snow', 'Forest', 'Farm', 'Garden', 'Pond', 'Jungle', 'Plain', 'Desert'], zooTray: { apple: 'Apple', carrot: 'Carrot', fish: 'Fish', leaf: 'Leaves', ball: 'Ball', bubbles: 'Bubbles', dance: 'Dance' },
     modes: { letter: 'Letter race', haraka: 'Harakat', mailbox: 'Mailbox', call: 'Who\'s calling?', number: 'Counting', add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', houses: 'Vowel houses', swap: 'Fix the word', choir: 'Singing vowels', madd: 'Stretchy caterpillar', train: 'Madd train', baskets: 'Madd baskets', shapes: 'Letter shapes' },
     mhint: { baskets: (a, b) => `${a} basket${a === '1' ? '' : 's'} · ${b} 🍎 in each`, jumps: (a, b) => `${a} jumps · ${b} steps each`, garden: (a, b) => `${a} rows · ${b} 🍎 in each`, table: (a, b) => `${a} groups · ${b} 🍎 in each`, miss: (a, t) => `${a} groups · ${t} 🍎 in all` },
     mguide: { baskets: ['Count basket by basket 🧺', 'Tap how many apples in all 👇'], jumps: ['Follow the jumps 🏎️', 'Tap where the kart lands 👇'], garden: ['Count row by row 🌱', 'Tap how many apples in all 👇'], table: ['Look at the trick 👀', 'Tap the answer 👇'] },
@@ -62,7 +62,7 @@ export const UI = {
     rep: { btn: 'Progress report', title: 'Progress report', track: { ar: 'Arabic track', en: 'English track' }, letters: 'Letters to practise (tap one to open its level)', facts: 'Times-table facts to practise', none: 'No mistakes recorded yet 👍', practise: 'Practise these', note: 'This report stays on this device only.' }, addHint: 'How many apples altogether?', subHint: 'How many apples are left?',
     mailHint: 'Listen to the word, then post the parcel in the box of its first letter', mailAgain: 'Listen again',
     guide: { mail1: 'Listen to the word 🔊', mail2: 'Post it in the box of the first letter 📮', add1: 'Count the apples 🍎', sub1: 'Crossed apples are taken away. Count the rest 🍎', math2: 'Tap the answer 👇' },
-    aria: { help: 'How to play', picture: 'Show the picture', lesson: 'Lesson', skip: 'Skip', home: 'Home', track: 'Learning language', settings: 'Settings', garage: 'Garage', pause: 'Pause', map: 'Map', hear: 'Listen', again: 'Again', next: 'Next', resume: 'Resume', restart: 'Restart', close: 'Close' },
+    aria: { help: 'How to play', picture: 'Show the picture', lesson: 'Lesson', skip: 'Skip', home: 'Home', track: 'Learning language', settings: 'Settings', garage: 'Garage', pause: 'Pause', map: 'Map', hear: 'Listen', book: 'Stickers', again: 'Again', next: 'Next', resume: 'Resume', restart: 'Restart', close: 'Close' },
     pause: 'Paused', settingsTitle: 'Parent settings',
     vtest: 'Test voice', vinstall: 'Install Arabic voice',
     unlock: 'Unlock all levels', lock: 'Lock levels', reset: 'Reset progress', resetConfirm: 'Tap again to confirm', resetDone: 'Progress reset ✓',

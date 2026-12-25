@@ -107,19 +107,64 @@ svg{display:block}
 body.calm .wcard{animation:none}
 .wcard .giftb{position:absolute;top:calc(-1 * clamp(16px,4.4vh,34px));inset-inline-end:-6px;width:clamp(36px,10.5vh,74px);z-index:4}
 @keyframes giftbounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-5%)}50%{transform:translateY(0)}65%{transform:translateY(-2.5%)}}
-/* sticker book */
-#stk{background:linear-gradient(#d3f9d8,#b2f2bb)}
-#stkhead{position:absolute;top:calc(10px + var(--st));left:0;right:0;height:clamp(52px,13vh,96px);display:flex;align-items:center;justify-content:center;gap:.6em;font-weight:800;font-size:clamp(20px,6vh,48px);color:#2b8a3e}
-#stkn{background:#fff;border-radius:999px;padding:0 .6em .08em;font-size:.8em;color:var(--ink);direction:ltr}
-#stkgrid{position:absolute;left:calc(var(--sl) + 3vw);right:calc(var(--sr) + 3vw);top:calc(var(--st) + clamp(72px,18vh,124px));bottom:var(--sb);overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(74px,19vh,150px),1fr));gap:clamp(8px,2vh,18px);padding:6px 6px 4vh;align-content:start}
-.stk{position:relative;aspect-ratio:1;border-radius:22%;background:#fff;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.12);display:grid;place-items:center;padding:0;transform:rotate(-2deg)}
-.stk:nth-child(2n){transform:rotate(2deg)}
-.stk img{width:84%;height:84%;object-fit:contain;pointer-events:none}
-.stk.gold{border-color:#ffd43b;background:#fff9db;box-shadow:0 4px 0 #f08c00}
-.stk i{position:absolute;top:-8px;inset-inline-end:-8px;font-style:normal;font-size:clamp(16px,4.4vh,30px)}
-.stk.empty{background:rgba(255,255,255,.45);border:4px dashed #8ce99a;box-shadow:none;color:#69db7c;font-weight:800;font-size:clamp(28px,8vh,60px)}
+/* sticker book: a violet album with cream pages on a meadow; the zoo's gate stands above it */
+#stk{background:linear-gradient(#8fd3fb 0,#d8f3ff 26vh,#9be28a 26.2vh,#7ccf62)}
+#stk{--gate:clamp(92px,29vh,220px);--top:calc(8px + var(--st))}
+#stk .bback,#zoback{border:3px solid #2a1a1e;box-shadow:0 3px 0 #2a1a1e}
+#stkzoo{position:absolute;top:var(--top);left:50%;width:min(calc(var(--gate) * 4),calc(100vw - 2*(clamp(52px,13vh,96px) + 28px + var(--sl)) - 6vw));height:var(--gate);transform:translateX(-50%);padding:0;border-radius:clamp(18px,5vh,34px);border:clamp(3px,.8vh,5px) solid #2a1a1e;box-shadow:0 clamp(5px,1.3vh,9px) 0 #2a1a1e;overflow:hidden;background:#8fd8ff;transition:transform .1s}
+#stkzoo:active{transform:translateX(-50%) translateY(4px)}
+#stkzoo .gart{position:absolute;inset:0;width:100%;height:100%}
+#stkzoo img{position:absolute;bottom:-6%;height:82%;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(30,60,30,.25))}
+#stkzoo img{animation:zopeek 3s ease-in-out infinite;transform-origin:50% 100%}#stkzoo .zp1{animation-delay:-1.4s}@keyframes zopeek{50%{transform:scale(.97,1.04) rotate(2deg)}}body.calm #stkzoo img{animation:none}
+@media (max-aspect-ratio:8/5){#stk{--gate:clamp(92px,25vh,200px)}#stkzoo{width:calc(100vw - 470px)}#stkzoo .zp0{left:calc(50% - var(--gate) * 1.36)!important}}
+#stkzoo .zp0{left:calc(50% - var(--gate) * 1.5)}#stkzoo .zp1{left:calc(50% + var(--gate) * .72)}
+#stkhead{position:absolute;top:calc(var(--top) + 3px);inset-inline-end:calc(12px + var(--sr));height:clamp(40px,10vh,70px);display:flex;align-items:center;gap:.35em;padding:0 .7em 0 .55em;border-radius:999px;background:#5b4bb5;border:3px solid #2a1a1e;box-shadow:0 3px 0 #2a1a1e;color:#fff;font-weight:800;font-size:clamp(15px,4.6vh,36px);z-index:2}
+#stkhead svg{width:1.35em;height:1.35em}
+#stkn{direction:ltr;white-space:nowrap}
+#stkbook{position:absolute;left:calc(var(--sl) + 2.4vw);right:calc(var(--sr) + 2.4vw);top:calc(var(--top) + var(--gate) + 3.6vh);bottom:0;border-radius:clamp(16px,4.4vh,30px) clamp(16px,4.4vh,30px) 0 0;background:#8a5cf6;border:clamp(3px,.8vh,5px) solid #2a1a1e;border-bottom:0;padding:clamp(5px,1.4vh,10px) clamp(7px,1.6vh,12px) 0;box-shadow:inset 0 4px 0 #b79bff}
+#stkgrid{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:clamp(10px,3vh,20px) clamp(10px,3vh,20px) 0 0;border:3px solid #2a1a1e;border-bottom:0;
+  background:linear-gradient(90deg,rgba(160,110,60,0) 42%,rgba(160,110,60,.13) 48%,rgba(110,70,40,.36) 49.8%,rgba(110,70,40,.36) 50.2%,rgba(160,110,60,.13) 52%,rgba(160,110,60,0) 58%),#fffaf0;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(78px,21vh,158px),1fr));gap:clamp(6px,1.6vh,14px);padding:clamp(8px,2.2vh,18px) clamp(8px,2.2vh,18px) calc(3vh + var(--sb));align-content:start}
+#stkgrid::-webkit-scrollbar{display:none}
+.stk{position:relative;aspect-ratio:1;border:0;background:none;display:grid;place-items:center;padding:0;transform:rotate(-3deg)}
+.stk:nth-child(2n){transform:rotate(2deg)}.stk:nth-child(3n){transform:rotate(-1deg)}
+.stk img{width:84%;height:84%;object-fit:contain;pointer-events:none;position:relative}
+.stk img.cut{width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(90,60,30,.22))}
+.stk.gold::before{content:'';position:absolute;inset:4%;border-radius:50%;background:repeating-conic-gradient(#ffe37a 0 15deg,#ffd23f 15deg 30deg);border:3px solid #2a1a1e;box-shadow:inset 0 0 0 3px #fff3b8,0 3px 0 #c98a14}
+.stk.gold img.cut{width:92%;height:92%}
+/* the golden ones shine: a band of light crosses the medal */
+.stk.gold::after{content:'';position:absolute;inset:7%;border-radius:50%;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.85) 48%,rgba(255,255,255,.85) 53%,rgba(255,255,255,0) 61%) no-repeat 160% 0/260% 100%;animation:stkshine 4.2s infinite}
+.stk.gold:nth-child(3n)::after{animation-delay:.7s}.stk.gold:nth-child(3n+1)::after{animation-delay:1.5s}
+@keyframes stkshine{0%{background-position:130% 0}26%,100%{background-position:-60% 0}}
+body.calm .stk.gold::after{animation:none}
+.stk i{position:absolute;top:0;inset-inline-end:2%;width:30%;font-style:normal;z-index:1}
+.stk i svg{width:100%;overflow:visible}.stk i path{stroke:#2a1a1e;stroke-width:2}
+.stk.empty::before{content:'';position:absolute;inset:9%;border-radius:26%;border:3px dashed #cdb48e;background:#f6ead2}
+.stk.empty b{position:relative;color:#c2a67c;font-weight:800;font-size:clamp(26px,8vh,58px);line-height:1}
 .stk.pop{animation:stkpop .45s}
-@keyframes stkpop{40%{transform:scale(1.18) rotate(4deg)}}
+@keyframes stkpop{40%{transform:scale(1.16) rotate(4deg)}}
+
+/* my zoo: only the buttons are HTML, the park is drawn by src/zoo.js */
+#zopad{position:absolute;inset:0;touch-action:none}
+#zonav{position:absolute;top:calc(8px + var(--st));left:50%;transform:translateX(-50%);display:flex;gap:clamp(3px,.8vw,10px);padding:clamp(3px,.8vh,6px) clamp(6px,1.4vh,12px);border-radius:999px;background:#fffaf0;border:3px solid #2a1a1e;box-shadow:0 4px 0 #2a1a1e;z-index:2}
+#zonav button{width:clamp(42px,11.4vh,76px);height:clamp(42px,11.4vh,76px);padding:clamp(5px,1.3vh,9px);border-radius:50%;background:none;transition:background .15s}
+#zonav button.on{background:#ffd23f;box-shadow:inset 0 0 0 3px #2a1a1e}
+#zonav svg,#zotray svg,.zoghost svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+#zotray{position:absolute;bottom:calc(8px + var(--sb));left:50%;transform:translateX(-50%);display:flex;gap:clamp(8px,1.6vw,18px);z-index:2}
+#zotray>div{display:flex;gap:clamp(4px,.9vw,12px);padding:clamp(4px,1.1vh,9px) clamp(7px,1.7vh,14px);border-radius:clamp(18px,4.6vh,32px);background:#c98b52;border:3px solid #2a1a1e;box-shadow:0 5px 0 #2a1a1e,inset 0 3px 0 #e8b27a}
+#zotray>.ty{background:#8a5cf6;box-shadow:0 5px 0 #2a1a1e,inset 0 3px 0 #b79bff}
+#zotray button{width:clamp(48px,14vh,92px);height:clamp(48px,14vh,92px);padding:clamp(6px,1.7vh,12px);border-radius:clamp(14px,3.6vh,24px);background:#fffaf0;border:3px solid #2a1a1e;touch-action:none}
+#zotray button:active{transform:translateY(2px)}
+#zotray button.out svg{opacity:.35}
+#zotray button.hit svg{animation:zohit .4s}
+@keyframes zohit{40%{transform:translateY(-14%) scale(1.12)}}
+.zoghost{position:fixed;left:0;top:0;width:clamp(54px,16vh,104px);height:clamp(54px,16vh,104px);margin:calc(clamp(54px,16vh,104px) * -.72) 0 0 calc(clamp(54px,16vh,104px) * -.5);z-index:9;pointer-events:none}
+#zomedal{position:absolute;left:0;top:0;width:clamp(74px,23vh,160px);pointer-events:none;opacity:0;z-index:1}
+#zomedal.on{opacity:1}
+#zoroad{position:absolute;left:0;top:0;display:flex;align-items:center;gap:clamp(4px,1.2vh,10px);padding:clamp(5px,1.4vh,10px) clamp(8px,2vh,16px);border-radius:clamp(18px,5vh,34px);background:#fffaf0;border:3px solid #2a1a1e;box-shadow:0 5px 0 #2a1a1e;z-index:1;direction:ltr}
+#zoroad.l{flex-direction:row-reverse}
+#zoroad .md{width:clamp(48px,14vh,92px)}#zoroad .rd{width:clamp(54px,16vh,104px)}#zoroad .go{width:clamp(44px,12.5vh,80px)}#zoroad.l .go,#zoroad.l .rd{transform:scaleX(-1)}
+#zoroad svg{width:100%}
 .wcard.w-letter{--c1:#ff8fab;--c2:#ff4d6d;--c3:#a3153a}
 .wcard.w-word{--c1:#b79bff;--c2:#8a5cf6;--c3:#5b37b8}
 .wcard.w-number{--c1:#ffc078;--c2:#ff922b;--c3:#c2410c}
@@ -895,8 +940,18 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
 
 <div id="stk" class="screen hidden">
   <button id="stkback" class="cbtn blue round bback" data-icon="home" data-aria="map" aria-label="map"></button>
-  <div id="stkhead"><span>📒</span><b id="stkn"></b></div>
-  <div id="stkgrid"></div>
+  <button id="stkzoo"></button>
+  <div id="stkhead"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2a1a1e" stroke-width="3" stroke-linejoin="round"><path fill="#8a5cf6" d="M3 12Q14 6 24 12Q34 6 45 12V41Q34 35 24 41Q14 35 3 41z"/><path fill="#fff6e3" d="M7 9Q16 5 24 11V36Q16 31 7 35zM41 9Q32 5 24 11V36Q32 31 41 35z"/></g><path fill="#ffd23f" stroke="#2a1a1e" stroke-width="2" d="M15 14l2 4 4 .6-3 3 .7 4.200-3.700-2-3.700 2 .7-4.200-3-3 4-.6z"/><path fill="#ff5c7a" d="M33 28c-6-4-4.500-9 0-6.500 4.500-2.500 6 2.500 0 6.500z"/></svg><b id="stkn"></b></div>
+  <div id="stkbook"><div id="stkgrid"></div></div>
+</div>
+
+<div id="zoo" class="screen hidden">
+  <div id="zopad"></div>
+  <button id="zoback" class="cbtn blue round bback" data-aria="book" aria-label="book"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14.500 5l-7 7 7 7M8 12h11"/></svg></button>
+  <div id="zonav"></div>
+  <img id="zomedal" alt="">
+  <button id="zoroad" class="hidden" data-aria="map" aria-label="map"><img class="md" alt=""><svg class="rd" viewBox="0 0 64 40" aria-hidden="true"><path fill="none" stroke="#2a1a1e" stroke-width="22" stroke-linecap="round" d="M10 27C24 27 26 13 54 13"/><path fill="none" stroke="#ff6467" stroke-width="16" stroke-dasharray="6 6" d="M8 27C24 27 26 13 56 13"/><path fill="none" stroke="#777688" stroke-width="12" stroke-linecap="round" d="M10 27C24 27 26 13 54 13"/><path fill="none" stroke="#fff1d0" stroke-width="2.400" stroke-dasharray="5 5" d="M10 27C24 27 26 13 54 13"/></svg><svg class="go" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="20" fill="#2fb34f" stroke="#2a1a1e" stroke-width="3"/><circle cx="24" cy="22.500" r="16.500" fill="#4cd964"/><path fill="#fff" stroke="#2a1a1e" stroke-width="2.600" stroke-linejoin="round" d="M19 13v20l15-10z"/></svg></button>
+  <div id="zotray"></div>
 </div>
 
 <div id="rv" class="screen hidden">

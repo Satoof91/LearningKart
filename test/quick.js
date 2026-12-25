@@ -255,6 +255,36 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('calls: with the sound off the animal shows itself', cr.mute, JSON.stringify(cr));
   check('calls: pause stops the call, going on repeats it, leaving clears the race', cr.quiet && cr.again && cr.left === 0 && !cr.on, JSON.stringify(cr));
 
+  // ---- my zoo: opens from the sticker book, a tap says the call and then the name, nothing stays behind ----
+  await ev(() => { const L = window.__lk, d = L.Store.data; d.full = true; d.settings.sfx = d.settings.voice = true; d.settings.calm = false; L.applySettings(); d.letters.fill(2); L.toHub(); }); await wait(700);
+  await ev(() => document.querySelector('.wcard.w-stickers').click()); await wait(700);
+  const zo = await ev(async () => { const L = window.__lk, z = L.zoo, V = L.Voice, info = L.renderer.info, o = {}, nap = ms => new Promise(r => setTimeout(r, ms)), until = async (f, n = 200) => { for (let i = 0; i < n && !f(); i++) await nap(50); return !!f(); };
+    const said = [], say = V.say; V.say = function (t, ...a) { said.push(t); return say.call(this, t, ...a); }; let over = 0; const watch = setInterval(() => { if (V.busy && L.Sound.calling) over++; }, 15);
+    const visit = async () => { document.getElementById('stkzoo').click(); await until(() => z.on && z.acts.length > 2 && z.acts.every(r => r.born > 0.3)); };
+    await visit(); o.mode = L.S.mode; o.shown = z.acts.length; o.all = [...z.met].every(id => z.home.has(id)); o.nav = document.querySelectorAll('#zonav button').length; o.tray = document.querySelectorAll('#zotray button').length; await nap(450);
+    const who = z.acts.filter(r => L.Sound.hasCall(r.id) && Math.abs(r.x - z.cx) < 12).slice(0, 2), pad = document.getElementById('zopad'); o.who = who.length;
+    // through the real pointer path: the finger goes down and up on the animal
+    const tap = r => { const [x, y] = z.scr(r.x, r.h * 0.5 - r.wet * r.h * 0.2, r.z); for (const t of ['pointerdown', 'pointerup']) pad.dispatchEvent(new PointerEvent(t, { pointerId: 5, clientX: x, clientY: y, bubbles: true })); };
+    tap(who[0]); o.first = z.saying; o.call = await until(() => L.Sound.calling, 40); o.name = await until(() => said.length > 0) && said[0] === z.g.info(o.first).say; o.medal = document.getElementById('zomedal').classList.contains('on'); await until(() => !z.saying); said.length = 0;
+    // quick taps on two animals: one voice, and the last animal's name is the one that is said
+    for (let i = 0; i < 8; i++) { z.hello(who[i % 2]); await nap(60); } o.end = await until(() => !z.saying) && said.length <= 2 && said[said.length - 1] === z.g.info(who[1].id).say; o.said = said.join();
+    const btn = k => document.querySelector('#zotray [data-k=' + k + ']').click(); btn('apple'); o.treat = z.treats.length === 1 && await until(() => z.treats.length === 0, 400);
+    btn('bubbles'); await until(() => z.bubbles.length > 3); const n = z.bubbles.length, b = z.bubbles.find(b => !b.gone), q = z.scr(b.x, b.y, b.z); o.pop = z.tap(q[0], q[1]) === 'bubble' && n > 3; btn('ball'); o.ball = !!z.ball; btn('dance'); o.dance = z.danceT >= 0;
+    for (let i = 0; i < 12; i++) btn('carrot'); o.cap = z.treats.length <= 4;
+    const cx = z.cx; for (const [t, x] of [['pointerdown', 500], ['pointermove', 440], ['pointermove', 380], ['pointerup', 380]]) pad.dispatchEvent(new PointerEvent(t, { pointerId: 6, clientX: x, clientY: 330, bubbles: true })); o.drag = z.cx > cx + 1 || cx > z.lim(999) - 2; o.max = z.acts.length <= 10;
+    // back: zoo, book, hub; leaving in the middle of a call is silent, and a second visit leaves no more than the first
+    z.hello(z.acts.find(r => L.Sound.hasCall(r.id)) || z.acts[0]); await nap(300); document.getElementById('zoback').click(); o.book = L.S.mode; o.quiet = !V.busy && !L.Sound.calling; o.empty = !z.scene && !z.acts.length && !document.querySelector('.zoghost'); await nap(900); const m1 = [info.memory.geometries, info.memory.textures];
+    for (let i = 0; i < 2; i++) { await visit(); await nap(300); L.onBack ? L.onBack() : document.getElementById('zoback').click(); await nap(900); } const m2 = [info.memory.geometries, info.memory.textures]; o.leak = m2[0] <= m1[0] && m2[1] <= m1[1] + 1; o.mem = [m1, m2].join(' > ');
+    // a new player: one guest, and bushes that show the way
+    const d0 = JSON.stringify([L.Store.data.letters, L.Store.data.words, L.Store.data.enLetters, L.Store.data.enWords]); for (const k of ['letters', 'words', 'enLetters', 'enWords']) L.Store.data[k].fill(0); document.getElementById('stkzoo').click(); await until(() => z.acts.length && z.acts[0].born > 0.2); o.guest = z.acts.length === 1; const bu = z.bushes.find(b => b.G.visible); if (bu) z.shakeBush(bu); await nap(500); o.road = !!bu && !document.getElementById('zoroad').classList.contains('hidden'); document.getElementById('zoroad').click(); o.map = L.S.mode; o.off = !z.on;
+    const d = L.Store.data; [d.letters, d.words, d.enLetters, d.enWords] = JSON.parse(d0); V.say = say; clearInterval(watch); o.over = over; L.toHub(); o.hub = L.S.mode; return o; });
+  check('zoo: opens from the book with the friends, eight places and seven things to do', zo.mode === 'zoo' && zo.shown >= 3 && zo.all && zo.nav === 8 && zo.tray === 7, JSON.stringify(zo));
+  check('zoo: a tap gives the call, then the name and the letter medal', !!zo.first && zo.call && zo.name && zo.medal, JSON.stringify(zo));
+  check('zoo: quick taps end with one name, calls and voice never together', zo.end && zo.over === 0, JSON.stringify(zo));
+  check('zoo: treat is eaten, bubbles pop, ball, dance, never too many treats, drag looks along', zo.treat && zo.pop && zo.ball && zo.dance && zo.cap && zo.drag && zo.max, JSON.stringify(zo));
+  check('zoo: back leads to the book, silent and empty, nothing stays in memory', zo.book === 'stickers' && zo.quiet && zo.empty && zo.leak, JSON.stringify(zo));
+  check('zoo: a new player finds a guest, and a bush shows the road to the next level', zo.guest && zo.road && zo.map === 'map' && zo.off && zo.hub === 'hub', JSON.stringify(zo));
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }
