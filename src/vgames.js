@@ -112,7 +112,7 @@ const GAMES = {
     },
     async prompt(r) {
       // a new singer is introduced on the first round of levels 1-5
-      if (!G.lv.words && G.round === 0) { const v = G.lv.sing[G.lv.sing.length - 1]; bell(v); await Voice.say(nameLine(v)); }
+      const run = G.run; if (!G.lv.words && G.round === 0) { const v = G.lv.sing[G.lv.sing.length - 1]; bell(v); await Voice.say(nameLine(v)); if (!live(run)) return; }
       return Voice.say(r.pic ? [r.say, VOWEL_LINES.find] : VOWEL_LINES.find);
     },
     hear: r => Voice.say(r.pic ? r.say : VOWEL_LINES.find),
@@ -126,12 +126,12 @@ const GAMES = {
       return 'right';
     },
     wrong: (r, k) => Voice.say(letterLine(r.letters[+k])),
-    async right(r) {
-      await Voice.say(nameLine(r.letters[r.need[r.need.length - 1]]));
+    async right(r, el, run) {
+      await Voice.say(nameLine(r.letters[r.need[r.need.length - 1]])); if (!live(run)) return;
       // the singers sing their notes together, then the word (or the whole choir on the last round)
       r.need.forEach((i, j) => bell(r.letters[i], 0.1 + j * 0.28));
       document.querySelectorAll('#vgstage .vsinger.sing').forEach(e => e.classList.add('choir'));
-      await X.sleep(400 + r.need.length * 280);
+      await X.sleep(400 + r.need.length * 280); if (!live(run)) return;
       if (r.pic) await Voice.say(r.say);
       else if (G.round === G.lv.rounds.length - 1 && G.lv.sing.length === 5) await Voice.say(VOWEL_LINES.chant);
     },

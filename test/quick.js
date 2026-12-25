@@ -300,6 +300,21 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('worlds: no flakes, petals or fireflies in calm mode', wm.all > wm.still && wm.calm === wm.still, JSON.stringify([wm.all, wm.calm, wm.still]));
   check('worlds: title, hub and garage are the meadow', wm.home === 'meadow,meadow,meadow', wm.home);
 
+  // ---- the finger reaches every answer: nothing unseen lies over a house, a basket, a box or a number ----
+  const cov = await p.evaluate(async () => {
+    const L = window.__lk, bad = [], nap = ms => new Promise(r => setTimeout(r, ms)); let seen = 0;
+    for (const [k, i, l] of [['houses', 0, 'en'], ['houses', 3, 'en'], ['swap', 0, 'en'], ['choir', 0, 'en'], ['madd', 0, 'ar'], ['train', 0, 'ar'], ['baskets', 0, 'ar'], ['baskets', 3, 'ar'], ['shapes', 0, 'ar'], ['mailbox', 1, 'ar'], ['add', 3, 'ar'], ['mul', 4, 'ar']]) {
+      L.Store.data.seen.push('guide:' + k, 'intro:vowels-en', 'intro:vowels-ar', 'lesson:add-ar', 'lesson:mul-5'); L.startLevel(k, i, l); await nap(900);
+      for (const e of document.querySelectorAll('#vgpick [data-k], #vgstage button[data-k], #mail .mbox, #adans button, #mgans button')) {
+        const q = e.getBoundingClientRect(); if (!q.width || e.closest('.hidden') || getComputedStyle(e).display === 'none') continue; seen++;
+        for (const [x, y] of [[0.5, 0.3], [0.5, 0.5], [0.5, 0.75], [0.3, 0.6], [0.7, 0.6]]) { const o = document.elementFromPoint(q.left + q.width * x, q.top + q.height * y); if (!o || !e.contains(o)) bad.push([k, i, e.dataset.k || e.textContent, x, y, o && (o.id || String(o.className))].join()); }
+      }
+      L.toHub(); await nap(60);
+    }
+    return { seen, bad };
+  });
+  check('every answer of the board games takes the finger', cov.seen > 30 && !cov.bad.length, JSON.stringify(cov));
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }

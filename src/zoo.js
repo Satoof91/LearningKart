@@ -442,7 +442,7 @@ export class Zoo {
   frame(dt) {
     if (!this.on) return; const calm = calmOn(), cam = this.cam; this.t += dt; this.size();
     // slide: the finger, its swing, or on the way to a place
-    if (this.glide != null) { const d = this.glide - this.cx; this.cx += Math.sign(d) * Math.min(Math.abs(d), Math.max(3, Math.min(46, Math.abs(d) * 3.2)) * dt); if (Math.abs(d) < 0.15) this.glide = null; }
+    if (this.glide != null) { const d = this.glide - this.cx; this.cx += Math.sign(d) * Math.min(Math.abs(d), Math.max(3, Math.min(120, Math.abs(d) * 3.2)) * dt); if (Math.abs(d) < 0.15) this.glide = null; }
     else if (this.want != null) { this.cx = damp(this.cx, this.want, 2.2, dt); if (Math.abs(this.cx - this.want) < 0.1) this.want = null; }
     else if (![...this.ptr.values()].some(p => p.drag)) { this.cx += this.vx * dt; this.vx *= Math.exp(-3.2 * dt); }
     this.cx = this.lim(this.cx); cam.position.set(this.cx, 8.2, 26); cam.lookAt(this.cx, 2.75, -3); cam.updateMatrixWorld(); this.sky.position.x = this.cx * 0.8; this.clouds.rotation.y += calm ? 0 : dt * 0.004;
