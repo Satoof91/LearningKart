@@ -281,12 +281,9 @@ export class CallRace {
       drawFace(g, fc, 256, 156, 122, 0xffd23f); drawWord(g, A.word, 256, 322, A.word.length > 6 ? 62 : 78, '#3a2a7a', A.ch ? '#ff4d6d' : null, null, 0); t.needsUpdate = true; };
     draw(); if (!fc.ok) fc.wait.push(draw); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; return t;      // the board is seen from its back
   }
-  card(cv) {
-    const A = this.lv, fc = face(A.id, this.g.thumb), draw = () => {
-      const g = cv.getContext('2d'), cx = cv.width / 2, x = A.ch ? cx - 92 : cx, en = this.g.track().lang === 'en'; g.clearRect(0, 0, cv.width, cv.height);
-      drawFace(g, fc, x, 146, 134, 0xffd23f);
-      if (A.ch) { const X = cx + 158, Y = 158; g.fillStyle = INK; g.beginPath(); g.arc(X, Y, 92, 0, TAU); g.fill(); g.fillStyle = '#ff4d6d'; g.beginPath(); g.arc(X, Y, 86, 0, TAU); g.fill(); g.direction = en ? 'ltr' : 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${en ? 104 : 132}px ${FONT}, sans-serif`; g.fillStyle = '#fff'; g.fillText(en ? A.ch + A.ch.toLowerCase() : A.ch, X, Y + (en ? 12 : 18)); }
-      drawWord(g, A.word, cx, 350, A.word.length > 6 ? 82 : 108, '#2b1b6b', A.ch ? '#ff4d6d' : null, null, 0); };
-    draw(); if (!fc.ok) { const run = this.run; fc.wait.push(() => { if (run === this.run) draw(); }); }
+  // the end card of an animal whose first letter the track does not teach: its picture in the letter's place
+  card(g, x, y, r) {
+    const fc = face(this.lv.id, this.g.thumb), run = this.run, draw = () => drawFace(g, fc, x, y, r, 0xffd23f);
+    draw(); if (!fc.ok) fc.wait.push(() => { if (run === this.run) draw(); });
   }
 }

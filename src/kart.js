@@ -540,15 +540,16 @@ function motion(kart, { R, P, flag, f2, f3 }) {
     // wave: about two seconds, then a rest
     if (wave && !calm) { waveT -= dt; if (waveT < -2.2) waveT = 2.2 + Math.random() * 2; } else waveT = 1.2;
     const wv = wave && !calm && waveT < 0 ? step(0, 0.3, -waveT) * (1 - step(1.9, 2.2, -waveT)) : 0;
+    const back = lk === null ? 1 : 0;                                             // the child is in front (finish scene): no look back, both arms up instead
     up = max(ch, wv); if (wv === 0) near = ch > 0 || look >= 0 ? 1 : -1; look = damp(look, lk === null ? 0 : clamp(lk, -1.15, 1.15), 4, dt);
     const br = sin(t * 2.2) * sw;
-    P.torso.rotation.set(-go * 0.03, ch * 0.75 + look * 0.18, -lean * 0.16 - wv * 0.05); P.torso.scale.set(1 - br * 0.006, 1 + br * 0.012, 1);
-    P.head.rotation.set(sin(t * 1.3) * 0.025 * sw - ch * 0.20 - wv * 0.04, lean * 0.42 + look * 0.8 + ch * 1.75, -lean * 0.12 + sin(t * 0.9) * 0.03 * sw + wv * 0.13 - ch * 0.10);
+    P.torso.rotation.set(-go * 0.03, ch * 0.75 * back + look * 0.18, -lean * 0.16 - wv * 0.05); P.torso.scale.set(1 - br * 0.006, 1 + br * 0.012, 1);
+    P.head.rotation.set(sin(t * 1.3) * 0.025 * sw - ch * 0.20 - wv * 0.04, lean * 0.42 + look * 0.8 + ch * 1.75 * back, -lean * 0.12 + sin(t * 0.9) * 0.03 * sw + wv * 0.13 - ch * 0.10);
     // hands: both on the wheel, which turns under them; the right one goes up to wave
     const a = steer * 0.55, hy = 0.62, hz = 0.90;
     for (const b of P.arms) {
       const s = b.userData.s, x = s * 0.35 * cos(a), y = hy + s * 0.27 * sin(a); let T = [x, y, hz];
-      if (s === near && up > 0) { const T2 = ch > wv ? [1.25, 1.5, 0.7] : [s * (1.34 + sin(t * 9) * 0.16), 1.28, 0.15]; T = T.map((v, i) => mix(v, T2[i], up)); }
+      if ((s === near || ch > wv && !back) && up > 0) { const T2 = ch > wv ? back ? [1.25, 1.5, 0.7] : [s * (0.98 + sin(t * 16) * 0.10), 1.72, 0.35] : [s * (1.34 + sin(t * 9) * 0.16), 1.28, 0.15]; T = T.map((v, i) => mix(v, T2[i], up)); }
       aim(b, ...T);
     }
     blink -= dt; if (blink < 0) blink = 2 + Math.random() * 3;

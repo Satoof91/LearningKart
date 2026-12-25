@@ -189,10 +189,10 @@ export class Parade {
   }
   // the end: they pop up one after the other beside the new animal and dance in step
   dance(r, i, dt, calm) {
-    const { S, fx } = this.g, a = r.a, G = S.stage && S.stage.group; if (!G) return; const [x0, z0, h0] = DANCE[i];
+    const { S, fx } = this.g, a = r.a, G = S.stage && S.stage.group; if (!G) return; const spot = S.stage.spots, [x0, z0, h0] = (spot || DANCE)[i];
     // less room on a squarer screen or beside a small animal (the camera stands closer): the group moves together
-    const A = this.g.camera.aspect, far = Math.min(19, 8 + (S.stage.animals[0] ? S.stage.animals[0].height * 1.35 : 5) * 1.15), fit = Math.min(1, far * (0.554 * A - 0.3 * Math.min(1.4, A / 1.8)) / 12.6), x = x0 * fit, z = z0 * fit, h = h0 * Math.pow(fit, 0.8);
-    if (r.state !== 'stage') { r.state = 'stage'; r.born = -0.45 - i * 0.28; r.joy = 0; a.phase = 0; a.root.visible = false; G.updateMatrixWorld(); a.root.position.copy(G.localToWorld(this.v.set(x, 0.36, z))); a.root.rotation.y = G.rotation.y - 0.12 - i * 0.06; for (const l of a.legs) l.rotation.x = 0; }
+    const A = this.g.camera.aspect, far = Math.min(19, 8 + (S.stage.animals[0] ? S.stage.animals[0].height * 1.35 : 5) * 1.15), fit = spot ? 1 : Math.min(1, far * (0.554 * A - 0.3 * Math.min(1.4, A / 1.8)) / 12.6), x = x0 * fit, z = z0 * fit, h = h0 * Math.pow(fit, 0.8);
+    if (r.state !== 'stage') { r.state = 'stage'; r.born = (spot ? -1.05 : -0.45) - i * 0.22; r.joy = 0; a.phase = 0; a.root.visible = false; G.updateMatrixWorld(); a.root.position.copy(G.localToWorld(this.v.set(x, 0.36, z))); a.root.rotation.y = G.rotation.y - 0.12 - i * 0.06; for (const l of a.legs) l.rotation.x = 0; }
     if (r.born < 0) return;
     if (!a.root.visible) { a.root.visible = true; if (!calm) fx.puff(a.root.position.clone().setY(1.2), 5, 1.4, 0xfff0cf); }
     const e = calm ? Math.min(1, r.born / 0.5) : pop(Math.min(1, r.born / 0.45)), k = h / a.height; a.root.scale.setScalar(k * e);

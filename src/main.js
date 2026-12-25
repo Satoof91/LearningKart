@@ -23,7 +23,7 @@ let TR = TRACKS.ar;
 //  - from the 3rd letter on, the HUD hides the glyph: the child hears the name and has to find the shape (recall)
 //  - help (glow, then the letter straight ahead) only appears after mistakes; stars count every miss
 import { makeAnimal, ANIMAL_IDS } from './animals.js';
-import { preloadModels } from './models.js';
+import { preloadModels, makeRunner } from './models.js';
 import { makeFriend, isAnimal } from './friends.js';
 import { Purchase, FREE_WORDS } from './purchase.js';
 import { buildTrack, buildZoo, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowMaterial, blobTex, Confetti, FENCE, LANE, GATE_U } from './world.js';
@@ -33,7 +33,8 @@ import { Voice } from './voice.js';
 import { Sound } from './audio.js';
 import { Store } from './store.js';
 import { Parade, STARTERS, calmOn } from './parade.js';
-import { GARAGE, GARAGE_TABS, TAB_ICON, KART_COLORS, DRIVERS, newlyOpened, nextGift, isOwned } from './garage.js';
+import { Finish, oneMesh, medal, ribbon, glyphURL, medalURL, wordURL, onRibbon, STAR_SLOT, GIFT, TAB_SVG, trailCell } from './show.js';
+import { GARAGE, GARAGE_TABS, KART_COLORS, DRIVERS, newlyOpened, nextGift, isOwned } from './garage.js';
 
 const $ = id => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -274,7 +275,8 @@ function drawWordHud() {
 let starTs = [];
 function starPops(row, stars, t0) {
   starTs.forEach(clearTimeout);
-  starTs = [...row.children].slice(0, stars).map((el, i) => setTimeout(() => { el.classList.add('on'); Sound.star(); }, t0 + i * 300));
+  // each one flies in (.26 s in the style sheet) and is stamped down with its sound and sparks
+  starTs = [...row.children].slice(0, stars).flatMap((el, i) => [setTimeout(() => el.classList.add('on'), t0 + i * 300), setTimeout(() => { Sound.star(); haptic('tick'); }, t0 + i * 300 + (calmOn() ? 0 : 240))]);
 }
 function clearLevel() { if (S.tut) { S.tut = null; $('hud').classList.remove('tut-l', 'tut-r'); }
   starTs.forEach(clearTimeout); starTs = []; clearTimeout(M && M.idleT);
@@ -347,8 +349,8 @@ function startLevel(kind, index, lang) {
   showScreen('hud');
   $('celebrate').classList.add('hidden'); $('pause').classList.add('hidden');
   // intro card
-  if (kind === 'haraka') $('introglyph').innerHTML = sylImgs(index); else if (kind === 'call') $('introglyph').innerHTML = EAR; else $('introglyph').textContent = kind === 'letter' && C.card ? C.card : glyph;
-  $('introglyph').style.color = kind === 'number' ? 'var(--org)' : 'var(--pink)';
+  const big = kind === 'letter' && C.card ? C.card : glyph, wd = kind === 'word' && wordURL(big, '#2b1b6b');
+  $('introglyph').innerHTML = kind === 'call' ? `<span class="plate">${EAR}</span>` : kind === 'haraka' ? `<span class="plate">${sylImgs(index)}</span>` : wd ? `<span class="plate"><img class="wd" alt="${big}" style="--r:${wd.r}" src="${wd.src}"></span>` : `<img class="md" alt="${big}" src="${medalURL(big, kind === 'number' ? '#ff922b' : '#ff4d6d')}">`;
   $('introtext').textContent = kind === 'call' ? ui().modes.call : kind === 'letter' ? ui().collect(C) : kind === 'word' ? ui().buildWord(C) : kind === 'haraka' ? ui().harakaCollect(C) : (C.n ? ui().apples(glyph, C.n) : ui().zero);
   $('introtext').dir = ui().dir;
   // show the animal from the start: letter -> sound -> animal is the memory hook
@@ -378,7 +380,7 @@ function sayIntro() {
 function setChip(text, bg) {
   // a letter with a haraka is drawn as an image: font marks are too small to read in the chip
   if (/[َ-ِ]/.test(text)) $('tglyph').innerHTML = `<img class="syl" alt="${text}" src="${syllableURL(text)}">`;
-  else $('tglyph').textContent = text;
+  else $('tglyph').innerHTML = `<img class="gl" alt="${text}" src="${glyphURL(text)}">`; // drawn by its ink: the font's line box cut the hamza of أ
   if (bg) $('tglyph').style.background = bg;
 }
 function chipShowsTarget() {
@@ -725,10 +727,12 @@ function updatePickups(dt) {
 function syncKart(dt) {
   const m = kart;
   const pos = T.pos(S.u, S.d);
-  const h = T.heading(S.u) + Math.atan2(S.vd, Math.max(6, S.speed));
+  let h = T.heading(S.u) + Math.atan2(S.vd, Math.max(6, S.speed));
+  const fin = S.mode === 'celebrate' && finish.on;
+  if (fin) h = finish.kartAt(pos, m); else if (finish.on) finish.free(m);          // parked beside the new friend
   m.root.position.copy(pos);
   m.root.rotation.y = h;
-  const calm = document.body.classList.contains('calm'), show = S.mode === 'garage';
+  const calm = document.body.classList.contains('calm'), show = S.mode === 'garage' || fin;
   const wob = S.wobble > 0 && !calm ? Math.sin(S.wobble * 40) * S.wobble * 0.25 : 0;
   m.tilt.rotation.z = damp(m.tilt.rotation.z, -S.vd * 0.018 + wob, 10, dt || 0.016);
   m.tilt.position.y = calm ? 0 : Math.sin(S.t * 18) * 0.03 * Math.min(1, S.speed / 10);
@@ -803,56 +807,50 @@ function buildStage() {
   // hide nearby enclosures, mushroom houses and flag strings so the stage is clear
   for (const g of ZOO.decor) g.visible = g.userData.at.distanceTo(best.c) > 34;
   for (const h of S.slotHabs) if (h) h.group.visible = h.group.position.distanceTo(best.c) > 34;
-  const ids = S.kind !== 'number' ? [C.animal] : [];
-  const hab = makeHabitat(C.biome, ids, S.kind === 'word' ? { big: C.word, word: '' } : isHaraka() ? { big: sylRow(S.index), word: '' } : { big: isCall() ? C.ch || C.word : S.kind === 'letter' ? C.ch : C.digit, word: isCall() && !C.ch ? '' : C.word }, { radius: 12, animalScale: 1.35, seed: 99 + S.index, signBack: true });
+  const number = S.kind === 'number', wide = number ? Math.max(6, (C.n > 6 ? Math.ceil(C.n / 2) : C.n) * (C.n > 5 ? 1.9 : 2.3) + 1.8) : 0;       // the table's width (makeAppleTable)
+  const hab = makeHabitat(C.biome, [], null, { radius: 12, seed: 99 + S.index, clear: finish.plan(number, wide) });
   hab.group.position.copy(best.c); hab.group.rotation.y = Math.atan2(road.x - best.c.x, road.z - best.c.z);
+  // the new friend is one skinned mesh, like the parade's: 3 draw calls instead of about 17, and legs for its pose
+  let hero = null; if (!number) { hero = isAnimal(C.animal) ? makeRunner(C.animal) : makeFriend(C.animal); if (hero.meshes) hero.meshes[0].geometry.addEventListener('dispose', () => hero.meshes[0].skeleton.dispose()); hab.animals.push(hero); hab.group.add(hero.root); }
+  finish.build(hab, hero, number);
   hab.items = hab.animals.map(a => ({ root: a.root, baseScale: a.baseScale, animal: a }));
-  if (S.kind === 'number') {
+  if (number) {
     // numbers: exactly n apples on a table, they appear one by one while counting
     const table = makeAppleTable(C.n, TR.digits, TR.lang === 'en');
     table.group.position.set(0, 0.36, 1.5); hab.group.add(table.group);
-    hab.items = table.apples;
+    hab.items = table.apples; for (const a of table.apples) oneMesh(a.apple);
   }
   scene.add(hab.group); S.stage = hab;
 }
 
 // ---------- celebration ----------
 function drawCard() {
-  const C = cur(), cv = $('wordcv'), g = cv.getContext('2d');
-  g.clearRect(0, 0, cv.width, cv.height);
-  const cx = cv.width / 2;
-  if (isCall()) race.card(cv);
-  else if (isHaraka()) {
-    // three circles, one per mark, with the mark's name under each (right to left: fatha first)
-    SYLLABLES[S.index].forEach((x, k) => {
-      const X = cx + (1 - k) * 200;
-      g.fillStyle = x.color; g.beginPath(); g.arc(X, 150, 86, 0, TAU); g.fill();
-      g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      drawSyllable(g, x.ch, X, 150, 150, '#ffffff', 'rgba(0,0,0,.25)', '#ffffff');
-      g.font = `800 46px ${FONT}, sans-serif`; g.fillStyle = x.color; g.fillText(ui().hnames[k], X, 300);
+  // everything stands on a wooden sign (style sheet): a round badge for the letter, a ribbon for the word
+  const C = cur(), cv = $('wordcv'), g = cv.getContext('2d'), k = 1.6, W = cv.width / k, cx = W / 2, en = TR.lang === 'en', INKED = '#2b1b6b';
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, cv.height / k);
+  if (isHaraka()) {
+    // three badges, one per mark, with the mark's name under each (right to left: fatha first)
+    SYLLABLES[S.index].forEach((x, i) => {
+      const X = cx + (1 - i) * 208; medal(g, X, 140, 100, x.color, x.ch, true);
+      g.direction = ui().dir; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 50px ${FONT}, sans-serif`; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#fffaf0'; g.strokeText(ui().hnames[i], X, 300); g.fillStyle = x.color; g.fillText(ui().hnames[i], X, 300);
     });
   } else if (S.kind === 'word') {
     // the letters one by one, then the word they make (Arabic: joined)
-    g.direction = TR.lang === 'en' ? 'ltr' : 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `800 92px ${FONT}, sans-serif`; g.fillStyle = '#ff4d6d';
-    g.fillText(C.parts.join(TR.lang === 'en' ? ' + ' : ' + '), cx, 95);
-    g.font = `800 60px ${FONT}, sans-serif`; g.fillStyle = '#8a5cf6'; g.fillText('↓', cx, 185);
-    drawWordProgress(g, C.word, C.parts.length, cx, 300, C.word.length > 3 ? 150 : 175, '#2b1b6b', '#2b1b6b');
-  } else if (S.kind === 'letter') {
-    g.fillStyle = '#ff4d6d'; g.beginPath(); g.arc(cx, 140, 128, 0, TAU); g.fill();
-    g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.arc(cx, 150, 128, 0, Math.PI); g.fill();
-    // English: capital + small letter («Aa»), the word left-to-right with its letter highlighted
-    const en = TR.lang === 'en';
-    g.direction = en ? 'ltr' : 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${en ? 150 : 190}px ${FONT}, sans-serif`;
-    g.fillStyle = '#fff'; g.fillText(en ? C.card : C.ch, cx, en ? 158 : 168);
-    drawWord(g, C.word, cx, 345, C.word.length > 6 ? 82 : 110, '#2b1b6b', '#ff4d6d', null, C.hi || 0);
+    const n = C.parts.length, r = n > 4 ? 52 : 62, sp = Math.min(r * 2 + 44, (W - 110 - r * 2) / Math.max(1, n - 1));
+    C.parts.forEach((ch, i) => {
+      const X = cx + (en ? i - (n - 1) / 2 : (n - 1) / 2 - i) * sp; medal(g, X, 92, r, '#ff4d6d', ch);
+      if (i) { const x = X - (en ? 1 : -1) * sp / 2; g.strokeStyle = INKED; g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(x - 10, 92); g.lineTo(x + 10, 92); g.moveTo(x, 82); g.lineTo(x, 102); g.stroke(); }
+    });
+    g.fillStyle = INKED; g.beginPath(); g.moveTo(cx - 20, 172); g.lineTo(cx + 20, 172); g.lineTo(cx, 194); g.closePath(); g.fill();
+    ribbon(g, cx, 296, W - 100, 150); const [px, y] = onRibbon(g, C.word, 180, W - 170, 118, 281); drawWordProgress(g, C.word, n, cx, y, px, INKED, INKED);
+  } else if (S.kind === 'number') {
+    medal(g, cx - 62, 132, 126, '#ff922b', String(C.digit));
+    medal(g, cx + 122, 176, 58, '#ffb84d', en ? String(C.alt) : String(C.n));   // the same number in the other script
+    ribbon(g, cx, 326, W - 100, 122); const [px, y] = onRibbon(g, C.word, 140, W - 170, 104, 313); drawWord(g, C.word, cx, y, px, INKED, null);
   } else {
-    g.fillStyle = '#ff922b'; g.beginPath(); g.arc(cx - 70, 140, 128, 0, TAU); g.fill();
-    g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${C.n >= 10 ? 150 : 200}px ${FONT}, sans-serif`;
-    g.fillStyle = '#fff'; g.fillText(C.digit, cx - 70, 170);
-    g.fillStyle = '#ffd6a8'; g.beginPath(); g.arc(cx + 130, 175, 62, 0, TAU); g.fill();
-    g.font = `800 84px ${FONT}, sans-serif`; g.fillStyle = '#c2410c'; g.direction = TR.lang === 'en' ? 'rtl' : 'ltr'; g.fillText(TR.lang === 'en' ? C.alt : String(C.n), cx + 130, TR.lang === 'en' ? 192 : 186); // the same number in the other script
-    drawWord(g, C.word, cx, 350, 110, '#2b1b6b', null);
+    // the letter (English: capital + small, «Aa»), the word with its letter highlighted
+    if (C.ch) medal(g, cx, 132, 126, '#ff4d6d', !en ? C.ch : isCall() ? C.ch + C.ch.toLowerCase() : C.card || C.ch); else if (isCall()) race.card(g, cx, 132, 118);
+    ribbon(g, cx, 326, W - 100, 122); const [px, y] = onRibbon(g, C.word, 160, W - 170, 104, 313); drawWord(g, C.word, cx, y, px, INKED, '#ff4d6d', null, C.hi || 0);
   }
 }
 function celebrate() {
@@ -868,18 +866,19 @@ function celebrate() {
   const first = Store.complete(S.kind, S.index, stars, TR.lang);
   const gifts = newlyOpened(learnBefore, Store.learnStars(), Store.data.owned);
   drawCard();
-  const cs = $('cstars'); cs.innerHTML = '';
-  for (let i = 0; i < 3; i++) { cs.insertAdjacentHTML('beforeend', ICON.star); }
-  starPops(cs, stars, 500);
+  const cs = $('cstars'); cs.innerHTML = STAR_SLOT.repeat(3);
+  starPops(cs, stars, 1050);
+  $('cnext').classList.remove('go');
   $('friend').textContent = isCall() ? ui().callDone : S.kind === 'word' ? ui().wordDone : isHaraka() ? ui().harakaDone : first && S.kind === 'letter' ? ui().friend : '';
-  if (gifts.length) { giftFlag(true); setTimeout(() => sayMenu('gift', { interrupt: false }), 1500); $('friend').textContent += `  🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}`; }
+  if (gifts.length) { giftFlag(true); setTimeout(() => sayMenu('gift', { interrupt: false }), 1500); $('friend').insertAdjacentHTML('beforeend', giftNews(gifts)); }
   $('friend').dir = ui().dir;
   $('celebrate').classList.remove('hidden');
   $('hud').classList.add('hidden');
   Sound.fanfare(); haptic('win');
   confetti.burst(S.stageC.clone().setY(6), 90, 16);
-  S.happyT = 3.5;
+  S.happyT = 3.5; finish.start();
   sayCelebration(first);
+  $('praise').classList.remove('show'); // the word of praise is on its way as a voice: written across the picture it would cover the new friend
 }
 function sayCelebration(first) {
   const C = cur();
@@ -900,7 +899,15 @@ function sayCelebration(first) {
     S.countSaid = false;
   }
 }
+// the news of an opened garage item, with its picture
+function giftNews(gifts) {
+  const pic = it => { const k = Object.keys(GARAGE).find(k => GARAGE[k].includes(it)); try { return k === 'color' ? `<i class="dot" style="--c:${it.color}"></i>` : k === 'trail' ? trailCell(it, kartPic('kart')) : `<img alt="" src="${kartPic(k + ':' + it.id)}">`; } catch (e) { return ''; } };
+  return `<span class="gnews">${GIFT}<b>${ui().garageNew}</b>${gifts.map(pic).join('')}</span>`;
+}
 function updateCounting(dt) {
+  finish.update(dt);
+  // the way on lights up when everything has been said
+  if (!Voice.busy && S.modeT > 3 && (S.kind !== 'number' || !S.countQ || S.countSaid)) $('cnext').classList.add('go');
   if (S.kind !== 'number' || !S.countQ) return;
   for (const q of S.countQ) {
     if (!q.done && S.modeT >= q.t) {
@@ -913,22 +920,16 @@ function updateCounting(dt) {
   for (const a of S.stage.items) if (a.popT != null && a.popT < 1) { a.popT = Math.min(1, a.popT + dt * 3.5); const k = a.popT; const e = 1 + Math.sin(k * Math.PI) * 0.35; a.root.scale.setScalar(a.baseScale * k * e); }
   if (!S.countSaid && S.modeT > S.countEnd + 0.4) { S.countSaid = true; const C = cur(); Voice.say([C.say, pick(TR.praise)], { gap: 400 }); S.happyT = 3; }
 }
+const finish = new Finish({ S, camera, Sound, kart: () => kart, get fx() { return confetti; } });
 function celebrateCamera(dt) {
-  const c = S.stageC, road = T.pos(S.stageU, 0);
-  const toRoad = new THREE.Vector3().subVectors(road, c).setY(0).normalize();
-  const ang = S.kind !== 'number' ? Math.sin(S.t * 0.25) * 0.22 + 0.2 : Math.sin(S.t * 0.25) * 0.08 + 0.04;
-  const dir = toRoad.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
-  const h = S.kind !== 'number' && S.stage.animals[0] ? S.stage.animals[0].height * 1.35 : 5.5;
-  const many = S.kind === 'number' && cur().n > 5;
-  const dist = S.kind !== 'number' ? Math.min(19, 8 + h * 1.15) : many ? 19 : 16;
-  const tp = c.clone().addScaledVector(dir, dist); tp.y = many ? 7.5 : 3 + h * 0.6;
-  const look = c.clone(); look.y = h * (S.kind !== 'number' ? 0.55 : 0.5);
-  const right = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(look, tp).normalize(), new THREE.Vector3(0, 1, 0)).normalize();
-  // slide camera and target together so the subject sits on the right of the card, seen straight on
-  const shift = dist * (S.kind !== 'number' ? 0.3 : 0.42) * Math.min(1.4, camera.aspect / 1.8);
+  // the new friend (or the table of apples) stands in the free part beside the sign, the kart further out: see Finish.frame
+  const F = finish.f, c = S.stageC, number = S.kind === 'number', many = number && cur().n > 5, sway = calmOn() ? 0 : Math.sin(S.t * 0.25) * 0.05;
+  const toRoad = T.pos(S.stageU, 0).sub(c).setY(0).normalize(), dir = toRoad.applyAxisAngle(new THREE.Vector3(0, 1, 0), F.a + sway);
+  const tp = c.clone().addScaledVector(dir, F.D), look = c.clone(); tp.y = number ? (many ? 7.4 : 6) : F.tall ? 5.4 : 4.7; look.y = number ? (F.tall ? 4 : 3) : F.tall ? 4.9 : 4.15;
+  const right = new THREE.Vector3(dir.z, 0, -dir.x), shift = (2 * F.hero - 1) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect * F.D;
   look.addScaledVector(right, -shift); tp.addScaledVector(right, -shift);
-  camPos.x = damp(camPos.x, tp.x, 2.2, dt); camPos.y = damp(camPos.y, tp.y, 2.2, dt); camPos.z = damp(camPos.z, tp.z, 2.2, dt);
-  camLook.x = damp(camLook.x, look.x, 3, dt); camLook.y = damp(camLook.y, look.y, 3, dt); camLook.z = damp(camLook.z, look.z, 3, dt);
+  camPos.x = damp(camPos.x, tp.x, 2.6, dt); camPos.y = damp(camPos.y, tp.y, 2.6, dt); camPos.z = damp(camPos.z, tp.z, 2.6, dt);
+  camLook.x = damp(camLook.x, look.x, 3.4, dt); camLook.y = damp(camLook.y, look.y, 3.4, dt); camLook.z = damp(camLook.z, look.z, 3.4, dt);
   camera.position.copy(camPos); camera.lookAt(camLook);
 }
 // tap the animal to hear it again
@@ -1423,16 +1424,35 @@ function boardEnd(errs, assisted) {
   $('bnext').classList.toggle('hidden', S.index < 0);
   const gifts = newlyOpened(before, Store.learnStars(), Store.data.owned);
   const card = $('bend');
-  const st = card.querySelector('.st'); st.innerHTML = [0, 1, 2].map(() => ICON.star).join('');
-  starPops(st, stars, 400);
+  const st = card.querySelector('.st'); st.innerHTML = STAR_SLOT.repeat(3);
+  starPops(st, stars, 650);
+  // a friend dances beside the sign: the letter's animal in the mailbox, else one the child has met
+  const met = metAnimals(), who = S.kind === 'mailbox' ? cur().animal : pick(met.length ? met : STARTERS);
+  try { card.querySelector('.pal').innerHTML = dancePics(who).map(u => `<img alt="" src="${u}">`).join(''); } catch (e) { /* no second WebGL context: the sign alone */ }
   const pi = (Math.random() * TR.praise.length) | 0;
   card.querySelector('.pr').textContent = TR.praiseShow[pi];
   if (gifts.length) { giftFlag(true); setTimeout(() => sayMenu('gift', { interrupt: false }), 1200); }
-  card.querySelector('.gift').textContent = gifts.length ? `🎁 ${ui().garageNew} ${gifts.map(g => g.icon || '🎨').join(' ')}` : '';
-  card.dir = ui().dir;
+  card.querySelector('.gift').innerHTML = gifts.length ? giftNews(gifts) : '';
+  card.querySelector('.card').dir = ui().dir; $('bnext').classList.remove('go');
   card.classList.remove('hidden');
   Sound.fanfare(); haptic('win');
-  Voice.say(TR.praise[pi]);
+  const lvl = S.lvl; Voice.say(TR.praise[pi]).then(() => { if (S.lvl === lvl) $('bnext').classList.add('go'); });
+}
+// two poses of a dancing friend, shown in turn (drawn with the thumbnails' renderer, but larger)
+function dancePics(id) {
+  if (!thumbR) { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setClearColor(0x000000, 0); }
+  thumbR.setSize(600, 600);
+  const s = new THREE.Scene(), a = makeRunner(id); a.phase = 0; s.add(a.root); const h = a.height;
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 100), out = []; cam.position.set(h * 0.5, h * 0.72, h * 3.1); cam.lookAt(0, h * 0.53, 0);
+  for (const d of [1, -1]) {
+    a.update(0.4, 'idle', 0); a.blinkT = 9; for (const e of a.eyes) e.scale.y = 1;
+    a.inner.rotation.set(-0.06, 0.16 + d * 0.16, d * 0.13); a.inner.position.y = h * 0.03; a.head.rotation.set(-0.05, -d * 0.12, d * 0.15);
+    a.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * (0.85 + (i ? -d : d) * 0.3); });
+    if (a.gait === 'legs') a.legs.forEach((l, i) => { l.rotation.x = i < 2 ? ((i ? 1 : -1) * d > 0 ? -0.85 : 0) : 0; });
+    thumbR.render(s, cam); out.push(thumbR.domElement.toDataURL('image/png'));
+  }
+  a.free(); thumbR.setSize(300, 300); clearTimeout(thumbT); thumbT = setTimeout(thumbFree, 5000);
+  return out;
 }
 // the next level of a board mode (the mailbox skips letters with no level, e.g. English X)
 function boardNext() {
@@ -1845,11 +1865,12 @@ function closeGarage() {
 }
 function renderGarage() {
   const u = ui(), have = Store.learnStars(), look = Store.data.look, next = nextGift(have, Store.data.owned);
+  $('garage').classList.remove('hidden'); // shown first: the tiles are sized to the panel below
   $('gstars').textContent = have;
-  $('gnext').textContent = next ? '🎁 ' + u.gNext(TRACKS[u.dir === 'rtl' ? 'ar' : 'en'].digits(next)) : u.gAll; $('gnext').dir = u.dir;
+  $('gnext').innerHTML = next ? `${GIFT}<span>${u.gNext(TRACKS[u.dir === 'rtl' ? 'ar' : 'en'].digits(next))}</span>` : u.gAll; $('gnext').dir = u.dir;
   const tabs = $('gtabs'); tabs.innerHTML = '';
   for (const t of GARAGE_TABS) {
-    const b = document.createElement('button'); b.className = 'gtab' + (t === gTab ? ' on' : ''); b.innerHTML = `<i>${TAB_ICON[t]}</i><span>${u.gTabs[t]}</span>`; b.setAttribute('aria-label', u.gTabs[t]);
+    const b = document.createElement('button'); b.className = 'gtab' + (t === gTab ? ' on' : ''); b.innerHTML = `<i>${TAB_SVG[t]}</i><span>${u.gTabs[t]}</span>`; b.setAttribute('aria-label', u.gTabs[t]);
     b.addEventListener('click', () => { Sound.click(); gTab = t; renderGarage(); });
     tabs.appendChild(b);
   }
@@ -1870,23 +1891,28 @@ function renderGarage() {
   // the real thing instead of an emoji: this child's kart and hats
   const pic = (what, icon) => { try { return `<img alt="" src="${kartPic(what)}">`; } catch (e) { return icon; } };
   if (gTab === 'body') for (const it of GARAGE.body) cell(pic('body:' + it.id, it.icon), look.body === it.id, it.cost, () => { look.body = it.id; }, 'body', it);
-  if (gTab === 'trail') for (const it of GARAGE.trail) cell(it.icon, (look.trail || 'none') === it.id, it.cost, () => { look.trail = it.id; }, 'trail', it);
+  if (gTab === 'trail') for (const it of GARAGE.trail) cell(trailCell(it, kartPic('kart')), (look.trail || 'none') === it.id, it.cost, () => { look.trail = it.id; }, 'trail', it);
   if (gTab === 'hat') for (const it of GARAGE.hat) cell(pic('hat:' + it.id, it.icon), look.hat === it.id, it.cost, () => { look.hat = it.id; }, 'hat', it);
-  if (gTab === 'color') for (const it of GARAGE.color) cell(`<span class="dot" style="background:${it.color}"></span>`, Store.data.kart === it.id, it.cost, () => { Store.data.kart = it.id; }, 'color', it);
+  if (gTab === 'color') for (const it of GARAGE.color) cell(`<span class="dot" style="--c:${it.color}"></span>`, Store.data.kart === it.id, it.cost, () => { Store.data.kart = it.id; }, 'color', it);
   if (gTab === 'skin') {
     // who drives: a boy or a girl (with a skin tone), or any animal of the game
     const human = DRIVERS.includes(look.driver);
     cell(pic('driver:boy', '👦'), look.driver === 'boy', 0, () => { look.driver = 'boy'; });
     cell(pic('driver:girl', '👧'), look.driver === 'girl', 0, () => { look.driver = 'girl'; });
-    if (human) for (const it of GARAGE.skin) cell(`<span class="dot" style="background:${it.color}"></span>`, look.skin === it.id, it.cost, () => { look.skin = it.id; });
+    if (human) for (const it of GARAGE.skin) cell(`<span class="dot" style="--c:${it.color}"></span>`, look.skin === it.id, it.cost, () => { look.skin = it.id; });
     for (const id of ANIMAL_IDS) cell(`<img alt="" src="${thumb(id)}">`, look.driver === id, 0, () => { look.driver = id; });
   }
   if (gTab === 'pilot') {
     const met = metAnimals();
-    cell(`<span style="font-size:.5em;font-weight:800">${u.pilotNone}</span>`, !look.pilot, 0, () => { look.pilot = ''; });
+    cell(`<span class="none">${u.pilotNone}</span>`, !look.pilot, 0, () => { look.pilot = ''; });
     if (!met.length) { const e = document.createElement('div'); e.className = 'gempty'; e.textContent = u.pilotEmpty; box.appendChild(e); }
     for (const id of met) cell(`<img alt="" src="${thumb(id)}">`, look.pilot === id, 0, () => { look.pilot = id; });
   }
+  // tiles as large as the panel allows; a long list scrolls at a comfortable size
+  const n = box.children.length, W = box.clientWidth - 12, H = box.clientHeight - 14, gap = 10; let best = 0;
+  for (let c = 1; c <= n; c++) best = Math.max(best, Math.min((W - gap * (c - 1)) / c, (H - gap * (Math.ceil(n / c) - 1)) / Math.ceil(n / c), 170));
+  if (best < 68) best = Math.min(104, (W - 2 * gap) / 3);
+  box.style.setProperty('--cell', Math.floor(best) + 'px');
 }
 $('garagebtn').addEventListener('click', () => openGarage('title'));
 $('gclose').addEventListener('click', closeGarage);
@@ -1905,11 +1931,11 @@ function kartTrail(dt, moving) {
   confetti.burst(tmpV, 1, 1.6, tr.cols, 0.3);
 }
 function garageCamera(dt) {
-  const c = kart.root.position, a = 0.9 + Math.sin(S.modeT * 0.35) * 0.9;
-  const tp = new THREE.Vector3(c.x + Math.sin(T.heading(S.u) + a) * 10.5, 4.6, c.z + Math.cos(T.heading(S.u) + a) * 10.5);
+  const c = kart.root.position, a = 0.9 + Math.sin(S.modeT * 0.35) * 0.9, far = camera.aspect < 1.6 ? 12.2 : 10.5; // tablets: further away, so the whole kart fits beside the panel
+  const tp = new THREE.Vector3(c.x + Math.sin(T.heading(S.u) + a) * far, 4.6, c.z + Math.cos(T.heading(S.u) + a) * far);
   const look = new THREE.Vector3(c.x, 1.8, c.z);
   const fwd = new THREE.Vector3().subVectors(look, tp).normalize(), right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
-  const shift = 3.6 * Math.min(1.3, camera.aspect / 1.8);
+  const shift = far > 11 ? far * 0.554 * camera.aspect * 0.5 : 3.6 * Math.min(1.3, camera.aspect / 1.8);
   look.addScaledVector(right, -shift); tp.addScaledVector(right, -shift);
   camPos.x = damp(camPos.x, tp.x, 3, dt); camPos.y = damp(camPos.y, tp.y, 3, dt); camPos.z = damp(camPos.z, tp.z, 3, dt);
   camLook.x = damp(camLook.x, look.x, 4, dt); camLook.y = damp(camLook.y, look.y, 4, dt); camLook.z = damp(camLook.z, look.z, 4, dt);
