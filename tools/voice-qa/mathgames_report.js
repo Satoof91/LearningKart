@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const [page, ...parts] = process.argv.slice(2), J = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const voice = path.join(__dirname, '..', '..', 'assets', 'voice'), got = parts.flatMap(J);
-const SETS = [['mathgames', 'Number train and bridge'], ['why', 'Why an answer is wrong']].filter(([n]) => fs.existsSync(path.join(__dirname, n + '-lines.json')));
+const SETS = [['mathgames', 'Number train and bridge'], ['why', 'Why an answer is wrong'], ['div', 'Division sums']].filter(([n]) => fs.existsSync(path.join(__dirname, n + '-lines.json')));
 const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const dir = path.relative(path.dirname(path.resolve(page)), voice).split(path.sep).map(encodeURIComponent).join('/');
 const row = r => `<tr class="${r.ok ? '' : 'bad'}"><td>${r.recorded ? `<audio controls preload="none" src="${dir}/${r.id}.mp3"></audio>` : 'not recorded yet'}</td><td dir="${r.lang === 'ar' ? 'rtl' : 'ltr'}" lang="${r.lang}" class="t">${esc(r.text)}</td><td><small>${r.id}${!r.ok && r.heard ? '<br>heard: ' + esc(r.heard) : ''}</small></td></tr>`;

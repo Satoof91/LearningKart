@@ -30,8 +30,10 @@ def words(t):
     t = unicodedata.normalize('NFKC', t); t = re.sub('[\u064b-\u0652\u0640\u0670]', '', t); t = re.sub('[أإآ]', 'ا', t).replace('ى', 'ي').replace('ة', 'ه')
     return re.sub(r'[^\u0621-\u064a0-9 ]', ' ', t).split()
 KASRA = {'ابني': 'ابن', 'هاتاني': 'هاتان', 'اعطي': 'اعط', 'عصي': 'عصا'}   # the short i at the end written as a letter, and عصى for عصا: the same words, spelled by ear
+BIG = {l['id'].split('-')[2]: ' '.join(words(l['text'].split('،')[0])) for l in LINES if l['id'].startswith('div-ar-')}   # «14» for «أربعة عشر»: Whisper writes numbers as digits
 def same(a, b):
     """the same words; a digit counts as its number word, and where Whisper puts a space does not matter"""
+    a = re.sub(r'\d{2,}', lambda m: BIG.get(m.group(0), m.group(0)), a.replace('÷', ' قسمة ').replace('=', ' يساوي ')) if BIG else a
     a, b = [KASRA.get(w, w) for w in words(a)], words(b); return ''.join(a) == ''.join(b) or (len(a) == len(b) and all(x == y or y in DIGIT.get(x, ()) for x, y in zip(a, b)))
 def load(f, sr):
     b = subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', str(sr), '-']); return np.frombuffer(b, np.int16).astype(np.float32) / 32768
