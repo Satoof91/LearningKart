@@ -1769,6 +1769,8 @@ async function handsTap(e) {
   if (sub) { const x = $('adB').querySelector('span:not(.lit)'); if (x) x.classList.add('lit'); }
   if (n < all) { if (A.guide) handTo(nextApple()); return; }
   // all of them: now the question, and the numbers to choose from
+  // the child may take any apple: the ones left are numbered first and the taken ones last, as the counting and explanations expect
+  if (sub) { const sp = [...$('adA').querySelectorAll('[data-i]')], gone = x => x.classList.contains('out'); [...sp.filter(x => !gone(x)), ...sp.filter(gone)].forEach((x, i) => { x.dataset.i = i; }); }
   A.hands = false; guideOff(); $('adeq').classList.remove('hands'); await sleep(750); if (!live()) return;
   $('adeq').querySelectorAll('.lit').forEach(x => x.classList.remove('lit'));
   setHelp('adhelp', sub ? ui().subHint : ui().addHint, false);

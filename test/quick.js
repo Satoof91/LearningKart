@@ -348,7 +348,15 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   });
   check('every answer of the board games takes the finger', cov.seen > 30 && !cov.bad.length, JSON.stringify(cov));
 
-  check('no page errors', errs.length === 0, errs.join(' | '));
+// subtraction with the hands: whichever apples the child takes, exactly the right number stays, also after a wrong answer
+  const took = await p.evaluate(async () => {
+    const L = window.__lk, nap = ms => new Promise(r => setTimeout(r, ms)), until = async f => { for (let i = 0; i < 300 && !f(); i++) await nap(50); };
+    L.Store.data.seen.push('guide:sub', 'lesson:sub-ar'); L.startLevel('sub', 1, 'ar'); await until(() => L.S.mode === 'add' && L.add.op === 'sub' && !L.add.busy && !L.add.hands);
+    const P = L.add.list[L.add.round], left = () => document.querySelectorAll('#adA span[data-i]:not(.out)').length, before = left();
+    document.querySelector(`#adans [data-n="${P.choices.find(n => n !== P.ans)}"]`).click(); await until(() => !L.add.busy); return { ans: P.ans, before, after: left() };
+  });
+  check('subtraction: the apples left on the tray are the answer, before and after a mistake', took.ans === took.before && took.ans === took.after, JSON.stringify(took));
+    check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }
   console.log('all quick checks passed');
