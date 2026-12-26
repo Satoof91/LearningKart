@@ -46,7 +46,7 @@
   "word-17-onset": "takes-fix7/cut/word-17-onset__r5p6_dd+0.0_t0.65_122070_k15.wav"
  },
  "kept_from_game": [],
- "english_voice_ids_without_en_prefix": "num-en-*, mul-line-en-*, math-lesson-en-* are English and are not Tala",
+ "english_voice_ids_without_en_prefix": "num-en-*, mul-line-en-*, math-lesson-en-*, ntrain-en-*, bridge-en-* are English and are not Tala",
  "licence_note": "Phonon 40m is published under CC BY-NC 4.0; confirm a commercial licence with Gradium before a store release",
  "previous": "chatterbox (Amal clone) + ar-QA-AmalNeural stopgaps + ar-TN-ReemNeural for ث; see git history of this file"
 }
