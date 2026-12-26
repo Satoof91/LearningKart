@@ -157,7 +157,7 @@ export const numSay = (lang, n) => (lang === 'en' ? (n <= 10 ? EN_NUMBERS[n].say
 // the question. Arabic: one natural sentence per question («ثَلَاثَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟»), like the addition
 // questions; English: "three" + "times" + "four" + "equals" from single clips.
 // the division question («سِتَّة، قِسْمَة، اثْنَان، يُسَاوِي؟»): one sentence too; t ÷ k with k 2-10 and the answer 1-10
-const sayAr = n => numSay('ar', n).replace(/\.$/, '');
+const sayAr = n => numSay('ar', n).replace(/\.$/, '').replace('ة وَ', 'ةٌ وَ'); // «ثَمَانِيَةٌ وَعِشْرُون»: the taa inside a sentence is said (owner)
 export const divQuestion = (t, k) => `${sayAr(t)}، قِسْمَة، ${sayAr(k)}، يُسَاوِي؟`;
 export const mulQuestion = (a, b) => `${NUMBERS[a].say}، ضَرْب، ${NUMBERS[b].say}، يُسَاوِي؟`;
 export const MUL_WORDS = { en: { times: 'times' } };
