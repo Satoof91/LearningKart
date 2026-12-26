@@ -156,8 +156,9 @@ export const numSay = (lang, n) => (lang === 'en' ? (n <= 10 ? EN_NUMBERS[n].say
 
 // the question. Arabic: one natural sentence per question («ثَلَاثَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟»), like the addition
 // questions; English: "three" + "times" + "four" + "equals" from single clips.
-// the division question («سِتَّة، قِسْمَة، اثْنَان، يُسَاوِي؟»): one sentence too; every t ÷ k with k and the answer up to 10
-export const divQuestion = (t, k) => `${numSay('ar', t)}، قِسْمَة، ${numSay('ar', k)}، يُسَاوِي؟`;
+// the division question («سِتَّة، قِسْمَة، اثْنَان، يُسَاوِي؟»): one sentence too; t ÷ k with k 2-10 and the answer 1-10
+const sayAr = n => numSay('ar', n).replace(/\.$/, '');
+export const divQuestion = (t, k) => `${sayAr(t)}، قِسْمَة، ${sayAr(k)}، يُسَاوِي؟`;
 export const mulQuestion = (a, b) => `${NUMBERS[a].say}، ضَرْب، ${NUMBERS[b].say}، يُسَاوِي؟`;
 export const MUL_WORDS = { en: { times: 'times' } };
 export const MUL_LINES = {
@@ -188,7 +189,7 @@ export function mulVoiceLines() {
   }
   for (let a = 2; a <= 5; a++) out.push({ id: `mul-ar-${a}-0`, text: mulQuestion(a, 0), note: 'سؤال ضرب' });
   for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) out.push({ id: `mul-ar-${a}-${b}`, text: mulQuestion(a, b), note: 'سؤال ضرب' });
-  for (let k = 1; k <= 10; k++) for (let n = 1; n <= 10; n++) out.push({ id: `div-ar-${k * n}-${k}`, text: divQuestion(k * n, k), note: 'سؤال قسمة' });
+  for (let k = 2; k <= 10; k++) for (let n = 1; n <= 10; n++) out.push({ id: `div-ar-${k * n}-${k}`, text: divQuestion(k * n, k), note: 'سؤال قسمة' });
   out.push({ id: 'en-math-times', text: MUL_WORDS.en.times, note: 'math sign', lang: 'en' });
   for (const [k, t] of Object.entries(MUL_LINES.ar)) out.push({ id: `mul-line-ar-${k}`, text: t, note: 'الضرب' });
   for (const [k, t] of Object.entries(MUL_LINES.en)) out.push({ id: `mul-line-en-${k}`, text: t, note: 'multiplication', lang: 'en' });
