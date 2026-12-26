@@ -242,7 +242,7 @@ const GAMES = {
     // the tapped letter says its own name, then the question again
     wrong(r, k) {
       const clue = LETTER_CLUE[r.ch]; X.guide.setHelp('vghelp', plain(clue), true);
-      Voice.say([letterLine([...r.word][+k]), Voice.hasClip(clue) ? clue : null, X.TR().lines.find(letterOf(r.ch))], { gap: 350 });
+      Voice.say([letterLine([...r.word][+k]), Voice.hasClip(clue) ? clue : null, X.TR().lines.find(letterOf(r.ch))].filter(Boolean), { gap: 350 });
     },
     async right(r, el) {
       el.classList.add('ok');

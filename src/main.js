@@ -581,7 +581,7 @@ function hitPickup(p) {
     if (isHaraka()) retarget(); // the marks on the road get their colours back straight away
     // harakat: spell what was picked («بَاءْ، كَسْرَة، بِ»), then ask for the wanted one
     const clue = isHaraka() ? WHY.ar['h' + want.h] : TR.lang === 'ar' ? LETTER_CLUE[want.ch] : '', more = clue || (want.say ? TR.lines.sound(want) : '');
-    Voice.say([isHaraka() ? HLINES.spell(p.letter) : TR.lines.wrong(p.letter), recorded(more), findLine(want)], { gap: 260 });
+    Voice.say([isHaraka() ? HLINES.spell(p.letter) : TR.lines.wrong(p.letter), recorded(more), findLine(want)].filter(Boolean), { gap: 260 });
     whyCard(p.letter.ch, want.ch, clue ? plain(clue) : '');
     setChip(want.ch, isHaraka() ? want.color : 'var(--pink)'); pingChip(); S.chipBusy = true;
     clearTimeout(S.chipT); S.chipT = setTimeout(() => { S.chipBusy = false; if (S.mode === 'drive') chipShowsTarget(); }, 2600);
@@ -610,7 +610,7 @@ function hitPickup(p) {
       Sound.wrong(); haptic('bump'); showX();
       p.mat.color.setHex(0x9aa5b1);
       // name the digit that was picked, then ask again
-      Voice.say([TR.numbers[p.n].say, recorded(WHY[TR.lang].raceNum), recorded(C.say), digitAsk()], { gap: 350 });
+      Voice.say([TR.numbers[p.n].say, recorded(WHY[TR.lang].raceNum), recorded(C.say), digitAsk()].filter(Boolean), { gap: 350 });
       whyCard(TR.digits(p.n), `<span class="apx">${'<i></i>'.repeat(S.need)}</span>`, plain(WHY[ui().dir === 'rtl' ? 'ar' : 'en'].raceNum).replace(/:$/, ''));
     }
     p.pop = 0;
@@ -1438,7 +1438,7 @@ async function mailTap(k) {
     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
     // name the letter that was picked, then the word again
     setHelp('mlhelp', whyText('start'), true); clearTimeout(M.helpT); M.helpT = setTimeout(() => setHelp('mlhelp', ui().mailHint, false), 5000);
-    Voice.say([TR.lines.wrong(M.boxes[k]), recorded(WHY[TR.lang].start), M.wrongNow > 1 ? P.sound : P.say], { gap: 350 });
+    Voice.say([TR.lines.wrong(M.boxes[k]), recorded(WHY[TR.lang].start), M.wrongNow > 1 ? P.sound : P.say].filter(Boolean), { gap: 350 });
     if (M.wrongNow >= 2) { if (M.wrongNow === 2) M.assisted++; mailHint(); }
     return;
   }
@@ -1578,7 +1578,7 @@ async function reviewTap(k) {
     btn.classList.remove('enter', 'shake'); void btn.offsetWidth; btn.classList.add('shake', 'gone');
     // name the letter that was picked, then the question again
     const L = TR.letters[R.t], clue = TR.lang === 'ar' ? LETTER_CLUE[L.ch] : ''; whyCard(TR.letters[i].ch, L.ch, plain(clue));
-    Voice.say([TR.lines.wrong(TR.letters[i]), recorded(clue || TR.lines.sound(L)), TR.lines.find(L)]);
+    Voice.say([TR.lines.wrong(TR.letters[i]), recorded(clue || TR.lines.sound(L)), TR.lines.find(L)].filter(Boolean));
     if (RV.wrongNow >= 2) { if (RV.wrongNow === 2) RV.assisted++; document.querySelector(`.rvb[data-k="${R.opts.indexOf(R.t)}"]`).classList.add('hint'); }
     return;
   }
