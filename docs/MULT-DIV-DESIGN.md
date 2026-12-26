@@ -1,7 +1,7 @@
 # Multiplication and division: design
 
 Status: **approved 22 Nov 2026.** Built: multiplication stages A, B and C (levels 1-20), `src/mult.js` +
-`src/mgames.js`, behind `MUL_ENABLED`. Next: the owner plays them, then division stage A.
+`src/mgames.js`, behind `MUL_ENABLED`. Division stage A (levels 1-5) is built too, `src/divide.js`; the owner plays it, then stages B and C.
 
 Goal: a child who can count and add to 10 ends up knowing every fact to 10 × 10 and its division, and
 understands why each one is true. Two new chips in the Numbers world: **Multiplication (الضرب)** with 20
@@ -14,7 +14,7 @@ levels and **Division (القسمة)** with 15 levels.
 2. **One new idea per level.** A level never introduces two things at once.
 3. **The picture fades inside a level.** Rounds 1-2 show the picture, round 3 shows it faded, rounds 4-5
    show numbers only. The 💡 button brings the picture back at any time.
-4. **A wrong answer teaches.** After two wrong taps the picture comes back and is counted aloud (same rule as
+4. **A wrong answer teaches.** The first wrong tap is explained (`src/why.js`). After two wrong taps the picture comes back and is counted aloud (same rule as
    the other board games). A missed question returns once more before the level ends.
 5. **Tricks are taught, not hidden.** Each table has a short lesson (like the vowel lessons: plays once,
    ⏭ skips, 📖 replays) that shows its trick.
@@ -43,8 +43,8 @@ Level 7 is the most valuable single lesson: it halves the number of facts to lea
 | # | Table | Trick taught in its lesson |
 |---|---|---|
 | 8 | × 2 | Doubles: the number and its twin (the child already adds `4 + 4`) |
-| 9 | × 10 | Put a zero behind it |
-| 10 | × 5 | Half of × 10; answers end in 5 or 0 |
+| 9 | × 10 | Count the tens: 10, 20, 30 |
+| 10 | × 5 | Count hands, five fingers each: 5, 10, 15 ("half of × 10" confused children: owner, 26 Dec 2026) |
 | 11 | × 1 and × 0 | One basket is just the number; empty baskets hold nothing |
 | 12 | × 3 | Double, then one more group |
 | 13 | × 4 | Double, then double again |

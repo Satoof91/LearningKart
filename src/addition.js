@@ -2,6 +2,8 @@
 //   addition:    two groups of apples, «٢ + ١ = ؟»; a right answer counts ALL the apples aloud.
 //   subtraction: «٥ − ٢ = ؟»; the apples taken away are crossed out, a right answer makes them fade from the
 //                first group and the voice counts the apples that are LEFT («صِفْر» when none are left).
+// The first three levels start with the hands (`hands`): the child taps the apples together, or takes them away, and picks
+// the number afterwards. A wrong answer is explained (src/why.js).
 // The voice uses only recorded clips (the number clips 0-10). There is no recorded «زائد / ناقص / يساوي»
 // ("plus / minus / equals"), so the signs are shown, not spoken. Counting is the lesson.
 
@@ -74,7 +76,7 @@ export function mathLevel(op, i) {
     const p = op === 'sub' ? subProblem(lv, zeroNow) : addProblem(lv, zeroNow);
     const last = out[out.length - 1];
     if (last && last.a === p.a && last.b === p.b) continue; // never the same question twice in a row
-    out.push({ ...p, op, choices: choices(p, op) });
+    out.push({ ...p, op, choices: choices(p, op), ...(i < 3 && out.length < 3 ? { hands: true } : {}) });
   }
   return out;
 }

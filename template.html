@@ -314,6 +314,17 @@ body.calm .mbox.got .bx,body.calm .lpal,body.calm .rvb .fly,body.calm #mg .mkart
 #adeq .ap span.lit{transform:scale(1.32) translateY(-6%);z-index:2;filter:drop-shadow(0 0 0 #ffd23f) drop-shadow(0 0 5px #ffd23f)}
 /* subtraction: the apples taken away are crossed out, and leave the first crate on a right answer */
 #adeq .ap span.x{background-image:var(--appleX)}
+#adeq .ap span.cnt{transform:scale(1.12)}#adeq .ap span.cnt::after{content:attr(data-c);position:absolute;inset:auto 0 -8% 0;margin:auto;width:1.5em;line-height:1.45;font:800 calc(var(--s)*.34)/1.45 LKFont,"Trebuchet MS",sans-serif;text-align:center;color:var(--ink);background:#ffe27a;border:2.5px solid var(--line);border-radius:50%}
+#adeq.hands .grp{cursor:pointer}
+/* why it was wrong, while driving: what was picked, and what is wanted */
+#whyc{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(var(--st) + clamp(74px,22vh,170px));display:flex;flex-direction:column;align-items:center;gap:1vh;z-index:6;pointer-events:none;opacity:0;transform:translateY(-12px) scale(.9);transition:opacity .2s,transform .2s;font-family:LKFont,"Trebuchet MS",sans-serif}
+#whyc.on{opacity:1;transform:none}#whyc .rw{display:flex;gap:clamp(10px,2.4vw,24px)}#whyc .tl{position:relative;min-width:clamp(52px,16vh,120px);height:clamp(52px,16vh,120px);padding:0 .3em .1em;display:grid;place-items:center;font-weight:800;font-size:clamp(28px,9.4vh,72px);line-height:1;color:var(--ink);background:var(--cream);border:4px solid #3fae55;border-radius:22%;box-shadow:0 0 0 3px var(--line),0 6px 0 3px var(--line)}
+#whyc .tl.bad{border-color:#ff5c7a;background:#e9e4ee;color:#6b6480;transform:scale(.86)}#whyc .tl::after{content:'✓';position:absolute;bottom:-.3em;inset-inline-end:-.3em;width:1.4em;height:1.4em;border-radius:50%;background:#2f9e44;color:#fff;border:3px solid var(--line);display:grid;place-items:center;font:800 clamp(12px,3.6vh,26px)/1 sans-serif}#whyc .tl.bad::after{content:'✕';background:#ff3b5c}
+#whyc .tx{font-weight:800;font-size:clamp(14px,4.2vh,30px);line-height:1.35;color:var(--ink);background:#ffd23f;border:3px solid var(--line);border-radius:12px;box-shadow:0 4px 0 var(--line);padding:.06em .7em .2em;white-space:nowrap}#whyc .tx:empty{display:none}#whyc .apx{display:inline-flex;gap:2px;max-width:5.2em;flex-wrap:wrap;justify-content:center;font-size:.36em}#whyc .apx i{width:1em;height:1em;background:var(--apple) center/contain no-repeat}
+#adeq .ap span.left{animation:pulse .6s infinite;filter:drop-shadow(0 0 0 #ff3b6b) drop-shadow(0 0 6px #ff3b6b);z-index:2}
+#adeq .ap span.none{background:none;border:3px dashed #7a4a22;border-radius:50%;transform:scale(.8);opacity:.85}
+#adans.wait{visibility:hidden}#adans,#mgans{transition:opacity .2s}#adans.off,#mgans.off{opacity:.45;pointer-events:none}#mgans.wait{visibility:hidden}
+#adans button.no,#mgans button.no{opacity:.5;filter:grayscale(.8)}
 #adeq .ap span.out{opacity:0;transform:translateY(-90%) rotate(40deg) scale(.4);transition:opacity .45s,transform .45s}
 #adeq .dg{position:relative;margin-top:-1.4vh;font-weight:800;font-size:clamp(30px,min(10.4vh,6vw),92px);line-height:1.18;min-width:1.5em;padding:0 .25em .04em;text-align:center;color:var(--ink);background:linear-gradient(var(--cream) 84%,#ecdcc0 84%);border:3.5px solid var(--line);border-radius:.3em .34em .28em .36em;box-shadow:0 5px 0 var(--line);font-family:LKFont,"Trebuchet MS",sans-serif}
 #adeq .grp.say .dg{background:linear-gradient(#ffe27a 84%,#f0b93a 84%)}
@@ -431,6 +442,16 @@ body.calm .mbox.got .bx,body.calm .lpal,body.calm .rvb .fly,body.calm #mg .mkart
 #mg .mtab.faded .mgd{opacity:.32}
 #mg .mtab .mgd{gap:.06em}
 #mg .mgd.cols{flex-direction:row}
+#mg .mgd.hands{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:7.6em;direction:inherit}#mg .hd{display:block;width:1em;height:1em}
+#mg .mshare{display:flex;flex-direction:column;align-items:center;gap:.45em}#mg .mpile{display:flex;gap:.04em;padding:.1em .3em;min-height:1.2em;background:var(--plank) 0 0/auto 1.2em;border:3.5px solid var(--line);border-radius:.4em;box-shadow:0 5px 0 var(--line);direction:ltr;flex-wrap:wrap;justify-content:center;max-width:11.4em}
+#mg .mpile .fr{transition:transform .3s,opacity .3s}#mg .mpile .fr.away{opacity:.12;transform:scale(.6)}#mg .mshare .fr.new{animation:zoomIn .3s}#mg .fr.none{background:none;border:3px dashed #7a4a22;border-radius:50%;transform:scale(.8)}
+#mg .mto{display:flex;align-items:flex-end;justify-content:center;gap:.7em}#mg .mpl{position:relative;display:flex;flex-direction:column;align-items:center;transition:transform .2s}#mg .mpl img{width:2.9em;height:2.9em;object-fit:contain;margin-top:-.25em;pointer-events:none}
+#mg .mpl .in{display:grid;grid-template-columns:repeat(var(--c,1),1em);grid-auto-rows:1em;min-height:calc(var(--r,1)*1em);align-content:end;justify-content:center;padding:.08em .25em;background:var(--cream);border:3px solid var(--line);border-radius:.45em;box-shadow:0 4px 0 var(--line);direction:ltr}
+#mg .mpl .tot{bottom:-.2em;inset-inline-end:-.5em}#mg .mpl.lit{transform:translateY(-4%) scale(1.05)}#mg .mpl.lit .in{background:#ffe27a}
+#mg .mshare.rows{flex-direction:row;gap:1.2em}#mg .rows .mpile{flex-wrap:wrap;width:5.9em;justify-content:center;background-size:auto 1em}#mg .rows .mto{flex-direction:column;gap:.16em;align-items:stretch}#mg .rows .mpl.mgr{flex-direction:row;padding:.05em .2em}#mg .rows .mpl .in{display:flex;background:none;border:0;box-shadow:none;padding:0;min-height:1em;justify-content:flex-start}#mg .rows .mpl .tot{inset-inline-start:calc(100% + .3em);inset-inline-end:auto;bottom:auto}
+#mg .mbag{position:relative;min-width:2.3em;display:flex;flex-direction:column;align-items:center;transition:transform .2s}#mg .mbag .in{display:flex;flex-wrap:wrap;justify-content:center;width:calc(var(--n,2)*1.02em);min-height:.75em;margin-bottom:-.35em;direction:ltr}#mg .mbag .bg{position:relative;display:block;width:2.4em;height:1.75em;background:#e7b06f;border:3.5px solid var(--line);border-radius:.15em .15em .4em .4em;box-shadow:0 5px 0 var(--line),inset 0 -.3em 0 rgba(120,60,20,.25)}#mg .mbag .bg::before{content:'';position:absolute;left:8%;right:8%;top:.25em;border-top:3px dashed #a56a34}
+#mg .mbag .tot{bottom:.3em;left:50%;margin-left:-.8em}#mg .mbag.lit{transform:translateY(-6%) scale(1.06)}#mg .mbag.next{opacity:.55}#mg.hands .mbag.next,#mg.hands .mgp{cursor:pointer}#mg.hands .mbag.next{opacity:.9;animation:pulse 1s infinite}
+#mg .left{animation:pulse .6s infinite;filter:drop-shadow(0 0 0 #ff3b6b) drop-shadow(0 0 6px #ff3b6b);z-index:2}#mg .mgp.extra{opacity:.6}
 #mg .mgd.cols .mgr{flex-direction:column;padding:.12em .03em;gap:.04em}
 #mg .mtab .mgr{background:#fff0cf;border-width:2px;transition:background .2s,transform .2s,opacity .4s,filter .4s}
 #mg .mtab .mgr.p1{background:#bfe3ff}
@@ -1170,7 +1191,7 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
   <div id="starchip" data-icon="star"><b id="hstars">0</b></div>
   <button id="pausebtn" class="cbtn round" data-icon="pause" data-aria="pause" aria-label="pause"></button>
 </div>
-<div id="praise"></div><div id="xmark"></div>
+<div id="praise"></div><div id="xmark"></div><div id="whyc"></div>
 <div id="intro" class="hidden"><div class="card sign"><div class="irow"><div id="introglyph"></div><img id="introimg" class="hidden" alt=""></div><div id="introtext" class="rib"></div></div></div>
 
 <div id="celebrate" class="hidden">

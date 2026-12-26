@@ -264,7 +264,9 @@ export class CallRace {
     } else {
       // the guided first round costs nothing
       if (!this.guide) S.wrong++; S.recentWrong = true; S.missStreak++; p.pair.handled = true; g.wrong(p, at);
-      R.bush.shake = 0.5; this.say([p.letter.say]); this.next(112);
+      R.bush.shake = 0.5; this.next(112);
+      // the picked animal is named and lets its own call be heard: it is another one; then the asked call comes again
+      const run = this.run, on = () => run === this.run && !S.paused && this.phase === 'go' && !this.calling && !g.Voice.busy; Promise.resolve(this.say([p.letter.say])).then(() => { if (on()) g.Sound.animalCall(p.letter.id, 0.6, on); });
     }
     p.pop = 0;
   }

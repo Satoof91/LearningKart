@@ -8,8 +8,10 @@ import { MUL_LEVELS } from './mult.js';
 import { Bridge } from './bridge.js';
 import { BRIDGE_LEVELS, bridgeSign } from './bridgedata.js';
 import { NumberTrain } from './ntrain.js';
+import { DIV_LEVELS } from './divide.js';
+import { WHY, LETTER_CLUE, plain, whySum } from './why.js';
 import { TRAIN_LEVELS, trainStep } from './ntraindata.js';
-import { initMulGames, startMul, mulState, mulAnswer } from './mgames.js';
+import { initMulGames, startMul, startDiv, mulState, mulAnswer } from './mgames.js';
 import { initVowelGames, startVowel, vowelState, vowelAnswer, introState } from './vgames.js';
 import { paintBg, PLACE_OF } from './boardbg.js';
 import { BOARD_ICON, MAIL_COLORS, mailbox, PARCEL, balloon, POP, helpHtml } from './boardart.js';
@@ -331,7 +333,7 @@ function tutStep(dt) {
 function startLevel(kind, index, lang) {
   if (kind === 'haraka' && !HARAKA_ENABLED) return toMap('letter');
   if ((kind === 'madd' || kind === 'train') && !MADD_ENABLED) return toMap('letter');
-  if (kind === 'mul' && !MUL_ENABLED) return toMap('number');
+  if ((kind === 'mul' || kind === 'div') && !MUL_ENABLED) return toMap('number');
   // paid words lead to the parents' unlock screen instead (never straight into a store dialog)
   if (!Purchase.canPlay(kind, index)) { if (S.mode !== 'map') toMap(); askGrownup(); return; }
   if (sleepCheck()) { if (!['hub', 'map'].includes(S.mode)) toHub(); return; }
@@ -344,6 +346,7 @@ function startLevel(kind, index, lang) {
   if (kind === 'mailbox') return mailPlayable(TR.lang, index) ? startMail(index) : toMap((TR.lang === 'en' ? 'en' : '') + 'mailbox');
   if (kind === 'add' || kind === 'sub') return startAdd(kind, index);
   if (kind === 'mul') return startMul(index);
+  if (kind === 'div') return startDiv(index);
   if (kind === 'bridge') return startBridge(index);
   if (kind === 'ntrain') return startTrain(index);
   if (isVowel(kind)) { TR = TRACKS[VOWEL_LANG[kind]]; S.lang = TR.lang; return startVowel(kind, index); }
@@ -577,7 +580,9 @@ function hitPickup(p) {
     S.askedCh = want.ch; S.askedT = S.t;
     if (isHaraka()) retarget(); // the marks on the road get their colours back straight away
     // harakat: spell what was picked («بَاءْ، كَسْرَة، بِ»), then ask for the wanted one
-    Voice.say([isHaraka() ? HLINES.spell(p.letter) : TR.lines.wrong(p.letter), findLine(want)], { gap: 300 });
+    const clue = isHaraka() ? WHY.ar['h' + want.h] : TR.lang === 'ar' ? LETTER_CLUE[want.ch] : '', more = clue || (want.say ? TR.lines.sound(want) : '');
+    Voice.say([isHaraka() ? HLINES.spell(p.letter) : TR.lines.wrong(p.letter), recorded(more), findLine(want)], { gap: 260 });
+    whyCard(p.letter.ch, want.ch, clue ? plain(clue) : '');
     setChip(want.ch, isHaraka() ? want.color : 'var(--pink)'); pingChip(); S.chipBusy = true;
     clearTimeout(S.chipT); S.chipT = setTimeout(() => { S.chipBusy = false; if (S.mode === 'drive') chipShowsTarget(); }, 2600);
     p.pop = 0;
@@ -605,7 +610,8 @@ function hitPickup(p) {
       Sound.wrong(); haptic('bump'); showX();
       p.mat.color.setHex(0x9aa5b1);
       // name the digit that was picked, then ask again
-      Voice.say([TR.numbers[p.n].say, digitAsk()], { gap: 500 });
+      Voice.say([TR.numbers[p.n].say, recorded(WHY[TR.lang].raceNum), recorded(C.say), digitAsk()], { gap: 350 });
+      whyCard(TR.digits(p.n), `<span class="apx">${'<i></i>'.repeat(S.need)}</span>`, plain(WHY[ui().dir === 'rtl' ? 'ar' : 'en'].raceNum).replace(/:$/, ''));
     }
     p.pop = 0;
   } else if (p.kind === 'coin') {
@@ -982,7 +988,7 @@ canvas.addEventListener('pointerdown', e => {
 // a second quick tap must not land on whatever the new screen shows under the finger (a child taps twice)
 let screenAt = -1e9;
 document.addEventListener('click', e => { if (e.isTrusted && performance.now() - screenAt < 420) { e.stopPropagation(); e.preventDefault(); } }, true);
-function showScreen(name) {
+function showScreen(name) { whyOff();
   screenAt = performance.now(); if (name !== 'zoo') zoo.close(); if (name !== 'br') bridge.close(); if (name !== 'nt') ntrain.close();
   showPoster(name === 'title');
   for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk', 'zoo', 'br', 'nt']) $(id).classList.toggle('hidden', id !== name);
@@ -1039,22 +1045,22 @@ let mapTab = 'letter', wordPack = 'zoo';
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
 // worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
 const WORLDS = ['letter', 'word', 'number'];
-const worldOf = kind => (kind === 'review' || kind === 'haraka' || kind === 'mailbox' || kind === 'call' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' || kind === 'bridge' || kind === 'ntrain' ? 'number' : kind);
+const worldOf = kind => (kind === 'review' || kind === 'haraka' || kind === 'mailbox' || kind === 'call' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' || kind === 'div' || kind === 'bridge' || kind === 'ntrain' ? 'number' : kind);
 // the 2D board screens (no 3D drawn behind them): mailbox, math, and the vowel games
 const BOARD_SCREENS = ['mail', 'add', 'vg', 'mg', 'rv'];
 // board modes with a fixed road of numbered levels
 const isVowel = kind => VOWEL_KINDS.includes(kind);
-const isNumbered = kind => isMath(kind) || isVowel(kind) || kind === 'mul' || kind === 'bridge' || kind === 'ntrain';
+const isNumbered = kind => isMath(kind) || isVowel(kind) || kind === 'mul' || kind === 'div' || kind === 'bridge' || kind === 'ntrain';
 const isMath = kind => kind === 'add' || kind === 'sub';
 const lastMode = { letter: 'letter', number: 'number' }, lastSound = {};
 // modes added after the first release: a NEW tag (hub card) and a dot (chip) until the child opens them once.
 // Only for children who already played: on a first start everything is new anyway.
-const NEW_MODES = ['ntrain', 'bridge', 'call', 'mailbox', 'add', 'sub', 'mul', ...VOWEL_KINDS];
+const NEW_MODES = ['ntrain', 'bridge', 'call', 'mailbox', 'add', 'sub', 'mul', 'div', ...VOWEL_KINDS];
 const isNewMode = m => NEW_MODES.includes(m) && !Store.data.seen.includes(m) && Store.learnStars() > 0;
 function worldModes(world, lang) {
   // the vowel games: English short vowels; Arabic madd (the caterpillar and train use the stretched clips, behind MADD_ENABLED)
   if (world === 'letter') return lang === 'en' ? ['letter', 'mailbox', 'call', 'houses', 'swap', 'choir'] : ['letter', ...(HARAKA_ENABLED ? ['haraka'] : []), 'mailbox', 'call', 'shapes', ...(MADD_ENABLED ? ['madd', 'train'] : []), 'baskets'];
-  if (world === 'number') return ['ntrain', 'number', 'bridge', 'add', 'sub', ...(MUL_ENABLED ? ['mul'] : [])];
+  if (world === 'number') return ['ntrain', 'number', 'bridge', 'add', 'sub', ...(MUL_ENABLED ? ['mul', 'div'] : [])];
   return ['word'];
 }
 // the letters world shows few chips: the sound games (harakat, vowels, madd) sit behind one 🎵 chip
@@ -1214,7 +1220,7 @@ addEventListener('resize', () => { if (S.mode === 'map') { clearTimeout(kartWas.
 function renderMap(back) {
   $('totstars').textContent = Store.learnStars();
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
-  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'call' ? callLevels(tLang) : tKind === 'mul' ? MUL_LEVELS : tKind === 'bridge' ? BRIDGE_LEVELS : tKind === 'ntrain' ? TRAIN_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
+  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'call' ? callLevels(tLang) : tKind === 'mul' ? MUL_LEVELS : tKind === 'div' ? DIV_LEVELS : tKind === 'bridge' ? BRIDGE_LEVELS : tKind === 'ntrain' ? TRAIN_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
   $('mprac').classList.toggle('hidden', tKind !== 'mul'); $('mprac').innerHTML = `<span class="mi">${MAPICON.target}</span>${ui().practice}` + (Purchase.isFull() ? '' : ' <b>★</b>');
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
@@ -1431,7 +1437,8 @@ async function mailTap(k) {
     Store.addMiss(TR.letters.indexOf(M.boxes[P.box]), TR.lang); Store.save();
     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
     // name the letter that was picked, then the word again
-    Voice.say([TR.lines.wrong(M.boxes[k]), P.say]);
+    setHelp('mlhelp', whyText('start'), true); clearTimeout(M.helpT); M.helpT = setTimeout(() => setHelp('mlhelp', ui().mailHint, false), 5000);
+    Voice.say([TR.lines.wrong(M.boxes[k]), recorded(WHY[TR.lang].start), M.wrongNow > 1 ? P.sound : P.say], { gap: 350 });
     if (M.wrongNow >= 2) { if (M.wrongNow === 2) M.assisted++; mailHint(); }
     return;
   }
@@ -1499,6 +1506,7 @@ function boardNext() {
   if (isVowel(S.kind)) return S.index + 1 < VOWEL_LEVELS ? S.index + 1 : -1;
   if (S.kind === 'ntrain') return S.index + 1 < TRAIN_LEVELS.length ? S.index + 1 : -1;
   if (S.kind === 'bridge') return S.index + 1 < BRIDGE_LEVELS.length ? S.index + 1 : -1;
+  if (S.kind === 'div') return S.index + 1 < DIV_LEVELS.length ? S.index + 1 : -1;
   if (S.kind === 'mul') return S.index + 1 < MUL_LEVELS.length ? S.index + 1 : -1;
   for (let i = S.index + 1; i < TR.letters.length; i++) if (mailPlayable(TR.lang, i)) return i;
   return -1;
@@ -1569,7 +1577,8 @@ async function reviewTap(k) {
     Store.addMiss(R.t, TR.lang); Store.save();
     btn.classList.remove('enter', 'shake'); void btn.offsetWidth; btn.classList.add('shake', 'gone');
     // name the letter that was picked, then the question again
-    Voice.say([TR.lines.wrong(TR.letters[i]), TR.lines.find(TR.letters[R.t])]);
+    const L = TR.letters[R.t], clue = TR.lang === 'ar' ? LETTER_CLUE[L.ch] : ''; whyCard(TR.letters[i].ch, L.ch, plain(clue));
+    Voice.say([TR.lines.wrong(TR.letters[i]), recorded(clue || TR.lines.sound(L)), TR.lines.find(L)]);
     if (RV.wrongNow >= 2) { if (RV.wrongNow === 2) RV.assisted++; document.querySelector(`.rvb[data-k="${R.opts.indexOf(R.t)}"]`).classList.add('hint'); }
     return;
   }
@@ -1671,7 +1680,7 @@ async function mathLesson() {
   const run = A.run, my = A.les = (A.les || 0) + 1, live = () => run === A.run && my === A.les && S.mode === 'add';
   A.busy = true; A.inLesson = true; guideOff(); $('add').classList.add('lesson'); lessonPal('adpal');
   $('adprog').innerHTML = ''; $('adans').innerHTML = '';
-  drawEq(P, op);
+  A.hands = false; $('adeq').classList.remove('hands'); $('adans').className = ''; drawEq(P, op);
   const eq = $('adeq'), ops = eq.querySelectorAll('.op'), help = $('adhelp');
   help.dir = TR.lang === 'en' ? 'ltr' : 'rtl';
   [ops[0], $('adB'), ops[1], $('adQ')].forEach(e => e.classList.add('ghost'));
@@ -1722,23 +1731,90 @@ async function mathLesson() {
 // ⏭ ends the lesson, 📖 plays it again (then the round starts over)
 $('adskip').addEventListener('click', () => { if (!A || !A.inLesson) return; Sound.click(); A.les++; Voice.stop(); });
 $('adbook').addEventListener('click', () => {
-  if (!A || A.busy || A.done || A.inLesson) return;
+  if (!A || (A.busy && !A.hands) || A.done || A.inLesson) return;
   Sound.init(); Sound.click(); guideOff(); Voice.stop();
   mathLesson().then(on => { if (on) addRound(); });
 });
 async function addRound() {
   const P = A.list[A.round], run = A.run, en = TR.lang === 'en' ? ' en' : '', D = n => TR.digits(n);
   $('adprog').innerHTML = A.list.map((_, i) => `<i class="${i < A.round ? 'on' : i === A.round ? 'now' : ''}"></i>`).join('');
-  drawEq(P, A.op);
-  const ans = $('adans'); ans.innerHTML = '';
+  drawEq(P, A.op); // the apples
+  const ans = $('adans'); ans.innerHTML = ''; ans.className = ''; A.hands = false; $('adeq').classList.remove('hands');
   P.choices.forEach(n => {
     const b = document.createElement('button'); b.className = en.trim(); b.textContent = D(n); b.dataset.n = n;
     b.addEventListener('click', () => addTap(n)); ans.appendChild(b);
   });
-  A.wrongNow = 0; A.busy = true;
-  if (!await sayQuestion(P, A.op, () => run === A.run && S.mode === 'add')) return;
+  A.wrongNow = 0; A.busy = true; A.taken = 0; ans.classList.toggle('wait', !!P.hands);
+  const live = () => run === A.run && S.mode === 'add';
+  if (!await sayQuestion(P, A.op, live)) return;
+  if (P.hands) { startHands(P); return; }
   A.busy = false;
   if (A.guide) mathGuide();
+}
+// ---------- hands first: the child gathers the apples (or takes them away), and only then picks the number ----------
+function startHands(P) {
+  const sub = A.op === 'sub', k = sub ? 'subTap' : 'addTap'; A.hands = true; $('adeq').classList.add('hands');
+  setHelp('adhelp', whyText(k), true); if (!A.guide) guideOff(); else handTo(nextApple());
+  if (Voice.hasClip(WHY[TR.lang][k]) && (A.guide || A.round === 0)) Voice.say(WHY[TR.lang][k]);
+}
+// the next apple to tap: in subtraction only the first group, and only as many as are taken
+const nextApple = (box = $('adeq')) => box.querySelector(A.op === 'sub' ? '#adA span:not(.out)' : '.grp span:not(.cnt)');
+async function handsTap(e) {
+  if (!A || !A.hands || S.mode !== 'add') return;
+  const grp = e.target.closest('.grp'); if (!grp || (A.op === 'sub' && grp.id !== 'adA')) return;
+  const P = A.list[A.round], run = A.run, live = () => run === A.run && S.mode === 'add', sub = A.op === 'sub', hit = e.target.closest('span');
+  const ap = hit && !hit.matches('.cnt,.out') ? hit : nextApple(grp.querySelector('span:not(.cnt):not(.out)') ? grp : $('adeq')); if (!ap) return;
+  Sound.init(); haptic('tick'); const n = ++A.taken, all = sub ? P.b : P.a + P.b;
+  ap.dataset.c = TR.digits(n); ap.classList.add(sub ? 'out' : 'cnt'); Sound.count(n - 1); Voice.say(TR.numbers[n].say);
+  if (sub) { const x = $('adB').querySelector('span:not(.lit)'); if (x) x.classList.add('lit'); }
+  if (n < all) { if (A.guide) handTo(nextApple()); return; }
+  // all of them: now the question, and the numbers to choose from
+  A.hands = false; guideOff(); $('adeq').classList.remove('hands'); await sleep(750); if (!live()) return;
+  $('adeq').querySelectorAll('.lit').forEach(x => x.classList.remove('lit'));
+  setHelp('adhelp', sub ? ui().subHint : ui().addHint, false);
+  const ask = MATH_LESSON[TR.lang === 'en' ? 'en' : 'ar'][A.op][3]; if (sub && Voice.hasClip(ask)) await Voice.say(ask); if (!live()) return;
+  $('adans').classList.remove('wait'); A.busy = false;
+  if (A.guide) { guideStart('adhelp', ui().guide.math2); handTo($('adans').querySelector(`[data-n="${P.ans}"]`)); }
+}
+$('adeq').addEventListener('click', handsTap);
+
+// only from a clip, never the device's voice
+const recorded = t => ([].concat(t || []).every(x => Voice.hasClip(x)) ? t : null);
+// while driving: the picked thing beside the wanted one, for three seconds
+let whyT = 0;
+function whyCard(bad, good, text) {
+  const el = $('whyc'); el.dir = TR.lang === 'ar' ? 'rtl' : 'ltr'; el.innerHTML = `<div class="rw"><span class="tl bad">${bad}</span><span class="tl">${good}</span></div><div class="tx" dir="${ui().dir}">${text || ''}</div>`;
+  el.classList.add('on'); clearTimeout(whyT); whyT = setTimeout(whyOff, 3000);
+}
+function whyOff() { clearTimeout(whyT); $('whyc').classList.remove('on'); }
+// ---------- why an answer is wrong (src/why.js): the sign and the voice say it, the picture shows it ----------
+function whyText(k) { const l = ui().dir === 'rtl' ? 'ar' : 'en'; return plain(WHY[l][k] || WHY[TR.lang][k]); }
+// `pre` and `post` are recorded lines before and after it (the number that was picked, the number that is wanted)
+async function explain(id, k, { pre = [], post = [] } = {}) {
+  const line = WHY[TR.lang][k], text = whyText(k), list = [...pre, line, ...post].filter(t => t && Voice.hasClip(t)); setHelp(id, text, true);
+  await Promise.all([list.length ? Voice.say(list, { gap: 220 }) : null, sleep(Voice.enabled && Voice.hasClip(line) ? 1200 : 1300 + text.length * 45)]);
+}
+async function explainSum(P, n, run) {
+  const live = () => run === A.run && S.mode === 'add', eq = $('adeq'), at = i => eq.querySelector(`[data-i="${i}"]`), key = whySum(A.op, P, n), sub = A.op === 'sub', off = c => eq.querySelectorAll('.' + c).forEach(e => e.classList.remove(c));
+  const light = async (from, k) => { for (let i = 0; i < k; i++) { const a = at(from + i); if (a) a.classList.add('lit'); Sound.count(i); await sleep(210); if (!live()) return false; } return true; };
+  off('cnt'); await Promise.all([Voice.say(TR.numbers[n].say), sleep(650)]); if (!live()) return false;
+  const leave = () => { for (let k = P.a - P.b; k < P.a; k++) { const a = at(k); if (a) a.classList.add('out'); } if (P.b) Sound.whoosh(); };
+  if (key === 'addOne') {
+    const first = n === P.a; if (!await light(first ? 0 : P.a, n)) return false;
+    $(first ? 'adB' : 'adA').querySelectorAll('span').forEach(e => e.classList.add('left'));
+  } else if (key === 'subTook') { if (!await light(100, P.b)) return false; leave(); }
+  else if (key === 'subAll' || key === 'subMany') leave();
+  else {                                                                // too few or too many: count that far, and see
+    if (sub) { leave(); await sleep(450); if (!live()) return false; }
+    if (!await light(0, Math.min(n, P.ans))) return false;
+    for (let i = n; i < P.ans; i++) at(i).classList.add('left');
+    if (n > P.ans && !sub) $('adB').querySelector('.ap').insertAdjacentHTML('beforeend', '<span class="none"></span>'.repeat(n - P.ans));
+  }
+  await explain('adhelp', key); if (!live()) return false;
+  eq.querySelectorAll('.none').forEach(e => e.remove()); off('lit'); off('left');
+  // the second mistake: everything is counted aloud together
+  if (A.wrongNow === 2) { for (let k = 1; k <= P.ans; k++) { const a = at(k - 1); if (a) a.classList.add('lit'); Sound.count(k - 1); await Promise.all([Voice.say(TR.numbers[k].say), sleep(480)]); if (!live()) return false; } await sleep(300); off('lit'); }
+  setHelp('adhelp', sub ? ui().subHint : ui().addHint, false); return live();
 }
 // the guide: the hand points at the apples (count them), then at the right answer and keeps tapping it
 async function mathGuide() {
@@ -1758,7 +1834,8 @@ async function addTap(n) {
   if (n !== P.ans) {
     A.errs++; A.wrongNow++; Sound.wrong(); haptic('tick');
     btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
-    Voice.say(TR.numbers[n].say);
+    A.busy = true; $('adans').classList.add('off'); const on = await explainSum(P, n, run); $('adans').classList.remove('off'); if (!on) return;
+    btn.classList.remove('shake'); btn.classList.add('no'); A.busy = false;
     if (A.wrongNow >= 2) { if (A.wrongNow === 2) A.assisted++; $('adans').querySelector(`[data-n="${P.ans}"]`).classList.add('hint'); }
     return;
   }
@@ -1807,7 +1884,7 @@ function boardCheer(box, cheerId, st) {
   Sound.star(); haptic('win');
   return Voice.say(TR.praise[i]);
 }
-$('adguide').addEventListener('click', () => { if (!A || A.busy || A.done || A.inLesson) return; Sound.init(); Sound.click(); A.guide = true; mathGuide(); });
+$('adguide').addEventListener('click', () => { if (A && A.hands) { Sound.click(); A.guide = true; startHands(A.list[A.round]); return; } if (!A || A.busy || A.done || A.inLesson) return; Sound.init(); Sound.click(); A.guide = true; mathGuide(); });
 // ---------- first-round guide (board games): a hand that taps what to do, and a yellow help line ----------
 let guideRun = 0;
 function handTo(el) {
@@ -1830,12 +1907,12 @@ function prepBoard(kind, index, mode) {
   S.mode = mode; S.modeT = 0; S.u = 4; S.d = 0; S.speed = 0; syncKart(0);
 }
 initVowelGames({
-  S, TR: () => TR, ui, thumb, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap,
+  S, TR: () => TR, ui, thumb, explain, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap,
   guide: { handTo, setHelp, start: guideStart, run: () => guideRun, done: guideDone, off: guideOff }
 });
 // multiplication (src/mgames.js): the same helpers, and the child's own kart for the jumps
 initMulGames({
-  S, TR: () => TR, ui, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap, kart: mapKart, pal: () => lessonPal('mgpal'),
+  S, TR: () => TR, ui, haptic, sleep, showScreen, boardEnd, boardCheer, prepBoard, toMap, thumb, explain, kart: mapKart, pal: () => lessonPal('mgpal'),
   guide: { handTo, setHelp, start: guideStart, run: () => guideRun, done: guideDone, off: guideOff }
 });
 

@@ -2,6 +2,7 @@
 // The flow is the one of the other board games (mailbox, addition): 5 rounds, a guided first round with the
 // hand, help after two mistakes, a celebration that stays 2 s on screen (owner), stars on the shared end card.
 // Each game below only says how a round looks, what it says, and what a right or wrong tap does.
+import { LETTER_CLUE, plain } from './why.js';
 import { vowelLevel, VOWEL_LINES, MADD_LINES, MASCOT, VOWELS, morphOf, syl, MADD_OF, shapeTiles } from './vowels.js';
 import { MADD_ENABLED } from './data.js';
 import { Voice } from './voice.js';
@@ -56,7 +57,8 @@ const GAMES = {
     prompt: r => Voice.say(r.say),
     hear: r => Voice.say(r.say),
     // the picked house says its own word, then the parcel's word again: the two do not sound alike inside
-    wrong: (r, k) => Voice.say([MASCOT[k], r.say], { gap: 450 }),
+    holdWrong: true,
+    wrong: (r, k) => why('notSame', { pre: [r.say, MASCOT[k]] }),
     async right(r, el) {
       // the picture jumps out of its parcel and walks to the door and stays beside the mascot; the windows light up
       const box = document.querySelector('#vgstage .vparcel'), w = hopTo(box.querySelector('img'), part(el.querySelector('.dr'), 0.62, 0.05), { end: 0.6 });
@@ -86,8 +88,9 @@ const GAMES = {
         img.classList.add('morph'); await X.sleep(220); img.src = X.thumb(m.pic); img.classList.remove('morph');
         await Promise.all([Voice.say(m.say), X.sleep(1300)]);
         if (!live(run)) return;
+        await why('otherWord'); if (!live(run)) return;
         img.classList.add('morph'); await X.sleep(220); img.src = X.thumb(r.pic); img.classList.remove('morph');
-      } else await Promise.all([Voice.say(letterLine(k.toUpperCase())), X.sleep(900)]);
+      } else await why('noFit', { pre: [letterLine(k.toUpperCase())] });
       if (!live(run)) return;
       gap.classList.remove('flip', 'bad');
       await Voice.say(r.say);
@@ -125,7 +128,8 @@ const GAMES = {
       if (r.found.size < r.need.length) { Voice.say(nameLine(c)); return 'part'; }
       return 'right';
     },
-    wrong: (r, k) => Voice.say(letterLine(r.letters[+k])),
+    holdWrong: true,
+    wrong: (r, k) => why('noSing', { pre: [letterLine(r.letters[+k])] }),
     async right(r, el, run) {
       await Voice.say(nameLine(r.letters[r.need[r.need.length - 1]])); if (!live(run)) return;
       // the singers sing their notes together, then the word (or the whole choir on the last round)
@@ -156,7 +160,8 @@ const GAMES = {
       await Promise.all([Voice.say(s.text), X.sleep(wormMs(s))]);
       el.classList.remove('say');
       if (!live(run)) return;
-      await X.sleep(350);
+      await X.sleep(250); if (!live(run)) return;
+      if (s.long !== r.target.long) await why(r.target.long ? 'wasShort' : 'wasLong');
       if (live(run)) await Voice.say(r.target.text);
     },
     async right(r, el) {
@@ -177,7 +182,8 @@ const GAMES = {
     },
     prompt: r => Voice.say(r.target.text),
     hear: r => Voice.say(r.target.text),
-    wrong: r => Voice.say(r.target.text),
+    holdWrong: true,
+    wrong: (r, k) => why(r.ans ? (k ? 'otherWagon' : 'needWagon') : 'noNeed', { post: [r.target.text] }),
     async right(r, el) {
       const hook = document.querySelector('#vgstage .hook'), train = document.querySelector('#vgstage .vtrain');
       el.classList.add('ok');
@@ -205,7 +211,10 @@ const GAMES = {
     },
     prompt: r => Voice.say(r.say),
     hear: r => Voice.say(r.say),
-    wrong: r => Voice.say(r.say),
+    holdWrong: true,
+    async wrong(r) {                                                    // the madd letter turns red in the word while it is said again
+      const p = document.querySelector('#vgstage .vparcel'); if (r.ans) p.classList.add('lit'); await why(r.ans ? 'red' : 'noMadd', { post: [r.say] }); p.classList.remove('lit');
+    },
     async right(r, el, run) {
       const p = document.querySelector('#vgstage .vparcel');
       p.classList.add('lit'); // the madd letter turns red in the word
@@ -231,7 +240,10 @@ const GAMES = {
     prompt: r => Voice.say([r.say, X.TR().lines.find(letterOf(r.ch))], { gap: 350 }),
     hear: r => Voice.say([r.say, X.TR().lines.find(letterOf(r.ch))], { gap: 350 }),
     // the tapped letter says its own name, then the question again
-    wrong: (r, k) => Voice.say([letterLine([...r.word][+k]), X.TR().lines.find(letterOf(r.ch))], { gap: 350 }),
+    wrong(r, k) {
+      const clue = LETTER_CLUE[r.ch]; X.guide.setHelp('vghelp', plain(clue), true);
+      Voice.say([letterLine([...r.word][+k]), Voice.hasClip(clue) ? clue : null, X.TR().lines.find(letterOf(r.ch))], { gap: 350 });
+    },
     async right(r, el) {
       el.classList.add('ok');
       // the asked letter flies from its medal to its place in the word
@@ -243,6 +255,8 @@ const GAMES = {
   }
 };
 
+// why it was wrong (src/why.js), on the sign and in the voice, with the word before or after it
+const why = async (k, o) => { await X.explain('vghelp', k, o); if (G && !G.done) X.guide.setHelp('vghelp', X.ui().vhint[G.kind], false); };
 export function initVowelGames(helpers) {
   X = helpers; $('vg').style.setProperty('--rails', `url("${svgUrl(RAILS)}")`);
   $('vgback').addEventListener('click', () => { Sound.click(); X.toMap(); });

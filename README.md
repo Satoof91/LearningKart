@@ -35,6 +35,12 @@ Hear the word, collect its letters in order, hear it blended: «دُ، دُ، د
 ### The number train (Numbers world, «قطار الأرقام»)
 What a number *is*: three is always a train of three wagons. Step 1 «See it» (levels 1–4) asks which parked train has three; step 2 «How many?» (levels 5–8) lets the child hook wagons onto the kart and decide when to stop, and then an animal looks for each wagon. The number is named first, then counted, and the numeral comes last. Levels in `src/ntraindata.js`, scene in `src/ntrain.js`, spoken lines in `src/mathvoice.js`; the six planned steps and the reasons behind them are in `docs/NUMBER-TRAIN.md`.
 
+### Why an answer is wrong (every game)
+A wrong answer is never only a cross. The voice and the sign say what the child's answer means, the picture shows the difference, and the child tries again: «هذا أقل. ما زال هناك تفاح لم نعدّه» while the forgotten apples light up. The lines, the choice of the line that fits the mistake and the clue for each letter are in `src/why.js`; while driving, a card shows what was picked beside what is wanted. The second mistake in a round is counted aloud together.
+
+### Addition, subtraction, multiplication and division
+The first levels start with the hands: tap the apples together, take them away, count basket by basket, share them out; the numbers to choose from come afterwards. ×5 counts hands (five fingers each) and ×10 counts tens. Division («القسمة», `src/divide.js`) has the first five of its fifteen planned levels: share fairly, fill bags, plant rows.
+
 ### Build the bridge (Numbers world, «ابنِ الجسر»)
 The road is broken over a river: the child taps how many planks are missing, they fly into the gaps, and the kart drives over them to a waiting animal. A wrong answer shows itself: too few planks and the kart stops at the hole, too many and the rest falls into the water. One picture for counting, +, −, × and ÷ in 20 levels (`src/bridgedata.js`, scene in `src/bridge.js`); the first level of each operation is always open. Every question has a recorded line (`src/mathvoice.js`).
 

@@ -8,14 +8,14 @@
 //   7    garden  : the garden turns: 3 rows of 4 are 4 rows of 3 (3 × 4 = 4 × 3)
 // Stage B, the tables, easiest first, each with its trick (levels 8-18). A table level opens with a short lesson, and
 // its picture fades: rounds 1-2 show it, round 3 shows it faded, rounds 4-5 are numbers only (💡 brings it back):
-//   8 ×2 doubles · 9 ×10 a zero behind · 10 ×5 half of ×10 · 11 ×1 and ×0 (baskets) · 12 ×3 double and one more
+//   8 ×2 doubles · 9 ×10 counting tens · 10 ×5 counting hands (five fingers each) · 11 ×1 and ×0 (baskets) · 12 ×3 double and one more
 //   13 ×4 double, double · 14 review · 15 ×9 ten groups less one · 16 ×6 five and one · 17 ×7 five and two · 18 ×8 double ×3
 // Stage C: 19 the missing number «٣ × ؟ = ١٢» (the bridge to division) · 20 hero: 8 mixed questions, 4 answers, a streak
 import { NUMBERS, EN_NUMBERS } from './data.js';
 
 export const MUL_ROUNDS = 5;
 export const MUL_LEVELS = [
-  { game: 'baskets', g: [2, 4], s: [1, 3], max: 10 },
+  { game: 'baskets', g: [2, 4], s: [1, 3], max: 10, hands: 3 },                      // the child taps basket by basket first
   { game: 'baskets', g: [2, 5], s: [2, 5], max: 25 },
   { game: 'baskets', fold: true, g: [2, 4], s: [2, 5], max: 20 },
   { game: 'jumps', g: [2, 6], sizes: [2], demo: [[3, 2, 'j2']] },                    // the first two rounds draw the jumps on the road
@@ -23,8 +23,8 @@ export const MUL_LEVELS = [
   { game: 'garden', g: [2, 4], s: [2, 5], max: 20 },
   { game: 'garden', turn: true, g: [2, 4], s: [2, 5], max: 20 },
   { game: 'table', t: 2, demo: [[2, 4]] },
-  { game: 'table', t: 10, demo: [[10, 3]] },
-  { game: 'table', t: 5, demo: [[5, 4]] },
+  { game: 'table', t: 10, turned: true, demo: [[3, 10, 'tens']] },
+  { game: 'table', t: 5, turned: true, demo: [[4, 5, 'hands']] },
   { game: 'baskets', ones: true, demo: [[1, 4, 't1'], [3, 0, 't0']] },
   { game: 'table', t: 3, demo: [[3, 4]] },
   { game: 'table', t: 4, demo: [[4, 3]] },
@@ -71,6 +71,7 @@ function tableRounds(lv) {
       // with the picture the groups are small; without it come the bigger facts
       b = !lv.t ? rnd(2, 10) : pic === 'show' ? rnd(2, 5) : pic === 'fade' ? rnd(3, 6) : lv.hard && Math.random() < 0.75 ? pick(lv.hard) : rnd(6, 10);
     }
+    if (lv.turned) [a, b] = [b, a];                                     // «4 × 5»: four hands of five
     if (rounds.some(r => r.g === a && r.s === b) && t < 200) continue;
     rounds.push(lv.miss ? { g: a, s: b, ans: b, total: a * b, miss: true, pic, choices: missChoices(a, b) } : { g: a, s: b, ans: a * b, pic, choices: mulChoices(a, b, 100, lv.four ? 4 : 3) });
   }
@@ -85,22 +86,24 @@ function onesRounds() {
 }
 
 // ---------- the tricks ----------
-// How a × b is worked out, by its table (a groups of b). `groups` is how many groups the picture draws (×5 and ×9 draw
-// ten), and each step lights the groups before `lit`, or keeps only the groups before `keep`, writes `tok` and says `say`.
-export function mulTrick(a, b, plain) {
+// How a × b is worked out, by its table (a groups of b). `groups` is how many groups the picture draws (×9 draws ten), and each step lights the groups before `lit`, or keeps only the groups before `keep`, writes `tok` and says `say`.
+// Fives are counted as hands and tens as tens, «5, 10, 15» (`per` in each group), never as «half of ten»: a child who is
+// just learning the table can see and count a hand (owner). `t` is the table of the level: there its own trick is used.
+export function mulTrick(a, b, plain, t) {
   const S = (tok, o) => ({ tok, say: tok[tok.length - 1], ...o });
   const dbl = n => [n, '+', n, '=', 2 * n];
+  const by = (n, per) => ({ groups: n, per, plain: true, turned: per !== b, steps: Array.from({ length: n }, (_, k) => S([(k + 1) * per], { lit: k + 1 })) });
+  if (!plain && a > 1 && b > 1 && (!t || t === 5 || t === 10)) for (const per of [10, 5]) { if (b === per) return by(a, per); if (a === per) return by(b, per); }
   if (plain || a === 1) return { groups: a, plain: true, steps: Array.from({ length: a }, (_, k) => S([(k + 1) * b], { lit: k + 1 })) };
   switch (a) {
     case 2: return { groups: 2, steps: [S([b], { lit: 1 }), S(dbl(b), { lit: 2 })] };
     case 3: return { groups: 3, steps: [S(dbl(b), { lit: 2 }), S([2 * b, '+', b, '=', 3 * b], { lit: 3 })] };
     case 4: return { groups: 4, steps: [S(dbl(b), { lit: 2 }), S(dbl(2 * b), { lit: 4 })] };
-    case 5: return { groups: 10, steps: [S([10, '×', b, '=', 10 * b], { lit: 10 }), S([10 * b, '=', 5 * b, '+', 5 * b], { keep: 5 })] };
     case 6: return { groups: 6, steps: [S([5, '×', b, '=', 5 * b], { lit: 5 }), S([5 * b, '+', b, '=', 6 * b], { lit: 6 })] };
     case 7: return { groups: 7, steps: [S([5, '×', b, '=', 5 * b], { lit: 5 }), S([2, '×', b, '=', 2 * b], { lit: 7 }), S([5 * b, '+', 2 * b, '=', 7 * b], {})] };
     case 8: return { groups: 8, steps: [S(dbl(b), { lit: 2 }), S(dbl(2 * b), { lit: 4 }), S(dbl(4 * b), { lit: 8 })] };
     case 9: return { groups: 10, steps: [S([10, '×', b, '=', 10 * b], { lit: 10 }), S([10 * b, '−', b, '=', 9 * b], { keep: 9 })] };
-    default: return { groups: 10, steps: [S([b], { lit: 10 }), { tok: [{ z: b }], say: 10 * b }] };   // ×10: a zero behind it
+    default: return { groups: a, plain: true, steps: Array.from({ length: a }, (_, k) => S([(k + 1) * b], { lit: k + 1 })) };
   }
 }
 // practice: the ten facts of one table (t = 0: ten facts from all the tables), numbers only (💡 brings the picture
@@ -129,7 +132,7 @@ export function mulLevel(i) {
     if (lv.turn && g === s) continue;                                   // a square garden looks the same turned
     if (rounds.some(r => r.g === g && r.s === s) && t < 200) continue;  // no question twice in a level
     const k = rounds.length;
-    rounds.push({ g, s, ans: g * s, choices: mulChoices(g, s), ...(lv.turn ? { type: k < 2 ? 'show' : 'ask' } : {}), ...(lv.hideFrom != null && k >= lv.hideFrom ? { hide: true } : {}), ...(lv.game === 'jumps' && k < 2 ? { arcs: true } : {}) });
+    rounds.push({ g, s, ans: g * s, choices: mulChoices(g, s), ...(k < (lv.hands || 0) ? { hands: true } : {}), ...(lv.turn ? { type: k < 2 ? 'show' : 'ask' } : {}), ...(lv.hideFrom != null && k >= lv.hideFrom ? { hide: true } : {}), ...(lv.game === 'jumps' && k < 2 ? { arcs: true } : {}) });
   }
   return { ...lv, rounds };
 }
@@ -158,14 +161,14 @@ export const MUL_WORDS = { en: { times: 'times' } };
 export const MUL_LINES = {
   en: { all: 'How many apples are there in all?', times: 'The same number, again and again. That is times!', land: 'Where does the kart land?',
     j2: 'Three times two means: we jump by two, three times. Watch the kart!', j5: 'Two times five means: we jump by five, two times. Watch the kart!', turn: 'Turn the garden. It is still the same!',
-    t2: 'Times two is a double: the number and its twin.', t10: 'Times ten: just put a zero behind the number.', t5: 'Times five is half of times ten.',
+    t2: 'Times two is a double: the number and its twin.',
     t1: 'One basket: it is just the number itself.', t0: 'Empty baskets hold nothing. Times zero is always zero.',
     t3: 'Times three: double it, then add one more group.', t4: 'Times four: double it, then double again.',
     t9: 'Times nine: take ten groups, then take one group away.', t6: 'Times six: five groups, and one more group.',
     t7: 'Times seven: five groups, and two more groups.', t8: 'Times eight: double, double, and double again.', miss: 'Which number is missing?' },
   ar: { all: 'كَمْ تُفَّاحَةً فِي السِّلَالِ كُلِّهَا؟', times: 'العَدَدُ نَفْسُهُ مَرَّةً بَعْدَ مَرَّة. هَذَا هُوَ الضَّرْب!', land: 'أَيْنَ تَقِفُ السَّيَّارَة؟',
     j2: 'ثَلَاثَة ضَرْب اثْنَيْن مَعْنَاهَا: نَقْفِزُ اثْنَيْنِ اثْنَيْن، ثَلَاثَ مَرَّات. شَاهِدِ السَّيَّارَة!', j5: 'اثْنَان ضَرْب خَمْسَة مَعْنَاهَا: نَقْفِزُ خَمْسَةً خَمْسَة، مَرَّتَيْن. شَاهِدِ السَّيَّارَة!', turn: 'نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّر!',
-    t2: 'الضَّرْبُ فِي اثْنَيْن: العَدَدُ وَتَوْأَمُه.', t10: 'الضَّرْبُ فِي عَشَرَة: نَضَعُ صِفْرًا بَعْدَ العَدَد.', t5: 'الضَّرْبُ فِي خَمْسَة: نِصْفُ الضَّرْبِ فِي عَشَرَة.',
+    t2: 'الضَّرْبُ فِي اثْنَيْن: العَدَدُ وَتَوْأَمُه.',
     t1: 'سَلَّةٌ وَاحِدَة: هُوَ العَدَدُ نَفْسُه.', t0: 'السِّلَالُ الفَارِغَةُ لَيْسَ فِيهَا شَيْء. الضَّرْبُ فِي صِفْرٍ يُسَاوِي صِفْرًا.',
     t3: 'الضَّرْبُ فِي ثَلَاثَة: نُضَاعِفُ العَدَد، ثُمَّ نَزِيدُ مَجْمُوعَة.', t4: 'الضَّرْبُ فِي أَرْبَعَة: نُضَاعِفُ العَدَد، ثُمَّ نُضَاعِفُهُ مَرَّةً أُخْرَى.',
     t9: 'الضَّرْبُ فِي تِسْعَة: عَشْرُ مَجْمُوعَات، ثُمَّ نَحْذِفُ مَجْمُوعَة.', t6: 'الضَّرْبُ فِي سِتَّة: خَمْسُ مَجْمُوعَات، وَمَجْمُوعَةٌ أُخْرَى.',

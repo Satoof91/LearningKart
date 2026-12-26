@@ -4,6 +4,7 @@
 //  - s = way along the track, x = dir * s. The kart is at the front, on the side where the language starts to read, so
 //    wagon 1 stands next to it and the count runs with the reading: right to left in Arabic, left to right in English
 //  - a mistake is seen, never crossed out: an animal without a wagon, or a wagon without an animal
+import { WHY, plain } from './why.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Batch, PROPS, Confetti, blobTex, rng } from './world.js';
@@ -37,6 +38,8 @@ export class NumberTrain extends Bridge {
     $('ntguide').addEventListener('click', () => { if (!this.on || this.busy || this.done) return; this.g.Sound.init(); this.g.Sound.click(); this.hint(); });
   }
   T(k, n) { const t = TRAIN_SAY[this.g.TR().lang][k]; return n ? t(n) : t; }
+  // why it was wrong: the line on the sign (`n`: the number that is wanted) and in the voice
+  async why(k, n) { const l = this.g.ui().dir === 'rtl' ? 'ar' : 'en', t = WHY[this.g.TR().lang][k]; this.note(plain(WHY[l][k]) + (n ? ' ' + this.D(n) : ''), true); await Promise.all([this.speak(t, ...(n ? [this.say(n)] : [])), this.wait(2.2)]); }
   // recorded lines only: a line that has no clip yet is left out
   async speak(...lines) { const list = lines.filter(t => this.g.Voice.hasClip(t)); if (list.length) await this.g.Voice.say(list, { gap: 160 }); }
 
@@ -102,7 +105,7 @@ export class NumberTrain extends Bridge {
 
   // ---------- a round ----------
   async startRound(first) {
-    const run = this.run, R = this.R, el = $('nt'); this.busy = true; this.wrongNow = 0; this.signOn = null; this.sign.visible = false; this.signK = 0; this.marksN = 0; this.trains = []; for (const r of this.riders) this.free(r); this.riders = [];
+    const run = this.run, R = this.R, el = $('nt'); this.busy = true; this.wrongNow = 0; this.gap = null; this.signOn = null; this.sign.visible = false; this.signK = 0; this.marksN = 0; this.trains = []; for (const r of this.riders) this.free(r); this.riders = [];
     el.classList.remove('ask', 'some'); el.classList.toggle('see', this.see); $('nthits').innerHTML = ''; this.bar(); this.card(this.lv.digit || !this.g.Voice.enabled); this.note(''); this.view = this.see ? 'see' : 'yard'; if (first) { this.shot(this.view); this.pos.copy(this.toPos); this.at.copy(this.toAt); this.pos.z += 12; this.pos.y += 7; }
     if (this.see) await this.seeRound(run, R); else await this.buildRound(run, R);
   }
@@ -148,6 +151,8 @@ export class NumberTrain extends Bridge {
     if (T.n === R.n) { if (this.round === 0) guide.done('ntrain'); Sound.collect(this.round); return this.win(run, T); }
     // the wrong train says what it is
     this.errs++; this.wrongNow++; Sound.wrong(); if (!await this.tell(run, T, false)) return; this.note(this.L.is(T.n, this.D(T.n))); await Promise.all([this.speak(this.T('is', T.n)), this.wait(0.8)]); if (!this.live(run)) return;
+    // compared with the number that is wanted: the extra wagons light up, or the missing places are drawn
+    const more = T.n > R.n; if (more) T.wagons.slice(R.n).forEach(w => { w.glow = 1; w.hop = 1; }); else this.gap = { T, n: R.n }; await this.why(more ? 'trainMore' : 'trainLess', R.n); if (!this.live(run)) return; T.wagons.forEach(w => { w.glow = 0; }); this.gap = null;
     T.off = true; T.wagons.forEach(w => { w.dim = 1; }); b.classList.add('no');
     if (this.wrongNow === 1 && this.lv.blink) { if (!await this.again(run)) return; }
     if (this.wrongNow >= 2) { if (this.wrongNow === 2) this.assisted++; const A = this.rows.find(q => q.n === R.n); A.wagons.forEach(w => { w.glow = 1; }); await this.speak(this.T('count')); if (!this.live(run) || !await this.tell(run, A, false)) return; const h = $('nthits').querySelector(`[data-n="${R.n}"]`); if (h) h.classList.add('hint'); }
@@ -183,7 +188,7 @@ export class NumberTrain extends Bridge {
     if (have === R.n) return this.win(run, T, true);
     this.errs++; this.wrongNow++; for (let i = 0; i < Math.min(have, R.n); i++) { this.board(this.riders[i], T.wagons[i]); await this.wait(0.42); if (!this.live(run)) return; } await this.wait(0.4); if (!this.live(run)) return;
     const few = have < R.n; Sound.wrong(); if (few) this.riders.slice(have).forEach(r => { r.sad = 2.6; }); else T.wagons.slice(R.n).forEach(w => { w.hop = 1; w.glow = 1; });
-    this.note(few ? this.L.few : this.L.many, true); await Promise.all([this.speak(this.T(few ? 'few' : 'many')), this.wait(2)]); if (!this.live(run)) return;
+    this.note(few ? this.L.few : this.L.many, true); await Promise.all([this.speak(this.T(few ? 'few' : 'many')), this.wait(1.3)]); if (!this.live(run)) return; await this.why(few ? 'noWagon' : 'empty'); if (!this.live(run)) return;
     // the animals get off and the child mends the same train
     this.riders.forEach(r => { r.wagon = null; r.leave = 0.01; }); T.wagons.forEach(w => { w.glow = 0; }); await this.wait(0.6); if (!this.live(run)) return; for (const r of this.riders) this.free(r); this.riders = []; this.view = 'yard';
     if (this.wrongNow >= 2) { if (this.wrongNow === 2) this.assisted++; await this.speak(this.T('count')); if (!this.live(run)) return; for (let i = 0; i < R.n; i++) { this.marksN = i + 1; if (T.wagons[i]) T.wagons[i].hop = 1; Sound.count(i); await Promise.all([this.speak(this.say(i + 1)), this.wait(0.72)]); if (!this.live(run)) return; } }
@@ -260,7 +265,9 @@ export class NumberTrain extends Bridge {
   drawFlat() {
     const o = this.o, d = this.dir; let n = 0, m = 0; const put = (x, z, w, h) => { if (n >= 64) return; o.position.set(x, 0.1, z); o.rotation.set(0, 0, 0); o.scale.set(w, 1, h); o.updateMatrix(); this.shade.setMatrixAt(n++, o.matrix); };
     for (const T of this.trains) for (const w of T.wagons) if (w.seen) put(w.x, w.z + 0.15, 3.3 * w.k, 3.1 * w.k); for (const r of this.riders) if (!r.wagon && r.born > 0) put(r.a.root.position.x, r.z, 2.2, 1.8); this.shade.count = n; this.shade.instanceMatrix.needsUpdate = true;
-    if (!this.see && this.phase !== 'win') for (let i = this.T0 ? this.T0.wagons.length : 0; i < this.marksN; i++) { o.position.set(d * (this.k.s - HEAD - i * PITCH), 0.16, 0); o.rotation.set(0, 0, 0); o.scale.set(2.5, 1, 3); o.updateMatrix(); this.mm.setMatrixAt(m++, o.matrix); } this.mm.count = m; this.mm.instanceMatrix.needsUpdate = true;
+    if (!this.see && this.phase !== 'win') for (let i = this.T0 ? this.T0.wagons.length : 0; i < this.marksN; i++) { o.position.set(d * (this.k.s - HEAD - i * PITCH), 0.16, 0); o.rotation.set(0, 0, 0); o.scale.set(2.5, 1, 3); o.updateMatrix(); this.mm.setMatrixAt(m++, o.matrix); } 
+    if (this.see && this.gap) { const T = this.gap.T, last = T.wagons[T.wagons.length - 1].off; for (let i = T.n; i < this.gap.n && m < 12; i++) { o.position.set(d * (T.s - last - (i - T.n + 1) * PITCH), 0.16, T.z); o.rotation.set(0, 0, 0); o.scale.set(2.5, 1, 3); o.updateMatrix(); this.mm.setMatrixAt(m++, o.matrix); } }
+    this.mm.count = m; this.mm.instanceMatrix.needsUpdate = true;
   }
   // the touch areas follow what they lie over
   place() {

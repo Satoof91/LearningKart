@@ -33,6 +33,7 @@ const DEFAULT = () => ({
   sub: Array(10).fill(0), enSub: Array(10).fill(0),
   // multiplication: stars per level, per language (20 levels planned, docs/MULT-DIV-DESIGN.md)
   mul: Array(20).fill(0), enMul: Array(20).fill(0),
+  div: Array(15).fill(0), enDiv: Array(15).fill(0),       // room for all fifteen planned levels
   // multiplication facts the child got wrong: { '3x7': n } (smaller factor first). +2 for a miss, -1 for a right answer
   mulMiss: {},
   // vowel games (10 levels each): English houses / swap / choir, Arabic madd (caterpillar) / train / baskets
@@ -61,6 +62,7 @@ function sanitize(d) {
   out.add = arr(d.add, 10, 3); out.enAdd = arr(d.enAdd, 10, 3);
   out.sub = arr(d.sub, 10, 3); out.enSub = arr(d.enSub, 10, 3);
   out.mul = arr(d.mul, 20, 3); out.enMul = arr(d.enMul, 20, 3);
+  out.div = arr(d.div, 15, 3); out.enDiv = arr(d.enDiv, 15, 3);
   out.call = arr(d.call, 10, 3); out.enCall = arr(d.enCall, 10, 3);
   out.ntrain = arr(d.ntrain, 24, 3); out.enNtrain = arr(d.enNtrain, 24, 3);
   out.bridge = arr(d.bridge, 20, 3); out.enBridge = arr(d.enBridge, 20, 3);
@@ -96,7 +98,7 @@ function keepInUse(d) {
   for (const k of BUY_KINDS) { const it = GARAGE[k].find(x => x.id === use[k]); if (it && it.cost && !d.owned[k].includes(it.id)) d.owned[k].push(it.id); }
 }
 const sum = a => a.reduce((x, y) => x + y, 0);
-const learnStarsOf = d => sum(d.ntrain || []) + sum(d.enNtrain || []) + sum(d.bridge || []) + sum(d.enBridge || []) + sum(d.rev || []) + sum(d.enRev || []) + sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox) + sum(d.add) + sum(d.enAdd) + sum(d.sub) + sum(d.enSub) + sum(d.mul) + sum(d.enMul) + sum(d.call || []) + sum(d.enCall || []) + VOWEL_KEYS.reduce((n, k) => n + sum(d[k] || []), 0);
+const learnStarsOf = d => sum(d.ntrain || []) + sum(d.enNtrain || []) + sum(d.bridge || []) + sum(d.enBridge || []) + sum(d.rev || []) + sum(d.enRev || []) + sum(d.letters) + sum(d.numbers) + sum(d.enLetters) + sum(d.enNumbers) + sum(d.words) + sum(d.enWords) + sum(d.harakat) + sum(d.mailbox) + sum(d.enMailbox) + sum(d.add) + sum(d.enAdd) + sum(d.sub) + sum(d.enSub) + sum(d.mul) + sum(d.enMul) + sum(d.div || []) + sum(d.enDiv || []) + sum(d.call || []) + sum(d.enCall || []) + VOWEL_KEYS.reduce((n, k) => n + sum(d[k] || []), 0);
 export const Store = {
   data: DEFAULT(),
   async load() {
@@ -131,6 +133,7 @@ export const Store = {
     if (kind === 'add') return lang === 'en' ? d.enAdd : d.add;
     if (kind === 'sub') return lang === 'en' ? d.enSub : d.sub;
     if (kind === 'mul') return lang === 'en' ? d.enMul : d.mul;
+    if (kind === 'div') return lang === 'en' ? d.enDiv : d.div;
     if (kind === 'ntrain') return lang === 'en' ? d.enNtrain : d.ntrain;
     if (kind === 'bridge') return lang === 'en' ? d.enBridge : d.bridge;
     if (kind === 'call') return lang === 'en' ? d.enCall : d.call;

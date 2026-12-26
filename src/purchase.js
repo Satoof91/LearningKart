@@ -18,7 +18,7 @@ export const Purchase = {
   price: FALLBACK_PRICE, available: false, busy: false, onChange: null,
   isFull() { return !!Store.data.full; },
   // is this level part of the free game?
-  isFree(kind, i) { return !['word', 'haraka', 'mailbox', 'call', 'add', 'sub', 'mul', 'bridge', 'ntrain', 'houses', 'swap', 'choir', 'madd', 'train', 'baskets', 'shapes'].includes(kind) || i < FREE_WORDS; },
+  isFree(kind, i) { return !['word', 'haraka', 'mailbox', 'call', 'add', 'sub', 'mul', 'div', 'bridge', 'ntrain', 'houses', 'swap', 'choir', 'madd', 'train', 'baskets', 'shapes'].includes(kind) || i < FREE_WORDS; },
   canPlay(kind, i) { return this.isFull() || this.isFree(kind, i); },
   _set(full) {
     const was = !!Store.data.full; Store.data.full = !!full; Store.save();

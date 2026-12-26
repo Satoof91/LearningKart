@@ -13,6 +13,8 @@ console.log = (...a) => { if (a.some(x => typeof x === 'string' && /WRONG$/.test
   const errs = []; p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   await p.goto('file://' + path.resolve(__dirname, '../www/index.html'));
   await p.waitForFunction('window.__lk && window.__lk.S.mode === "title"', null, { timeout: 60000 });
+  // levels that start with the hands: the test taps the apples, the baskets or the friends until the numbers appear
+  await p.evaluate(() => setInterval(() => { const L = window.__lk, A = L.add, G = L.mg, q = s => document.querySelector(s); if (L.S.mode === 'add' && A && A.hands) (q('#adA span:not(.cnt):not(.out)') || q('#adB')).click(); if (L.S.mode === 'mg' && G && G.handsOn) (q('#mgstage .mbk:not(.on)') || q('#mgstage .mbag.next') || q('#mgstage .mgp')).click(); }, 160));
   await wait(1500); await p.screenshot({ path: OUT + '/1-title.png' });
   // Play opens the home (hub) with the worlds as cards; the letters card opens the letters road
   // first run: Play goes straight into the first letter; the home (hub) comes after
@@ -261,8 +263,25 @@ console.log = (...a) => { if (a.some(x => typeof x === 'string' && /WRONG$/.test
     console.log('mul', lang, i + 1, JSON.stringify(m), 'rounds', rounds, m.stars === 2 && m.errs === 1 && rounds === (i === 19 ? 9 : 6) && !m.unrecorded.length ? 'OK' : 'MULTIPLICATION WRONG');
     await p.evaluate(() => document.getElementById('bend').classList.add('hidden'));
   }
+  // division («القسمة»): the five levels in Arabic, two in English; one wrong tap is explained, and the question comes back once
+  for (const [i, lang] of [[0, 'ar'], [1, 'ar'], [2, 'ar'], [3, 'ar'], [4, 'ar'], [0, 'en'], [3, 'en']]) {
+    await p.evaluate(([i, lang]) => { const L = window.__lk; L.Store.data.seen = L.Store.data.seen.filter(k => !k.startsWith('lesson:div')); L.Store.data.seen.push('guide:mul-share', 'guide:mul-bags', 'guide:mul-rows'); L.Store.data.full = true; L.Store.prog('div', lang).fill(0); L.startLevel('div', i, lang); }, [i, lang]);
+    await p.waitForFunction(() => window.__lk.mg && window.__lk.mg.kind === 'div' && !window.__lk.mg.busy, null, { timeout: 90000 }); await p.screenshot({ path: `${OUT}/53-div-${lang}-${i + 1}.png` });
+    const sums = await p.evaluate(() => window.__lk.mg.lv.rounds.every(r => r.g * r.ans === r.total && r.choices.includes(r.ans) && new Set(r.choices).size === 3));
+    await p.evaluate(() => { const a = window.__lk.mulAnswer(); [...document.querySelectorAll('#mgans button')].find(e => e !== a).click(); }); await wait(700);
+    const told = await p.evaluate(() => { const h = document.getElementById('mghelp'); return new Promise(r => { const t0 = Date.now(), f = () => (h.classList.contains('guide') ? r(h.textContent) : Date.now() - t0 > 9000 ? r('') : setTimeout(f, 60)); f(); }); });
+    let rounds = 0;
+    for (let k = 0; k < 9; k++) {
+      await p.waitForFunction(() => { const G = window.__lk.mg; return G.done || !G.busy; }, null, { timeout: 90000 });
+      if (await p.evaluate(() => { const G = window.__lk.mg; if (G.done) return true; window.__lk.mulAnswer().click(); return false; })) break;
+      rounds++; await wait(120);
+    }
+    const m = await p.evaluate(([i, lang]) => ({ stars: window.__lk.Store.prog('div', lang)[i], errs: window.__lk.mg.errs }), [i, lang]);
+    console.log('div', lang, i + 1, JSON.stringify(m), 'rounds', rounds, 'told:', told, m.stars === 2 && m.errs === 1 && rounds === 6 && sums && told ? 'OK' : 'DIVISION WRONG');
+    await p.evaluate(() => document.getElementById('bend').classList.add('hidden'));
+  }
   const mchips = await p.evaluate(() => { const L = window.__lk; L.toMap('mul'); return { chips: [...document.querySelectorAll('#chips .chip .cl')].map(c => c.textContent).join(','), nodes: document.querySelectorAll('#world .node').length }; });
-  console.log('mul road', JSON.stringify(mchips), mchips.chips.split(',').length === 6 && mchips.nodes === 20 ? 'OK' : 'MUL ROAD WRONG');
+  console.log('mul road', JSON.stringify(mchips), mchips.chips.split(',').length === 7 && mchips.nodes === 20 ? 'OK' : 'MUL ROAD WRONG');
   // multiplication practice: 🎯 on the road, the table of seven: ten questions, no level stars, no «next» on the end card
   await p.evaluate(() => { window.__said.length = 0; document.getElementById('mprac').click(); });
   await wait(400); await p.screenshot({ path: `${OUT}/53-mul-practice-pick.png` });

@@ -71,7 +71,7 @@ function block(x, y, s, c, d) { return P(`M${x} ${y}h${s}v${s}h${-s}z`, c, 3.4) 
 function signal(x, y, s) { return at(x, y, s, shadow(14) + P('M-3.500 0V-92H3.500V0z', '#fff', 2.6) + F('M1 -1.500V-90.500H2.200V-1.500z', '#d8d2e8') + P('M-9 1V-5H9V1z', '#57527a', 2.6) + P('M-2 -88L-34 -98V-87L-2 -77z', '#ff5c7a', 2.6) + F('M-27 -94.600L-22 -93V-84.600L-27 -86.300z', '#fff') + O(4, -82, 6, '#4cc96a', 2.6) + O(0, -96, 4, '#ffd23f', 2.4)); }
 
 // which place each board game is played in
-export const PLACE_OF = { mailbox: 'street', add: 'orchard', sub: 'orchard', mul: 'orchard', review: 'sky', houses: 'street', baskets: 'orchard', swap: 'room', shapes: 'room', choir: 'stage', madd: 'meadow', train: 'railway' };
+export const PLACE_OF = { mailbox: 'street', add: 'orchard', sub: 'orchard', mul: 'orchard', div: 'orchard', review: 'sky', houses: 'street', baskets: 'orchard', swap: 'room', shapes: 'room', choir: 'stage', madd: 'meadow', train: 'railway' };
 // a piece of railway line that repeats sideways, 200 x 46: background: var(--rails) repeat-x left bottom/auto <height>
 export const RAILS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 46" width="200" height="46">${F('M0 14H200V46H0z', '#cbb79c') + [8, 40, 74, 104, 138, 170].map((x, i) => O(x + 6, 40 - (i % 2) * 5, 10, i % 2 ? '#b8a287' : '#ddccb4', 0, 5)).join('') + [0, 50, 100, 150].map(x => P(`M${x + 11} 12h28v18h-28z`, '#a86a3c', 3) + F(`M${x + 13} 24h24v4.500h-24z`, '#85502e')).join('') + F('M0 3H200V16H0z', INK) + F('M0 6H200V13H0z', '#c8cbe0') + F('M0 6H200V8.600H0z', '#f2f3fb')}</svg>`;
 // a scene as the layers of a CSS background; drawn once, when its game is first opened. H is the height that "cover" gives

@@ -16,6 +16,8 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   const ev = fn => p.evaluate(fn);
   const shot = n => p.screenshot({ path: `${OUT}/q-${n}.png` });
 
+  // levels that start with the hands: the test taps the apples, the baskets or the friends until the numbers appear
+  await p.evaluate(() => setInterval(() => { const L = window.__lk, A = L.add, G = L.mg, q = s => document.querySelector(s); if (L.S.mode === 'add' && A && A.hands) (q('#adA span:not(.cnt):not(.out)') || q('#adB')).click(); if (L.S.mode === 'mg' && G && G.handsOn) (q('#mgstage .mbk:not(.on)') || q('#mgstage .mbag.next') || q('#mgstage .mgp')).click(); }, 160));
   // ---- store ----
   const reset = await ev(() => { const L = window.__lk, d = L.Store.data; d.full = true; d.letters[0] = 3; d.totalStars = 9; L.Store.reset(); return { full: L.Store.data.full, letters: L.Store.data.letters[0] || 0 }; });
   check('reset keeps the paid unlock and clears progress', reset.full === true && reset.letters === 0, JSON.stringify(reset));
