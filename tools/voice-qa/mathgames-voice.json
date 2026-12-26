@@ -3,415 +3,415 @@
   "id": "ntrain-ar-which1",
   "lang": "ar",
   "text": "أَيُّ قِطَارٍ فِيهِ عَرَبَةٌ وَاحِدَة؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "أي قطار فيه عربه واحدة؟",
+  "ok": true,
+  "seconds": 2.23
  },
  {
   "id": "ntrain-ar-is1",
   "lang": "ar",
   "text": "هَذِهِ عَرَبَةٌ وَاحِدَة",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه عربه واحدة",
+  "ok": true,
+  "seconds": 1.73
  },
  {
   "id": "ntrain-ar-build1",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ عَرَبَةٍ وَاحِدَة",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابن قطاراً من عربة واحدة",
+  "ok": true,
+  "seconds": 2.14
  },
  {
   "id": "ntrain-ar-which2",
   "lang": "ar",
   "text": "أَيُّ قِطَارٍ فِيهِ عَرَبَتَان؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "أي قطار فيه عربتان؟",
+  "ok": true,
+  "seconds": 1.9
  },
  {
   "id": "ntrain-ar-is2",
   "lang": "ar",
   "text": "هَاتَانِ عَرَبَتَان",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هاتان عربتان",
+  "ok": true,
+  "seconds": 1.27
  },
  {
   "id": "ntrain-ar-build2",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ عَرَبَتَيْن",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابن قطارا من عربتين",
+  "ok": true,
+  "seconds": 1.8
  },
  {
   "id": "ntrain-ar-which3",
   "lang": "ar",
   "text": "أَيُّ قِطَارٍ فِيهِ ثَلَاثُ عَرَبَات؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "أي قطار فيه ثلاث عربات؟",
+  "ok": true,
+  "seconds": 2.3
  },
  {
   "id": "ntrain-ar-is3",
   "lang": "ar",
   "text": "هَذِهِ ثَلَاثُ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه ثلاث عربات",
+  "ok": true,
+  "seconds": 1.66
  },
  {
   "id": "ntrain-ar-build3",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ ثَلَاثِ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابن قطارا من ثلاث عربات",
+  "ok": true,
+  "seconds": 2.16
  },
  {
   "id": "ntrain-ar-which4",
   "lang": "ar",
   "text": "أَيُّ قِطَارٍ فِيهِ أَرْبَعُ عَرَبَات؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "أي قطار فيه أربع عربات؟",
+  "ok": true,
+  "seconds": 2.35
  },
  {
   "id": "ntrain-ar-is4",
   "lang": "ar",
   "text": "هَذِهِ أَرْبَعُ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه أربع عربات",
+  "ok": true,
+  "seconds": 1.68
  },
  {
   "id": "ntrain-ar-build4",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ أَرْبَعِ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابني قطاراً من أربع عربات",
+  "ok": true,
+  "seconds": 2.16
  },
  {
   "id": "ntrain-ar-which5",
   "lang": "ar",
   "text": "أَيُّ قِطَارٍ فِيهِ خَمْسُ عَرَبَات؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "أي قطار فيه خمس عربات؟",
+  "ok": true,
+  "seconds": 2.23
  },
  {
   "id": "ntrain-ar-is5",
   "lang": "ar",
   "text": "هَذِهِ خَمْسُ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه خمس عربات",
+  "ok": true,
+  "seconds": 1.63
  },
  {
   "id": "ntrain-ar-build5",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ خَمْسِ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابني قطاراً من خمس عربات",
+  "ok": true,
+  "seconds": 2.11
  },
  {
   "id": "ntrain-ar-which6",
   "lang": "ar",
   "text": "أَيُّ قِطَارٍ فِيهِ سِتُّ عَرَبَات؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "أي قطار فيه ست عربات؟",
+  "ok": true,
+  "seconds": 2.16
  },
  {
   "id": "ntrain-ar-is6",
   "lang": "ar",
   "text": "هَذِهِ سِتُّ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه ست عربات",
+  "ok": true,
+  "seconds": 1.66
  },
  {
   "id": "ntrain-ar-build6",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ سِتِّ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابني قطاراً من ست عربات",
+  "ok": true,
+  "seconds": 2.09
  },
  {
   "id": "ntrain-ar-is7",
   "lang": "ar",
   "text": "هَذِهِ سَبْعُ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه سبع عربات",
+  "ok": true,
+  "seconds": 1.58
  },
  {
   "id": "ntrain-ar-build7",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ سَبْعِ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابني قطاراً من سبع عربات",
+  "ok": true,
+  "seconds": 2.09
  },
  {
   "id": "ntrain-ar-is8",
   "lang": "ar",
   "text": "هَذِهِ ثَمَانِي عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه ثماني عربات",
+  "ok": true,
+  "seconds": 1.68
  },
  {
   "id": "ntrain-ar-build8",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ ثَمَانِي عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابن قطاراً من ثماني عربات",
+  "ok": true,
+  "seconds": 2.23
  },
  {
   "id": "ntrain-ar-is9",
   "lang": "ar",
   "text": "هَذِهِ تِسْعُ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه تسع عربات",
+  "ok": true,
+  "seconds": 1.61
  },
  {
   "id": "ntrain-ar-build9",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ تِسْعِ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابني قطاراً من تسع عربات",
+  "ok": true,
+  "seconds": 2.09
  },
  {
   "id": "ntrain-ar-is10",
   "lang": "ar",
   "text": "هَذِهِ عَشْرُ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هذه عشر عربات",
+  "ok": true,
+  "seconds": 1.56
  },
  {
   "id": "ntrain-ar-build10",
   "lang": "ar",
   "text": "اِبْنِ قِطَاراً مِنْ عَشْرِ عَرَبَات",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ابني قطاراً من عشر عربات",
+  "ok": true,
+  "seconds": 2.09
  },
  {
   "id": "ntrain-ar-look",
   "lang": "ar",
   "text": "اُنْظُرْ جَيِّداً!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "انظر جيداً",
+  "ok": true,
+  "seconds": 1.08
  },
  {
   "id": "ntrain-ar-same",
   "lang": "ar",
   "text": "أَيُّ قِطَارٍ مَرَّ مِنْ هُنَا؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "أي قطار مر من هنا؟",
+  "ok": true,
+  "seconds": 1.73
  },
  {
   "id": "ntrain-ar-tap",
   "lang": "ar",
   "text": "اِضْغَطْ عَلَى الْعَرَبَاتِ لِتَرْكِيبِهَا",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "اضغط على العربات لتركيبها",
+  "ok": true,
+  "seconds": 2.11
  },
  {
   "id": "ntrain-ar-go",
   "lang": "ar",
   "text": "اِضْغَطْ عَلَى السَّيَّارَةِ لِتَنْطَلِق",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "اضغط على السيارة لتنطلق",
+  "ok": true,
+  "seconds": 2.16
  },
  {
   "id": "ntrain-ar-count",
   "lang": "ar",
   "text": "هَيَّا نَعُدُّ مَعاً",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "هيا نعد معاً",
+  "ok": true,
+  "seconds": 1.34
  },
  {
   "id": "ntrain-ar-few",
   "lang": "ar",
   "text": "الْعَرَبَاتُ لَا تَكْفِي!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "العربات لا تكفي",
+  "ok": true,
+  "seconds": 1.46
  },
  {
   "id": "ntrain-ar-many",
   "lang": "ar",
   "text": "الْعَرَبَاتُ أَكْثَرُ مِنَ اللَّازِم!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "العربات أكثر من اللازم",
+  "ok": true,
+  "seconds": 2.09
  },
  {
   "id": "bridge-ar-fit",
   "lang": "ar",
   "text": "كَمْ لَوْحاً يَنْقُصُ الْجِسْر؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "كم لوحاً ينقص الجسر؟",
+  "ok": true,
+  "seconds": 1.78
  },
  {
   "id": "bridge-ar-add",
   "lang": "ar",
   "text": "كَمْ لَوْحاً لِلْجِسْرَيْنِ مَعاً؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "كم لوحاً للجسرين معاً؟",
+  "ok": true,
+  "seconds": 1.85
  },
  {
   "id": "bridge-ar-sub",
   "lang": "ar",
   "text": "كَمْ لَوْحاً بَقِيَ لِنُكْمِلَ الْجِسْر؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "كم لوحاً بقي لنكمل الجسر؟",
+  "ok": true,
+  "seconds": 2.21
  },
  {
   "id": "bridge-ar-miss",
   "lang": "ar",
   "text": "كَمْ لَوْحاً يَنْقُص؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "كم لوحاً ينقص؟",
+  "ok": true,
+  "seconds": 1.37
  },
  {
   "id": "bridge-ar-mul",
   "lang": "ar",
   "text": "كَمْ لَوْحاً لِكُلِّ الْجُسُور؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "كم لوحاً لكل الجسور؟",
+  "ok": true,
+  "seconds": 1.73
  },
  {
   "id": "bridge-ar-fact",
   "lang": "ar",
   "text": "كَمْ لَوْحاً فِي كُلِّ جِسْر؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "كم لوحاً في كل جسر؟",
+  "ok": true,
+  "seconds": 1.7
  },
  {
   "id": "bridge-ar-div",
   "lang": "ar",
   "text": "وَزِّعِ الْأَلْوَاحَ بِالتَّسَاوِي. كَمْ لَوْحاً لِكُلِّ جِسْر؟",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "وزع الألواح بالتساوي كم لوحاً لكل جسر؟",
+  "ok": true,
+  "seconds": 3.84
  },
  {
   "id": "bridge-ar-few1",
   "lang": "ar",
   "text": "يَنْقُصُ لَوْحٌ وَاحِد!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ينقص لوح واحد",
+  "ok": true,
+  "seconds": 1.61
  },
  {
   "id": "bridge-ar-few2",
   "lang": "ar",
   "text": "يَنْقُصُ لَوْحَان!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "ينقص لوحان",
+  "ok": true,
+  "seconds": 1.25
  },
  {
   "id": "bridge-ar-few",
   "lang": "ar",
   "text": "الْأَلْوَاحُ لَا تَكْفِي!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "الألواح لا تكفي",
+  "ok": true,
+  "seconds": 1.39
  },
  {
   "id": "bridge-ar-many1",
   "lang": "ar",
   "text": "لَوْحٌ وَاحِدٌ زَائِد!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "لوح واحد زائد",
+  "ok": true,
+  "seconds": 1.61
  },
  {
   "id": "bridge-ar-many2",
   "lang": "ar",
   "text": "لَوْحَانِ زَائِدَان!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "لوحان زائدان",
+  "ok": true,
+  "seconds": 1.42
  },
  {
   "id": "bridge-ar-many",
   "lang": "ar",
   "text": "الْأَلْوَاحُ أَكْثَرُ مِنَ اللَّازِم!",
-  "recorded": false,
-  "heard": null,
-  "ok": false,
-  "seconds": null
+  "recorded": true,
+  "heard": "الألواح أكثر من اللازم",
+  "ok": true,
+  "seconds": 2.11
  },
  {
   "id": "ntrain-en-which1",

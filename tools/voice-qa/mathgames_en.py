@@ -1,4 +1,4 @@
-"""English clips for the number train and the bridge (en-US-JennyNeural, the English game voice).
+"""English clips for the number train and the bridge, or VOICE_LINES=why-lines.json (en-US-JennyNeural, the English game voice).
   python tools/voice-qa/mathgames_en.py make            -> assets/voice/<id>.mp3 for every "en" line of mathgames-lines.json
   python tools/voice-qa/mathgames_en.py check 0/2 a.json -> Whisper hears every 2nd clip back, report in a.json (run the parts side by side)
 Encoding as the other game clips: mono 24 kHz 64 kbps CBR, trimmed, peak -5 dBFS, no Xing header."""
@@ -7,10 +7,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'assets', 'voice')
-LINES = [l for l in json.load(open(os.path.join(HERE, 'mathgames-lines.json'), encoding='utf-8')) if l.get('lang') == 'en']
+LINES = [l for l in json.load(open(os.path.join(HERE, os.environ.get('VOICE_LINES', 'mathgames-lines.json')), encoding='utf-8')) if l.get('lang') == 'en']
 SR = 24000
 NUM = dict(zip('1 2 3 4 5 6 7 8 9 10'.split(), 'one two three four five six seven eight nine ten'.split()))
-NUM['cart'] = 'kart'   # the same sound: Whisper cannot know our spelling
+NUM['10s'] = 'tens'; NUM['cart'] = 'kart'   # the same sound: Whisper cannot know our spelling
 
 def norm_text(s): return [NUM.get(w, w) for w in re.sub(r"[^a-z0-9 ]", ' ', s.lower().replace('\u2019', "'").replace("'", '')).split()]
 def load(f, sr):
@@ -38,13 +38,13 @@ async def make(only):
 
 def check(part, dst):
     from faster_whisper import WhisperModel
-    k, n = map(int, part.split('/')); model = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=8 // n)
+    k, n = map(int, part.split('/')); model = WhisperModel(os.environ.get('WHISPER_DIR', 'large-v3-turbo'), device=os.environ.get('WHISPER_DEVICE', 'cpu'), compute_type='int8', cpu_threads=8 // n)
     pad = np.zeros(8000, np.float32); rep = []
     for l in LINES[k::n]:
         x = load(os.path.join(OUT, l['id'] + '.mp3'), 16000)
         heard = ' '.join(s.text.strip() for s in model.transcribe(np.concatenate([pad, x, pad]), language='en', beam_size=5)[0])
         a = np.array([np.sqrt(np.mean(x[i:i + 400] ** 2)) for i in range(0, len(x) - 400, 400)]); a = a[a > a.max() * .1]
-        r = dict(id=l['id'], lang='en', text=l['text'], heard=heard, ok=norm_text(heard) == norm_text(l['text']), seconds=round(len(x) / 16000, 2),
+        r = dict(id=l['id'], lang='en', text=l['text'], heard=heard, ok=''.join(norm_text(heard)) == ''.join(norm_text(l['text'])), seconds=round(len(x) / 16000, 2),
                  peak_db=round(20 * math.log10(np.max(np.abs(x))), 1), rms_db=round(20 * math.log10(np.sqrt(np.mean(a ** 2))), 1))
         rep.append(r); print(r['id'], 'OK ' if r['ok'] else 'BAD', repr(heard), r['seconds'], r['peak_db'], r['rms_db'], flush=True)
     json.dump(rep, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
