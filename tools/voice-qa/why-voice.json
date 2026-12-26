@@ -1,0 +1,1109 @@
+[
+ {
+  "id": "why-ar-addOne",
+  "lang": "ar",
+  "text": "هَذِهِ مَجْمُوعَةٌ وَاحِدَةٌ فَقَط. نَعُدُّ المَجْمُوعَتَيْنِ مَعًا.",
+  "recorded": true,
+  "heard": "هذه مجموعة واحدة فقط نعد المجموعتين معا",
+  "ok": true,
+  "seconds": 4.34
+ },
+ {
+  "id": "why-ar-addFew",
+  "lang": "ar",
+  "text": "هَذَا أَقَلّ. مَا زَالَ هُنَاكَ تُفَّاحٌ لَمْ نَعُدَّه.",
+  "recorded": true,
+  "heard": "هذا أقل ما زال هناك تفاح لم نعده",
+  "ok": true,
+  "seconds": 3.46
+ },
+ {
+  "id": "why-ar-addMany",
+  "lang": "ar",
+  "text": "هَذَا أَكْثَر. انْتَهَى التُّفَّاحُ قَبْلَ هَذَا العَدَد.",
+  "recorded": true,
+  "heard": "هذا أكثر انتهى التفاح قبل هذا العدد",
+  "ok": true,
+  "seconds": 3.24
+ },
+ {
+  "id": "why-ar-subAll",
+  "lang": "ar",
+  "text": "هَذَا عَدَدُ التُّفَّاحِ قَبْلَ أَنْ نَأْخُذَ مِنْه.",
+  "recorded": true,
+  "heard": "هذا عدد التفاح قبل أن نأخذ منه",
+  "ok": true,
+  "seconds": 2.71
+ },
+ {
+  "id": "why-ar-subTook",
+  "lang": "ar",
+  "text": "هَذَا مَا أَخَذْنَاه. نَعُدُّ مَا بَقِي.",
+  "recorded": true,
+  "heard": "هذا ما أخذناه، نعد ما بقي",
+  "ok": true,
+  "seconds": 2.52
+ },
+ {
+  "id": "why-ar-subFew",
+  "lang": "ar",
+  "text": "هَذَا أَقَلّ. بَقِيَ تُفَّاحٌ أَكْثَر.",
+  "recorded": true,
+  "heard": "هذا أقل، بقي تفاح أكثر",
+  "ok": true,
+  "seconds": 2.74
+ },
+ {
+  "id": "why-ar-subMany",
+  "lang": "ar",
+  "text": "هَذَا أَكْثَر. بَعْضُ التُّفَّاحِ ذَهَب.",
+  "recorded": true,
+  "heard": "هذا أكثر بعض التفاح ذهب",
+  "ok": true,
+  "seconds": 2.59
+ },
+ {
+  "id": "why-ar-addTap",
+  "lang": "ar",
+  "text": "اِضْغَطْ عَلَى التُّفَّاحِ لِنَعُدَّهُ مَعًا.",
+  "recorded": true,
+  "heard": "اضغط على التفاح لنعده معا",
+  "ok": true,
+  "seconds": 2.4
+ },
+ {
+  "id": "why-ar-subTap",
+  "lang": "ar",
+  "text": "نَأْخُذُ مِنَ التُّفَّاح. اِضْغَطْ عَلَيْه.",
+  "recorded": true,
+  "heard": "نأخذ من التفاح، اضغط عليه",
+  "ok": true,
+  "seconds": 2.64
+ },
+ {
+  "id": "why-ar-mulTap",
+  "lang": "ar",
+  "text": "اِضْغَطْ عَلَى كُلِّ سَلَّةٍ لِنَعُدَّهَا.",
+  "recorded": true,
+  "heard": "اضغط على كل سله لنعدها",
+  "ok": true,
+  "seconds": 2.16
+ },
+ {
+  "id": "why-ar-divTap",
+  "lang": "ar",
+  "text": "أَعْطِ كُلَّ صَدِيقٍ تُفَّاحَة.",
+  "recorded": true,
+  "heard": "أعطي كل صديق تفاحه",
+  "ok": true,
+  "seconds": 1.97
+ },
+ {
+  "id": "why-ar-bagTap",
+  "lang": "ar",
+  "text": "اِضْغَطْ لِنَمْلَأَ كِيسًا.",
+  "recorded": true,
+  "heard": "اضغط لنملأ كيساً",
+  "ok": true,
+  "seconds": 1.51
+ },
+ {
+  "id": "why-ar-mulAdd",
+  "lang": "ar",
+  "text": "هَذَا جَمْعُ العَدَدَيْن. الضَّرْبُ مَجْمُوعَاتٌ مُتَسَاوِيَة.",
+  "recorded": true,
+  "heard": "هذا جمع العددين، الضرب مجموعات متساوية",
+  "ok": true,
+  "seconds": 3.79
+ },
+ {
+  "id": "why-ar-mulLess1",
+  "lang": "ar",
+  "text": "نَسِينَا مَجْمُوعَةً وَاحِدَة.",
+  "recorded": true,
+  "heard": "نسينا مجموعة واحدة",
+  "ok": true,
+  "seconds": 1.82
+ },
+ {
+  "id": "why-ar-mulMore1",
+  "lang": "ar",
+  "text": "هَذِهِ مَجْمُوعَةٌ زَائِدَة.",
+  "recorded": true,
+  "heard": "هذه مجموعة زائدة",
+  "ok": true,
+  "seconds": 1.8
+ },
+ {
+  "id": "why-ar-mulFew",
+  "lang": "ar",
+  "text": "هَذَا أَقَلُّ مِنَ المَجْمُوعَاتِ كُلِّهَا.",
+  "recorded": true,
+  "heard": "هذا أقل من المجموعات كلها",
+  "ok": true,
+  "seconds": 2.38
+ },
+ {
+  "id": "why-ar-mulMany",
+  "lang": "ar",
+  "text": "هَذَا أَكْثَرُ مِنَ المَجْمُوعَاتِ كُلِّهَا.",
+  "recorded": true,
+  "heard": "هذا أكثر من المجموعات كلها",
+  "ok": true,
+  "seconds": 2.4
+ },
+ {
+  "id": "why-ar-missFew",
+  "lang": "ar",
+  "text": "لَا يَكْفِي. نَحْتَاجُ أَكْثَرَ فِي كُلِّ مَجْمُوعَة.",
+  "recorded": true,
+  "heard": "لا يكفي، نحتاج أكثر في كل مجموعة",
+  "ok": true,
+  "seconds": 3.19
+ },
+ {
+  "id": "why-ar-missMany",
+  "lang": "ar",
+  "text": "هَذَا كَثِير. نَحْتَاجُ أَقَلَّ فِي كُلِّ مَجْمُوعَة.",
+  "recorded": true,
+  "heard": "هذا كثير، نحتاج أقل في كل مجموعة",
+  "ok": true,
+  "seconds": 3.17
+ },
+ {
+  "id": "why-ar-hands",
+  "lang": "ar",
+  "text": "الضَّرْبُ فِي خَمْسَة: نَعُدُّ الأَيْدِي. فِي كُلِّ يَدٍ خَمْسَةُ أَصَابِع.",
+  "recorded": true,
+  "heard": "الضرب في خمسة نعد الأيدي في كل يد خمسة أصابع",
+  "ok": true,
+  "seconds": 4.66
+ },
+ {
+  "id": "why-ar-tens",
+  "lang": "ar",
+  "text": "الضَّرْبُ فِي عَشَرَة: نَعُدُّ عَشَرَةً عَشَرَة.",
+  "recorded": true,
+  "heard": "الضرب في عشرة نعد عشرة عشرة",
+  "ok": true,
+  "seconds": 2.93
+ },
+ {
+  "id": "why-ar-divShare",
+  "lang": "ar",
+  "text": "القِسْمَةُ: نُوَزِّعُ بِالتَّسَاوِي. وَاحِدَةٌ لَك، وَوَاحِدَةٌ لَك.",
+  "recorded": true,
+  "heard": "القسمة نوزع بالتساوي واحده لك وواحده لك",
+  "ok": true,
+  "seconds": 4.87
+ },
+ {
+  "id": "why-ar-divBags",
+  "lang": "ar",
+  "text": "نَضَعُ العَدَدَ نَفْسَهُ فِي كُلِّ كِيس.",
+  "recorded": true,
+  "heard": "نضع العدد نفسه في كل كيس.",
+  "ok": true,
+  "seconds": 2.38
+ },
+ {
+  "id": "why-ar-divRows",
+  "lang": "ar",
+  "text": "نَزْرَعُ التُّفَّاحَ فِي صُفُوفٍ مُتَسَاوِيَة.",
+  "recorded": true,
+  "heard": "نزرع التفاح في صفوف متساوية",
+  "ok": true,
+  "seconds": 2.71
+ },
+ {
+  "id": "why-ar-divSign",
+  "lang": "ar",
+  "text": "عَلَامَةُ القِسْمَةِ تَعْنِي: نُوَزِّعُ بِالتَّسَاوِي.",
+  "recorded": true,
+  "heard": "علامة القسمة تعني نوزع بالتساوي",
+  "ok": true,
+  "seconds": 3.1
+ },
+ {
+  "id": "why-ar-askShare",
+  "lang": "ar",
+  "text": "كَمْ تُفَّاحَةً لِكُلِّ صَدِيق؟",
+  "recorded": true,
+  "heard": "كم تفاحه لكل صديق؟",
+  "ok": true,
+  "seconds": 1.9
+ },
+ {
+  "id": "why-ar-askBags",
+  "lang": "ar",
+  "text": "كَمْ كِيسًا نَحْتَاج؟",
+  "recorded": true,
+  "heard": "كم كيساً نحتاج؟",
+  "ok": true,
+  "seconds": 1.42
+ },
+ {
+  "id": "why-ar-askRows",
+  "lang": "ar",
+  "text": "كَمْ تُفَّاحَةً فِي كُلِّ صَفّ؟",
+  "recorded": true,
+  "heard": "كم تفاحه في كل صف؟",
+  "ok": true,
+  "seconds": 1.92
+ },
+ {
+  "id": "why-ar-divFew",
+  "lang": "ar",
+  "text": "بَقِيَ تُفَّاحٌ لَمْ نُوَزِّعْه.",
+  "recorded": true,
+  "heard": "بقي تفاح لم نوزعه",
+  "ok": true,
+  "seconds": 1.99
+ },
+ {
+  "id": "why-ar-divMany",
+  "lang": "ar",
+  "text": "لَا يَكْفِي التُّفَّاحُ لِلْجَمِيع.",
+  "recorded": true,
+  "heard": "لا يكفي التفاح للجميع",
+  "ok": true,
+  "seconds": 1.92
+ },
+ {
+  "id": "why-ar-divWho",
+  "lang": "ar",
+  "text": "هَذَا عَدَدُ الأَصْدِقَاء. نُرِيدُ نَصِيبَ كُلِّ وَاحِد.",
+  "recorded": true,
+  "heard": "هذا عدد الأصدقاء. نريد نصيب كل واحد.",
+  "ok": true,
+  "seconds": 3.62
+ },
+ {
+  "id": "why-ar-bagFew",
+  "lang": "ar",
+  "text": "بَقِيَ تُفَّاحٌ خَارِجَ الأَكْيَاس.",
+  "recorded": true,
+  "heard": "بقي تفاح خارج الأكياس",
+  "ok": true,
+  "seconds": 2.3
+ },
+ {
+  "id": "why-ar-bagMany",
+  "lang": "ar",
+  "text": "هُنَاكَ كِيسٌ فَارِغ. لَا نَحْتَاجُهُ.",
+  "recorded": true,
+  "heard": "هناك كيس فارغ لا نحتاجه",
+  "ok": true,
+  "seconds": 2.76
+ },
+ {
+  "id": "why-ar-bagSize",
+  "lang": "ar",
+  "text": "هَذَا مَا فِي الكِيسِ الوَاحِد. نَعُدُّ الأَكْيَاس.",
+  "recorded": true,
+  "heard": "هذا ما في الكيس الواحد، نعد الأكياس",
+  "ok": true,
+  "seconds": 3.24
+ },
+ {
+  "id": "why-ar-trainMore",
+  "lang": "ar",
+  "text": "العَرَبَاتُ هُنَا أَكْثَر. نُرِيدُ:",
+  "recorded": true,
+  "heard": "العربات هنا أكثر نريد",
+  "ok": true,
+  "seconds": 2.52
+ },
+ {
+  "id": "why-ar-trainLess",
+  "lang": "ar",
+  "text": "العَرَبَاتُ هُنَا أَقَلّ. نُرِيدُ:",
+  "recorded": true,
+  "heard": "العربات هنا أقل، نريد",
+  "ok": true,
+  "seconds": 2.47
+ },
+ {
+  "id": "why-ar-noWagon",
+  "lang": "ar",
+  "text": "هُنَاكَ مَنْ بَقِيَ بِلَا عَرَبَة. نُضِيفُ عَرَبَات.",
+  "recorded": true,
+  "heard": "هناك من بقي بلا عربة. نضيف عربات.",
+  "ok": true,
+  "seconds": 3.43
+ },
+ {
+  "id": "why-ar-empty",
+  "lang": "ar",
+  "text": "هُنَاكَ عَرَبَةٌ فَارِغَة. نَأْخُذُ الزَّائِد.",
+  "recorded": true,
+  "heard": "هناك عربه فارغة نأخذ الزائد",
+  "ok": true,
+  "seconds": 3.07
+ },
+ {
+  "id": "why-ar-raceNum",
+  "lang": "ar",
+  "text": "جَمَعْنَا هَذَا العَدَدَ مِنَ التُّفَّاح:",
+  "recorded": true,
+  "heard": "جمعنا هذا العدد من التفاح.",
+  "ok": true,
+  "seconds": 2.26
+ },
+ {
+  "id": "why-ar-hfa",
+  "lang": "ar",
+  "text": "الفَتْحَةُ شَرْطَةٌ فَوْقَ الحَرْف.",
+  "recorded": true,
+  "heard": "الفتحه شرطه فوق الحرف",
+  "ok": true,
+  "seconds": 2.38
+ },
+ {
+  "id": "why-ar-hki",
+  "lang": "ar",
+  "text": "الكَسْرَةُ شَرْطَةٌ تَحْتَ الحَرْف.",
+  "recorded": true,
+  "heard": "الكسره شرطه تحت الحرف",
+  "ok": true,
+  "seconds": 2.16
+ },
+ {
+  "id": "why-ar-hda",
+  "lang": "ar",
+  "text": "الضَّمَّةُ وَاوٌ صَغِيرَةٌ فَوْقَ الحَرْف.",
+  "recorded": true,
+  "heard": "الضم هواو صغيره فوق الحرف",
+  "ok": true,
+  "seconds": 2.59
+ },
+ {
+  "id": "why-ar-start",
+  "lang": "ar",
+  "text": "نَسْمَعُ أَوَّلَ الكَلِمَة.",
+  "recorded": true,
+  "heard": "نسمع أول الكلمة",
+  "ok": true,
+  "seconds": 1.54
+ },
+ {
+  "id": "why-ar-wasShort",
+  "lang": "ar",
+  "text": "هَذَا قَصِير. نُرِيدُ الصَّوْتَ الطَّوِيل.",
+  "recorded": true,
+  "heard": "هذا قصير نريد الصوت الطويل",
+  "ok": true,
+  "seconds": 2.71
+ },
+ {
+  "id": "why-ar-wasLong",
+  "lang": "ar",
+  "text": "هَذَا طَوِيل. نُرِيدُ الصَّوْتَ القَصِير.",
+  "recorded": true,
+  "heard": "هذا طويل نريد الصوت القصير",
+  "ok": true,
+  "seconds": 2.66
+ },
+ {
+  "id": "why-ar-needWagon",
+  "lang": "ar",
+  "text": "الصَّوْتُ طَوِيل، يَحْتَاجُ عَرَبَة.",
+  "recorded": true,
+  "heard": "الصوت طويل يحتاج عربة",
+  "ok": true,
+  "seconds": 2.26
+ },
+ {
+  "id": "why-ar-noNeed",
+  "lang": "ar",
+  "text": "الصَّوْتُ قَصِير، لَا يَحْتَاجُ عَرَبَة.",
+  "recorded": true,
+  "heard": "الصوت قصير لا يحتاج عربة",
+  "ok": true,
+  "seconds": 2.57
+ },
+ {
+  "id": "why-ar-otherWagon",
+  "lang": "ar",
+  "text": "هَذِهِ العَرَبَةُ لَهَا صَوْتٌ آخَر.",
+  "recorded": true,
+  "heard": "هذه العربة لها صوت آخر",
+  "ok": true,
+  "seconds": 2.3
+ },
+ {
+  "id": "why-ar-red",
+  "lang": "ar",
+  "text": "حَرْفُ المَدِّ لَوْنُهُ أَحْمَر. نَسْمَعُ الكَلِمَةَ مَرَّةً أُخْرَى.",
+  "recorded": true,
+  "heard": "حرف المد لونه أحمر نسمع الكلمة مرة أخرى",
+  "ok": true,
+  "seconds": 4.13
+ },
+ {
+  "id": "why-ar-noMadd",
+  "lang": "ar",
+  "text": "لَيْسَ فِي الكَلِمَةِ صَوْتٌ طَوِيل.",
+  "recorded": true,
+  "heard": "ليس في الكلمة صوت طويل",
+  "ok": true,
+  "seconds": 2.09
+ },
+ {
+  "id": "why-en-addOne",
+  "lang": "en",
+  "text": "That is only one group. Let's count both groups together.",
+  "recorded": true,
+  "heard": "That is only one group. Let's count both groups together.",
+  "ok": true,
+  "seconds": 3.94
+ },
+ {
+  "id": "why-en-addFew",
+  "lang": "en",
+  "text": "Too few. There are still apples we did not count.",
+  "recorded": true,
+  "heard": "too few there are still apples we did not count",
+  "ok": true,
+  "seconds": 3.62
+ },
+ {
+  "id": "why-en-addMany",
+  "lang": "en",
+  "text": "Too many. The apples ran out before that number.",
+  "recorded": true,
+  "heard": "Too many. The apples ran out before that number.",
+  "ok": true,
+  "seconds": 3.55
+ },
+ {
+  "id": "why-en-subAll",
+  "lang": "en",
+  "text": "That is how many there were before we took some away.",
+  "recorded": true,
+  "heard": "that is how many there were before we took some away",
+  "ok": true,
+  "seconds": 2.4
+ },
+ {
+  "id": "why-en-subTook",
+  "lang": "en",
+  "text": "That is how many we took away. Let's count what is left.",
+  "recorded": true,
+  "heard": "That is how many we took away. Let's count what is left.",
+  "ok": true,
+  "seconds": 3.82
+ },
+ {
+  "id": "why-en-subFew",
+  "lang": "en",
+  "text": "Too few. More apples are left.",
+  "recorded": true,
+  "heard": "Too few. More apples are left.",
+  "ok": true,
+  "seconds": 3
+ },
+ {
+  "id": "why-en-subMany",
+  "lang": "en",
+  "text": "Too many. Some of the apples are gone.",
+  "recorded": true,
+  "heard": "Too many. Some of the apples are gone.",
+  "ok": true,
+  "seconds": 3.07
+ },
+ {
+  "id": "why-en-addTap",
+  "lang": "en",
+  "text": "Tap the apples, and we count them together.",
+  "recorded": true,
+  "heard": "Tap the apples, and we count them together.",
+  "ok": true,
+  "seconds": 2.38
+ },
+ {
+  "id": "why-en-subTap",
+  "lang": "en",
+  "text": "Now we take some apples away. Tap them.",
+  "recorded": true,
+  "heard": "Now we take some apples away. Tap them.",
+  "ok": true,
+  "seconds": 3.14
+ },
+ {
+  "id": "why-en-mulTap",
+  "lang": "en",
+  "text": "Tap each basket, and we count them.",
+  "recorded": true,
+  "heard": "tap each basket and we count them",
+  "ok": true,
+  "seconds": 2.09
+ },
+ {
+  "id": "why-en-divTap",
+  "lang": "en",
+  "text": "Give every friend an apple.",
+  "recorded": true,
+  "heard": "Give every friend an apple.",
+  "ok": true,
+  "seconds": 1.37
+ },
+ {
+  "id": "why-en-bagTap",
+  "lang": "en",
+  "text": "Tap to fill a bag.",
+  "recorded": true,
+  "heard": "Tap to fill a bag.",
+  "ok": true,
+  "seconds": 1.22
+ },
+ {
+  "id": "why-en-mulAdd",
+  "lang": "en",
+  "text": "That is adding the two numbers. Times means equal groups.",
+  "recorded": true,
+  "heard": "That is adding the two numbers. Times means equal groups.",
+  "ok": true,
+  "seconds": 3.98
+ },
+ {
+  "id": "why-en-mulLess1",
+  "lang": "en",
+  "text": "We left out one group.",
+  "recorded": true,
+  "heard": "We left out one group.",
+  "ok": true,
+  "seconds": 1.32
+ },
+ {
+  "id": "why-en-mulMore1",
+  "lang": "en",
+  "text": "That is one group too many.",
+  "recorded": true,
+  "heard": "That is one group too many.",
+  "ok": true,
+  "seconds": 1.54
+ },
+ {
+  "id": "why-en-mulFew",
+  "lang": "en",
+  "text": "That is less than all the groups together.",
+  "recorded": true,
+  "heard": "That is less than all the groups together.",
+  "ok": true,
+  "seconds": 1.97
+ },
+ {
+  "id": "why-en-mulMany",
+  "lang": "en",
+  "text": "That is more than all the groups together.",
+  "recorded": true,
+  "heard": "That is more than all the groups together.",
+  "ok": true,
+  "seconds": 1.94
+ },
+ {
+  "id": "why-en-missFew",
+  "lang": "en",
+  "text": "Not enough. Every group needs more.",
+  "recorded": true,
+  "heard": "Not enough. Every group needs more.",
+  "ok": true,
+  "seconds": 3.1
+ },
+ {
+  "id": "why-en-missMany",
+  "lang": "en",
+  "text": "Too many. Every group needs fewer.",
+  "recorded": true,
+  "heard": "Too many. Every group needs fewer.",
+  "ok": true,
+  "seconds": 3.02
+ },
+ {
+  "id": "why-en-hands",
+  "lang": "en",
+  "text": "Times five: we count hands. Every hand has five fingers.",
+  "recorded": true,
+  "heard": "times five we count hands every hand has five fingers",
+  "ok": true,
+  "seconds": 4.66
+ },
+ {
+  "id": "why-en-tens",
+  "lang": "en",
+  "text": "Times ten: we count in tens.",
+  "recorded": true,
+  "heard": "Times 10, we count in tens.",
+  "ok": true,
+  "seconds": 2.21
+ },
+ {
+  "id": "why-en-divShare",
+  "lang": "en",
+  "text": "Dividing means sharing fairly: one for you, and one for you.",
+  "recorded": true,
+  "heard": "Dividing means sharing fairly, one for you, and one for you.",
+  "ok": true,
+  "seconds": 3.58
+ },
+ {
+  "id": "why-en-divBags",
+  "lang": "en",
+  "text": "We put the same number in every bag.",
+  "recorded": true,
+  "heard": "We put the same number in every bag.",
+  "ok": true,
+  "seconds": 1.92
+ },
+ {
+  "id": "why-en-divRows",
+  "lang": "en",
+  "text": "We plant the apples in equal rows.",
+  "recorded": true,
+  "heard": "We plant the apples in equal rows.",
+  "ok": true,
+  "seconds": 1.94
+ },
+ {
+  "id": "why-en-divSign",
+  "lang": "en",
+  "text": "The divide sign means: share fairly.",
+  "recorded": true,
+  "heard": "The divide sign means, share fairly.",
+  "ok": true,
+  "seconds": 2.35
+ },
+ {
+  "id": "why-en-askShare",
+  "lang": "en",
+  "text": "How many apples does each friend get?",
+  "recorded": true,
+  "heard": "How many apples does each friend get?",
+  "ok": true,
+  "seconds": 1.92
+ },
+ {
+  "id": "why-en-askBags",
+  "lang": "en",
+  "text": "How many bags do we need?",
+  "recorded": true,
+  "heard": "How many bags do we need?",
+  "ok": true,
+  "seconds": 1.46
+ },
+ {
+  "id": "why-en-askRows",
+  "lang": "en",
+  "text": "How many apples in each row?",
+  "recorded": true,
+  "heard": "How many apples in each row?",
+  "ok": true,
+  "seconds": 1.49
+ },
+ {
+  "id": "why-en-divFew",
+  "lang": "en",
+  "text": "Some apples are not shared out yet.",
+  "recorded": true,
+  "heard": "Some apples are not shared out yet.",
+  "ok": true,
+  "seconds": 1.92
+ },
+ {
+  "id": "why-en-divMany",
+  "lang": "en",
+  "text": "There are not enough apples for everyone.",
+  "recorded": true,
+  "heard": "There are not enough apples for everyone.",
+  "ok": true,
+  "seconds": 2.02
+ },
+ {
+  "id": "why-en-divWho",
+  "lang": "en",
+  "text": "That is how many friends there are. We want what each one gets.",
+  "recorded": true,
+  "heard": "That is how many friends there are. We want what each one gets.",
+  "ok": true,
+  "seconds": 3.94
+ },
+ {
+  "id": "why-en-bagFew",
+  "lang": "en",
+  "text": "Some apples are still outside the bags.",
+  "recorded": true,
+  "heard": "Some apples are still outside the bags.",
+  "ok": true,
+  "seconds": 2.16
+ },
+ {
+  "id": "why-en-bagMany",
+  "lang": "en",
+  "text": "There is an empty bag. We do not need it.",
+  "recorded": true,
+  "heard": "There is an empty bag. We do not need it.",
+  "ok": true,
+  "seconds": 3.12
+ },
+ {
+  "id": "why-en-bagSize",
+  "lang": "en",
+  "text": "That is what goes in one bag. Let's count the bags.",
+  "recorded": true,
+  "heard": "That is what goes in one bag. Let's count the bags.",
+  "ok": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "why-en-trainMore",
+  "lang": "en",
+  "text": "This train has more wagons. We want:",
+  "recorded": true,
+  "heard": "This train has more wagons we want.",
+  "ok": true,
+  "seconds": 3.22
+ },
+ {
+  "id": "why-en-trainLess",
+  "lang": "en",
+  "text": "This train has fewer wagons. We want:",
+  "recorded": true,
+  "heard": "This train has fewer wagons we want.",
+  "ok": true,
+  "seconds": 3.31
+ },
+ {
+  "id": "why-en-noWagon",
+  "lang": "en",
+  "text": "Somebody has no wagon. Let's add more.",
+  "recorded": true,
+  "heard": "Somebody has no wagon. Let's add more.",
+  "ok": true,
+  "seconds": 3.17
+ },
+ {
+  "id": "why-en-empty",
+  "lang": "en",
+  "text": "There is an empty wagon. Let's take off the extra.",
+  "recorded": true,
+  "heard": "There is an empty wagon. Let's take off the extra.",
+  "ok": true,
+  "seconds": 3.58
+ },
+ {
+  "id": "why-en-raceNum",
+  "lang": "en",
+  "text": "This is how many apples we collected:",
+  "recorded": true,
+  "heard": "This is how many apples we collected.",
+  "ok": true,
+  "seconds": 1.94
+ },
+ {
+  "id": "why-en-start",
+  "lang": "en",
+  "text": "Listen to how the word starts.",
+  "recorded": true,
+  "heard": "Listen to how the word starts.",
+  "ok": true,
+  "seconds": 1.68
+ },
+ {
+  "id": "why-en-notSame",
+  "lang": "en",
+  "text": "Those two do not sound the same inside.",
+  "recorded": true,
+  "heard": "Those two do not sound the same inside.",
+  "ok": true,
+  "seconds": 2.11
+ },
+ {
+  "id": "why-en-otherWord",
+  "lang": "en",
+  "text": "Now it is a different word.",
+  "recorded": true,
+  "heard": "Now it is a different word.",
+  "ok": true,
+  "seconds": 1.46
+ },
+ {
+  "id": "why-en-noFit",
+  "lang": "en",
+  "text": "That letter does not fit here.",
+  "recorded": true,
+  "heard": "That letter does not fit here.",
+  "ok": true,
+  "seconds": 1.56
+ },
+ {
+  "id": "why-en-noSing",
+  "lang": "en",
+  "text": "That letter does not sing. The singers are A, E, I, O, and U.",
+  "recorded": true,
+  "heard": "That letter does not sing. The singers are A, E, I, O, and U.",
+  "ok": true,
+  "seconds": 5.52
+ },
+ {
+  "id": "why-ar-letter-01",
+  "lang": "ar",
+  "text": "الأَلِفُ خَطٌّ وَاقِف، وَفَوْقَهُ هَمْزَة.",
+  "recorded": true,
+  "heard": "الألف خط واقف وفوقه همزة",
+  "ok": true,
+  "seconds": 3.05
+ },
+ {
+  "id": "why-ar-letter-02",
+  "lang": "ar",
+  "text": "البَاءُ تَحْتَهَا نُقْطَةٌ وَاحِدَة.",
+  "recorded": true,
+  "heard": "الباء تحتها نقطه واحدة",
+  "ok": true,
+  "seconds": 2.16
+ },
+ {
+  "id": "why-ar-letter-03",
+  "lang": "ar",
+  "text": "التَّاءُ فَوْقَهَا نُقْطَتَان.",
+  "recorded": true,
+  "heard": "التاء فوقها نقطتان",
+  "ok": true,
+  "seconds": 1.85
+ },
+ {
+  "id": "why-ar-letter-04",
+  "lang": "ar",
+  "text": "الثَّاءُ فَوْقَهَا ثَلَاثُ نُقَط.",
+  "recorded": true,
+  "heard": "الثاء فوقها ثلاث نقط",
+  "ok": true,
+  "seconds": 2.14
+ },
+ {
+  "id": "why-ar-letter-05",
+  "lang": "ar",
+  "text": "الجِيمُ فِي بَطْنِهَا نُقْطَة.",
+  "recorded": true,
+  "heard": "الجيم في بطنها نقطة",
+  "ok": true,
+  "seconds": 1.73
+ },
+ {
+  "id": "why-ar-letter-06",
+  "lang": "ar",
+  "text": "الحَاءُ لَيْسَ لَهَا نُقَط.",
+  "recorded": true,
+  "heard": "الحاء ليس لها نقط",
+  "ok": true,
+  "seconds": 1.7
+ },
+ {
+  "id": "why-ar-letter-07",
+  "lang": "ar",
+  "text": "الخَاءُ فَوْقَهَا نُقْطَة.",
+  "recorded": true,
+  "heard": "الخاء فوقها نقطة",
+  "ok": true,
+  "seconds": 1.68
+ },
+ {
+  "id": "why-ar-letter-08",
+  "lang": "ar",
+  "text": "الدَّالُ لَيْسَ لَهَا نُقَط.",
+  "recorded": true,
+  "heard": "الدال ليس لها نقط",
+  "ok": true,
+  "seconds": 1.63
+ },
+ {
+  "id": "why-ar-letter-09",
+  "lang": "ar",
+  "text": "الذَّالُ فَوْقَهَا نُقْطَة.",
+  "recorded": true,
+  "heard": "الذال فوقها نقطة",
+  "ok": true,
+  "seconds": 1.66
+ },
+ {
+  "id": "why-ar-letter-10",
+  "lang": "ar",
+  "text": "الرَّاءُ لَيْسَ لَهَا نُقَط.",
+  "recorded": true,
+  "heard": "الراء ليس لها نقط",
+  "ok": true,
+  "seconds": 1.66
+ },
+ {
+  "id": "why-ar-letter-11",
+  "lang": "ar",
+  "text": "الزَّايُ فَوْقَهَا نُقْطَة.",
+  "recorded": true,
+  "heard": "الزاي فوقها نقطة",
+  "ok": true,
+  "seconds": 2.06
+ },
+ {
+  "id": "why-ar-letter-12",
+  "lang": "ar",
+  "text": "السِّينُ لَهَا أَسْنَان، وَلَيْسَ لَهَا نُقَط.",
+  "recorded": true,
+  "heard": "السين لها أسنان وليس لها نقط",
+  "ok": true,
+  "seconds": 3.02
+ },
+ {
+  "id": "why-ar-letter-13",
+  "lang": "ar",
+  "text": "الشِّينُ لَهَا أَسْنَان، وَفَوْقَهَا ثَلَاثُ نُقَط.",
+  "recorded": true,
+  "heard": "الشين لها أسنان وفوقها ثلاث نقط",
+  "ok": true,
+  "seconds": 3.34
+ },
+ {
+  "id": "why-ar-letter-14",
+  "lang": "ar",
+  "text": "الصَّادُ لَيْسَ لَهَا نُقَط.",
+  "recorded": true,
+  "heard": "الصاد ليس لها نقط",
+  "ok": true,
+  "seconds": 1.63
+ },
+ {
+  "id": "why-ar-letter-15",
+  "lang": "ar",
+  "text": "الضَّادُ فَوْقَهَا نُقْطَة.",
+  "recorded": true,
+  "heard": "الضاد فوقها نقطة",
+  "ok": true,
+  "seconds": 1.66
+ },
+ {
+  "id": "why-ar-letter-16",
+  "lang": "ar",
+  "text": "الطَّاءُ لَهَا عَصَا طَوِيلَة، وَلَيْسَ لَهَا نُقَط.",
+  "recorded": true,
+  "heard": "الطاء لها عصى طويلة وليس لها نقط",
+  "ok": true,
+  "seconds": 3.38
+ },
+ {
+  "id": "why-ar-letter-17",
+  "lang": "ar",
+  "text": "الظَّاءُ لَهَا عَصَا طَوِيلَة، وَفَوْقَهَا نُقْطَة.",
+  "recorded": true,
+  "heard": "الضاء لها عصى طويلة وفوقها نقطة",
+  "ok": false,
+  "seconds": 3.29
+ },
+ {
+  "id": "why-ar-letter-18",
+  "lang": "ar",
+  "text": "العَيْنُ لَيْسَ لَهَا نُقَط.",
+  "recorded": true,
+  "heard": "العين ليس لها نقط",
+  "ok": true,
+  "seconds": 1.66
+ },
+ {
+  "id": "why-ar-letter-19",
+  "lang": "ar",
+  "text": "الغَيْنُ فَوْقَهَا نُقْطَة.",
+  "recorded": true,
+  "heard": "الغين فوقها نقطة",
+  "ok": true,
+  "seconds": 1.61
+ },
+ {
+  "id": "why-ar-letter-20",
+  "lang": "ar",
+  "text": "الفَاءُ فَوْقَهَا نُقْطَةٌ وَاحِدَة.",
+  "recorded": true,
+  "heard": "الفاء فوقها نقطه واحدة",
+  "ok": true,
+  "seconds": 2.26
+ },
+ {
+  "id": "why-ar-letter-21",
+  "lang": "ar",
+  "text": "القَافُ فَوْقَهَا نُقْطَتَان.",
+  "recorded": true,
+  "heard": "ألقاف فوقها نقطتان",
+  "ok": true,
+  "seconds": 1.94
+ },
+ {
+  "id": "why-ar-letter-22",
+  "lang": "ar",
+  "text": "الكَافُ فِي دَاخِلِهَا هَمْزَةٌ صَغِيرَة.",
+  "recorded": true,
+  "heard": "الكاف في داخلها همزه صغيرة",
+  "ok": true,
+  "seconds": 2.64
+ },
+ {
+  "id": "why-ar-letter-23",
+  "lang": "ar",
+  "text": "اللَّامُ طَوِيلَة، وَآخِرُهَا مِثْلُ الصَّنَّارَة.",
+  "recorded": true,
+  "heard": "اللام طويلة وآخرها مثل الصنارة",
+  "ok": true,
+  "seconds": 3.14
+ },
+ {
+  "id": "why-ar-letter-24",
+  "lang": "ar",
+  "text": "المِيمُ لَهَا رَأْسٌ مُدَوَّر، وَذَيْل.",
+  "recorded": true,
+  "heard": "الميم لها رأس مدور وذيل",
+  "ok": true,
+  "seconds": 2.57
+ },
+ {
+  "id": "why-ar-letter-25",
+  "lang": "ar",
+  "text": "النُّونُ مِثْلُ الصَّحْن، وَفَوْقَهَا نُقْطَة.",
+  "recorded": true,
+  "heard": "النون مثل الصحن وفوقها نقطه",
+  "ok": true,
+  "seconds": 2.98
+ },
+ {
+  "id": "why-ar-letter-26",
+  "lang": "ar",
+  "text": "الهَاءُ مُدَوَّرَةٌ مِثْلُ الدَّائِرَة.",
+  "recorded": true,
+  "heard": "الهاء مدوره مثل الدائرة",
+  "ok": true,
+  "seconds": 2.3
+ },
+ {
+  "id": "why-ar-letter-27",
+  "lang": "ar",
+  "text": "الوَاوُ رَأْسُهَا مُدَوَّر، وَذَيْلُهَا إِلَى أَسْفَل.",
+  "recorded": true,
+  "heard": "الواو رأسها مدور وذيلها إلى أسفل",
+  "ok": true,
+  "seconds": 3.38
+ },
+ {
+  "id": "why-ar-letter-28",
+  "lang": "ar",
+  "text": "اليَاءُ تَحْتَهَا نُقْطَتَان.",
+  "recorded": true,
+  "heard": "إلياء تحتها نقطتان",
+  "ok": true,
+  "seconds": 1.78
+ },
+ {
+  "id": "en-math-divided",
+  "lang": "en",
+  "text": "divided by",
+  "recorded": true,
+  "heard": "Divided by",
+  "ok": true,
+  "seconds": 0.94
+ }
+]
