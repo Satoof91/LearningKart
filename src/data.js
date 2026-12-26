@@ -178,7 +178,7 @@ for (const pk of WORD_PACKS.slice(1)) for (const [word, animal] of EN_PACKS[pk])
 // Shown since the owner approved the Chatterbox clip set (assets/voice/VOICE.json lists the clips still to redo).
 export const HARAKA_ENABLED = true;
 // Spoken math questions (owner approved 19 Nov 2026 after listening):
-//   Arabic: the whole question as ONE natural sentence per question, «اثْنَان، زَائِدْ، وَاحِد، يُسَاوِي؟»
+//   Arabic: the whole question as ONE natural sentence per question, «اثْنَانِ زَائِدْ وَاحِدٌ يُسَاوِي؟»
 //           (ar-QA-AmalNeural, the voice the Chatterbox clips copy; made and Whisper-checked by
 //           tools/voice-qa/math_questions.py, which must use the same texts as mathQuestion()).
 //   English: number + "plus/minus" + number + "equals" from single clips (en-US-JennyNeural, the English game voice).
@@ -191,8 +191,9 @@ export const MADD_ENABLED = true;
 // (tools/voice-qa/mult_voice.py, each heard back by Whisper). On for the owner's listening test (22 Nov 2026);
 // false hides the game.
 export const MUL_ENABLED = true;
-const AR_SAY = ['صِفْر', 'وَاحِد', 'اثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة', 'عَشَرَة'];
-export const mathQuestion = (op, a, b) => `${AR_SAY[a]}، ${op === 'sub' ? 'نَاقِصْ' : 'زَائِدْ'}، ${AR_SAY[b]}، يُسَاوِي؟`;
+// A sum is one flowing sentence and the taa of its numbers is said: «ثَلَاثَةٌ زَائِدْ أَرْبَعَةٌ يُسَاوِي؟», never «ثلاثه» (owner, 26 Dec 2026)
+const AR_SUM = ['صِفْرٌ', 'وَاحِدٌ', 'اثْنَانِ', 'ثَلَاثَةٌ', 'أَرْبَعَةٌ', 'خَمْسَةٌ', 'سِتَّةٌ', 'سَبْعَةٌ', 'ثَمَانِيَةٌ', 'تِسْعَةٌ', 'عَشَرَةٌ'];
+export const mathQuestion = (op, a, b) => `${AR_SUM[a]} ${op === 'sub' ? 'نَاقِصْ' : 'زَائِدْ'} ${AR_SUM[b]} يُسَاوِي؟`;
 // every question the addition and subtraction levels can ask (see src/addition.js)
 export function mathQuestions() {
   const q = [];

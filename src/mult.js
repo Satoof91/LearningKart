@@ -149,17 +149,17 @@ const enBig = n => (n === 100 ? 'one hundred' : n < 20 ? EN_TEENS[n - 10] : EN_T
 const AR_ONES = ['', 'وَاحِد', 'اثْنَانِ', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة'];
 const AR_TEENS = ['', 'أَحَدَ عَشَر', 'اثْنَا عَشَر', 'ثَلَاثَةَ عَشَر', 'أَرْبَعَةَ عَشَر', 'خَمْسَةَ عَشَر', 'سِتَّةَ عَشَر', 'سَبْعَةَ عَشَر', 'ثَمَانِيَةَ عَشَر', 'تِسْعَةَ عَشَر'];
 const AR_TENS = ['', '', 'عِشْرُون', 'ثَلَاثُون', 'أَرْبَعُون', 'خَمْسُون', 'سِتُّون', 'سَبْعُون', 'ثَمَانُون', 'تِسْعُون'];
-const arBig = n => (n === 100 ? 'مِئَة' : n < 20 ? AR_TEENS[n - 10] : (n % 10 ? AR_ONES[n % 10] + ' وَ' : '') + AR_TENS[(n / 10) | 0]);
+const arBig = n => (n === 100 ? 'مِئَة' : n < 20 ? AR_TEENS[n - 10] : (n % 10 ? AR_ONES[n % 10].replace(/ة$/, 'ةٌ') + ' وَ' : '') + AR_TENS[(n / 10) | 0]);
 const arSmall = n => NUMBERS[n].say + '.';
 // the line that says a number (0-100) in a language
 export const numSay = (lang, n) => (lang === 'en' ? (n <= 10 ? EN_NUMBERS[n].say : enBig(n)) : n <= 10 ? arSmall(n) : arBig(n));
 
-// the question. Arabic: one natural sentence per question («ثَلَاثَة، ضَرْب، أَرْبَعَة، يُسَاوِي؟»), like the addition
-// questions; English: "three" + "times" + "four" + "equals" from single clips.
-// the division question («سِتَّة، قِسْمَة، اثْنَان، يُسَاوِي؟»): one sentence too; t ÷ k with k 2-10 and the answer 1-10
-const sayAr = n => numSay('ar', n).replace(/\.$/, '').replace('ة وَ', 'ةٌ وَ'); // «ثَمَانِيَةٌ وَعِشْرُون»: the taa inside a sentence is said (owner)
-export const divQuestion = (t, k) => `${sayAr(t)}، قِسْمَة، ${sayAr(k)}، يُسَاوِي؟`;
-export const mulQuestion = (a, b) => `${NUMBERS[a].say}، ضَرْب، ${NUMBERS[b].say}، يُسَاوِي؟`;
+// the question. Arabic: one flowing sentence with the taa said («ثَلَاثَةٌ ضَرْبُ أَرْبَعَةٍ يُسَاوِي؟», «سِتَّةٌ قِسْمَةُ ثَلَاثَةٍ يُسَاوِي؟»:
+// owner, 26 Dec 2026); English: "three" + "times" + "four" + "equals" from single clips.
+const AR_FIRST = n => (n === 0 ? 'صِفْرٌ' : n === 1 ? 'وَاحِدٌ' : n === 2 ? 'اثْنَانِ' : n < 10 ? AR_ONES[n] + 'ٌ' : n === 10 ? 'عَشَرَةٌ' : n === 100 ? 'مِئَةٌ' : arBig(n).replace(/^وَاحِد /, 'وَاحِدٌ ') + 'َ');
+const AR_AFTER = n => (n === 0 ? 'صِفْرٍ' : n === 1 ? 'وَاحِدٍ' : n === 2 ? 'اثْنَيْنِ' : n === 10 ? 'عَشَرَةٍ' : AR_ONES[n] + 'ٍ');
+export const mulQuestion = (a, b) => `${AR_FIRST(a)} ضَرْبُ ${AR_AFTER(b)} يُسَاوِي؟`;
+export const divQuestion = (t, k) => `${AR_FIRST(t)} قِسْمَةُ ${AR_AFTER(k)} يُسَاوِي؟`; // k 2-10, the answer 1-10
 export const MUL_WORDS = { en: { times: 'times' } };
 export const MUL_LINES = {
   en: { all: 'How many apples are there in all?', times: 'The same number, again and again. That is times!', land: 'Where does the kart land?',
@@ -170,7 +170,7 @@ export const MUL_LINES = {
     t9: 'Times nine: take ten groups, then take one group away.', t6: 'Times six: five groups, and one more group.',
     t7: 'Times seven: five groups, and two more groups.', t8: 'Times eight: double, double, and double again.', miss: 'Which number is missing?' },
   ar: { all: 'كَمْ تُفَّاحَةً فِي السِّلَالِ كُلِّهَا؟', times: 'العَدَدُ نَفْسُهُ مَرَّةً بَعْدَ مَرَّة. هَذَا هُوَ الضَّرْب!', land: 'أَيْنَ تَقِفُ السَّيَّارَة؟',
-    j2: 'ثَلَاثَة ضَرْب اثْنَيْن مَعْنَاهَا: نَقْفِزُ اثْنَيْنِ اثْنَيْن، ثَلَاثَ مَرَّات. شَاهِدِ السَّيَّارَة!', j5: 'اثْنَان ضَرْب خَمْسَة مَعْنَاهَا: نَقْفِزُ خَمْسَةً خَمْسَة، مَرَّتَيْن. شَاهِدِ السَّيَّارَة!', turn: 'نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّر!',
+    j2: 'ثَلَاثَةٌ ضَرْبُ اثْنَيْنِ مَعْنَاهَا: نَقْفِزُ اثْنَيْنِ اثْنَيْن، ثَلَاثَ مَرَّات. شَاهِدِ السَّيَّارَة!', j5: 'اثْنَانِ ضَرْبُ خَمْسَةٍ مَعْنَاهَا: نَقْفِزُ خَمْسَةً خَمْسَة، مَرَّتَيْن. شَاهِدِ السَّيَّارَة!', turn: 'نُدِيرُ الحَدِيقَة، وَالعَدَدُ لَا يَتَغَيَّر!',
     t2: 'الضَّرْبُ فِي اثْنَيْن: العَدَدُ وَتَوْأَمُه.',
     t1: 'سَلَّةٌ وَاحِدَة: هُوَ العَدَدُ نَفْسُه.', t0: 'السِّلَالُ الفَارِغَةُ لَيْسَ فِيهَا شَيْء. الضَّرْبُ فِي صِفْرٍ يُسَاوِي صِفْرًا.',
     t3: 'الضَّرْبُ فِي ثَلَاثَة: نُضَاعِفُ العَدَد، ثُمَّ نَزِيدُ مَجْمُوعَة.', t4: 'الضَّرْبُ فِي أَرْبَعَة: نُضَاعِفُ العَدَد، ثُمَّ نُضَاعِفُهُ مَرَّةً أُخْرَى.',
