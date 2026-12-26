@@ -22,7 +22,7 @@ const HEAD = 3.7;                                                       // from 
 let PARTS = null;
 // everything of a wagon that is not painted: wheels, hubs, the hook and the dark inside
 function wagonParts() {
-  if (PARTS) return PARTS; const g = geo(), out = [], put = (q, c, x, y, z, sx, sy, sz, rx = 0) => { const p = q.clone().toNonIndexed(); p.scale(sx, sy, sz); if (rx) p.rotateX(rx); p.translate(x, y, z); const n = p.attributes.position.count, k = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); p.setAttribute('color', new THREE.BufferAttribute(a, 3)); p.deleteAttribute('uv'); out.push(p); };
+  if (PARTS) return PARTS; const g = geo(), out = [], put = (q, c, x, y, z, sx, sy, sz, rx = 0) => { const p = q.clone().toNonIndexed(); p.scale(sx, sy, sz); if (rx) p.rotateX(rx); p.translate(x, y, z); const n = p.attributes.position.count, k = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); p.setAttribute('color', new THREE.BufferAttribute(a, 3)); for (const q in p.attributes) if (!['position', 'normal', 'color'].includes(q)) p.deleteAttribute(q); out.push(p); };
   for (const x of [-0.68, 0.68]) for (const z of [-1, 1]) { put(g.cyl, 0x2b2233, x, 0.44, z * 1.08, 0.44, 0.24, 0.44, Math.PI / 2); put(g.cyl, 0xfff3dc, x, 0.44, z * 1.2, 0.19, 0.1, 0.19, Math.PI / 2); }
   put(g.slab, 0x57527a, PITCH / 2, 0.72, 0, 0.62, 0.17, 0.2); put(g.slab, 0x4a3a52, 0, WAGON.y + WAGON.h / 2 + 0.012, 0, WAGON.w - 0.42, 0.03, WAGON.d - 0.42);
   return PARTS = mergeGeometries(out);
