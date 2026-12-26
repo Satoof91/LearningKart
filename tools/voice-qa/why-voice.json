@@ -6,7 +6,17 @@
   "recorded": true,
   "heard": "هذه مجموعة واحدة فقط نعد المجموعتين معا",
   "ok": true,
-  "seconds": 4.34
+  "seconds": 4.61,
+  "taa": [
+   {
+    "word": "مَجْمُوعَةٌ",
+    "score": 6.7
+   },
+   {
+    "word": "وَاحِدَةٌ",
+    "score": 2.3
+   }
+  ]
  },
  {
   "id": "why-ar-addFew",
@@ -85,9 +95,15 @@
   "lang": "ar",
   "text": "اِضْغَطْ عَلَى كُلِّ سَلَّةٍ لِنَعُدَّهَا.",
   "recorded": true,
-  "heard": "اضغط على كل سله لنعدها",
+  "heard": "اضغط على كل سلة لنعدها",
   "ok": true,
-  "seconds": 2.16
+  "seconds": 2.33,
+  "taa": [
+   {
+    "word": "سَلَّةٍ",
+    "score": 4.3
+   }
+  ]
  },
  {
   "id": "why-ar-divTap",
@@ -123,7 +139,13 @@
   "recorded": true,
   "heard": "نسينا مجموعة واحدة",
   "ok": true,
-  "seconds": 1.82
+  "seconds": 1.9,
+  "taa": [
+   {
+    "word": "مَجْمُوعَةً",
+    "score": 7.7
+   }
+  ]
  },
  {
   "id": "why-ar-mulMore1",
@@ -132,7 +154,13 @@
   "recorded": true,
   "heard": "هذه مجموعة زائدة",
   "ok": true,
-  "seconds": 1.8
+  "seconds": 1.9,
+  "taa": [
+   {
+    "word": "مَجْمُوعَةٌ",
+    "score": 6.1
+   }
+  ]
  },
  {
   "id": "why-ar-mulFew",
@@ -177,25 +205,47 @@
   "recorded": true,
   "heard": "الضرب في خمسة نعد الأيدي في كل يد خمسة أصابع",
   "ok": true,
-  "seconds": 4.66
+  "seconds": 4.66,
+  "taa": [
+   {
+    "word": "خَمْسَةُ",
+    "score": 3.1
+   }
+  ]
  },
  {
   "id": "why-ar-tens",
   "lang": "ar",
   "text": "الضَّرْبُ فِي عَشَرَة: نَعُدُّ عَشَرَةً عَشَرَة.",
   "recorded": true,
-  "heard": "الضرب في عشرة نعد عشرة عشرة",
+  "heard": "الضرب في عشرة، نعد عشرة عشرة",
   "ok": true,
-  "seconds": 2.93
+  "seconds": 3.12,
+  "taa": [
+   {
+    "word": "عَشَرَةً",
+    "score": 9.9
+   }
+  ]
  },
  {
   "id": "why-ar-divShare",
   "lang": "ar",
   "text": "القِسْمَةُ: نُوَزِّعُ بِالتَّسَاوِي. وَاحِدَةٌ لَك، وَوَاحِدَةٌ لَك.",
   "recorded": true,
-  "heard": "القسمة نوزع بالتساوي واحده لك وواحده لك",
+  "heard": "القسمة نوزع بالتساوي واحدة لك وواحدة لك",
   "ok": true,
-  "seconds": 4.87
+  "seconds": 5.14,
+  "taa": [
+   {
+    "word": "وَاحِدَةٌ",
+    "score": 5.1
+   },
+   {
+    "word": "وَوَاحِدَةٌ",
+    "score": 10.1
+   }
+  ]
  },
  {
   "id": "why-ar-divBags",
@@ -222,16 +272,32 @@
   "recorded": true,
   "heard": "علامة القسمة تعني نوزع بالتساوي",
   "ok": true,
-  "seconds": 3.1
+  "seconds": 3.19,
+  "taa": [
+   {
+    "word": "عَلَامَةُ",
+    "score": 6
+   },
+   {
+    "word": "لقِسْمَةِ",
+    "score": 5.5
+   }
+  ]
  },
  {
   "id": "why-ar-askShare",
   "lang": "ar",
   "text": "كَمْ تُفَّاحَةً لِكُلِّ صَدِيق؟",
   "recorded": true,
-  "heard": "كم تفاحه لكل صديق؟",
+  "heard": "كم تفاحة لكل صديق؟",
   "ok": true,
-  "seconds": 1.9
+  "seconds": 1.97,
+  "taa": [
+   {
+    "word": "تُفَّاحَةً",
+    "score": 9.1
+   }
+  ]
  },
  {
   "id": "why-ar-askBags",
@@ -247,9 +313,15 @@
   "lang": "ar",
   "text": "كَمْ تُفَّاحَةً فِي كُلِّ صَفّ؟",
   "recorded": true,
-  "heard": "كم تفاحه في كل صف؟",
+  "heard": "كم تفاحة في كل صف؟",
   "ok": true,
-  "seconds": 1.92
+  "seconds": 1.9,
+  "taa": [
+   {
+    "word": "تُفَّاحَةً",
+    "score": 9.5
+   }
+  ]
  },
  {
   "id": "why-ar-divFew",
@@ -337,9 +409,15 @@
   "lang": "ar",
   "text": "هُنَاكَ عَرَبَةٌ فَارِغَة. نَأْخُذُ الزَّائِد.",
   "recorded": true,
-  "heard": "هناك عربه فارغة نأخذ الزائد",
+  "heard": "هناك عربة فارغة، نأخذ الزائد",
   "ok": true,
-  "seconds": 3.07
+  "seconds": 3.1,
+  "taa": [
+   {
+    "word": "عَرَبَةٌ",
+    "score": 6.2
+   }
+  ]
  },
  {
   "id": "why-ar-raceNum",
@@ -355,27 +433,57 @@
   "lang": "ar",
   "text": "الفَتْحَةُ شَرْطَةٌ فَوْقَ الحَرْف.",
   "recorded": true,
-  "heard": "الفتحه شرطه فوق الحرف",
+  "heard": "الفتحة شرطة فوق الحرف",
   "ok": true,
-  "seconds": 2.38
+  "seconds": 2.14,
+  "taa": [
+   {
+    "word": "أَلفَتْحَةُ",
+    "score": 5.3
+   },
+   {
+    "word": "شَرْطَةٌ",
+    "score": 6.7
+   }
+  ]
  },
  {
   "id": "why-ar-hki",
   "lang": "ar",
   "text": "الكَسْرَةُ شَرْطَةٌ تَحْتَ الحَرْف.",
   "recorded": true,
-  "heard": "الكسره شرطه تحت الحرف",
+  "heard": "الكسرة شرطة تحت الحرف",
   "ok": true,
-  "seconds": 2.16
+  "seconds": 2.16,
+  "taa": [
+   {
+    "word": "أَلكَسْرَةُ",
+    "score": 4.8
+   },
+   {
+    "word": "شَرْطَةٌ",
+    "score": 6.8
+   }
+  ]
  },
  {
   "id": "why-ar-hda",
   "lang": "ar",
   "text": "الضَّمَّةُ وَاوٌ صَغِيرَةٌ فَوْقَ الحَرْف.",
   "recorded": true,
-  "heard": "الضم هواو صغيره فوق الحرف",
+  "heard": "الضمة واو صغيرة فوق الحرف",
   "ok": true,
-  "seconds": 2.59
+  "seconds": 2.62,
+  "taa": [
+   {
+    "word": "أَضَّمَّةُ",
+    "score": 4.8
+   },
+   {
+    "word": "صَغِيرَةٌ",
+    "score": 7.2
+   }
+  ]
  },
  {
   "id": "why-ar-start",
@@ -429,7 +537,13 @@
   "recorded": true,
   "heard": "هذه العربة لها صوت آخر",
   "ok": true,
-  "seconds": 2.3
+  "seconds": 2.3,
+  "taa": [
+   {
+    "word": "لعَرَبَةُ",
+    "score": 4.4
+   }
+  ]
  },
  {
   "id": "why-ar-red",
@@ -438,7 +552,17 @@
   "recorded": true,
   "heard": "حرف المد لونه أحمر نسمع الكلمة مرة أخرى",
   "ok": true,
-  "seconds": 4.13
+  "seconds": 4.13,
+  "taa": [
+   {
+    "word": "لكَلِمَةَ",
+    "score": 5
+   },
+   {
+    "word": "مَرَّةً",
+    "score": 9.7
+   }
+  ]
  },
  {
   "id": "why-ar-noMadd",
@@ -447,7 +571,13 @@
   "recorded": true,
   "heard": "ليس في الكلمة صوت طويل",
   "ok": true,
-  "seconds": 2.09
+  "seconds": 2.04,
+  "taa": [
+   {
+    "word": "لكَلِمَةِ",
+    "score": 3.3
+   }
+  ]
  },
  {
   "id": "why-en-addOne",
@@ -859,9 +989,15 @@
   "lang": "ar",
   "text": "البَاءُ تَحْتَهَا نُقْطَةٌ وَاحِدَة.",
   "recorded": true,
-  "heard": "الباء تحتها نقطه واحدة",
+  "heard": "الباء تحتها نقطة واحدة",
   "ok": true,
-  "seconds": 2.16
+  "seconds": 2.26,
+  "taa": [
+   {
+    "word": "نُقْطَةٌ",
+    "score": 4.9
+   }
+  ]
  },
  {
   "id": "why-ar-letter-03",
@@ -1021,9 +1157,15 @@
   "lang": "ar",
   "text": "الفَاءُ فَوْقَهَا نُقْطَةٌ وَاحِدَة.",
   "recorded": true,
-  "heard": "الفاء فوقها نقطه واحدة",
+  "heard": "الفاء فوقها نقطة واحدة",
   "ok": true,
-  "seconds": 2.26
+  "seconds": 2.38,
+  "taa": [
+   {
+    "word": "نُقْطَةٌ",
+    "score": 5
+   }
+  ]
  },
  {
   "id": "why-ar-letter-21",
@@ -1039,9 +1181,15 @@
   "lang": "ar",
   "text": "الكَافُ فِي دَاخِلِهَا هَمْزَةٌ صَغِيرَة.",
   "recorded": true,
-  "heard": "الكاف في داخلها همزه صغيرة",
+  "heard": "الكاف في داخلها همزة صغيرة",
   "ok": true,
-  "seconds": 2.64
+  "seconds": 2.54,
+  "taa": [
+   {
+    "word": "هَمْزَةٌ",
+    "score": 8.4
+   }
+  ]
  },
  {
   "id": "why-ar-letter-23",
@@ -1075,9 +1223,15 @@
   "lang": "ar",
   "text": "الهَاءُ مُدَوَّرَةٌ مِثْلُ الدَّائِرَة.",
   "recorded": true,
-  "heard": "الهاء مدوره مثل الدائرة",
-  "ok": true,
-  "seconds": 2.3
+  "heard": "أنهاء مدورة مثل الدائرة",
+  "ok": false,
+  "seconds": 2.38,
+  "taa": [
+   {
+    "word": "مُدَوَّرَةٌ",
+    "score": 2.7
+   }
+  ]
  },
  {
   "id": "why-ar-letter-27",

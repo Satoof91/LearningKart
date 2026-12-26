@@ -4,19 +4,21 @@
   pick <takes> <report.json>                              -> the best passing take of each line goes to assets/voice/<id>.mp3
 A take passes when every word is heard, the end is clean, nothing is clipped, the pace is normal and pitch / timbre are Tala's
 (measured on the clips already in the game). Needs a Hugging Face sign-in with the model's terms accepted.
-Owner's rule: inside a sentence the taa marbuta is said as h, so SAY holds the spelling the model gets for those lines."""
+Owner's rule (26 Dec 2026): «عَرَبَةٌ» inside a sentence is said with its t, not as «عربه»."""
 import os, sys, json, re, math, glob, subprocess, shutil, unicodedata
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); VOICE = os.path.join(HERE, '..', '..', 'assets', 'voice'); SR = 24000
 LINES = [l for l in json.load(open(os.path.join(HERE, os.environ.get('VOICE_LINES', 'mathgames-lines.json')), encoding='utf-8')) if l.get('lang') != 'en']
-T_KEPT = ('عَلَامَةُ القِسْمَةِ', 'خَمْسَةُ أَصَابِع')   # the first word owns the next one: there the t is said
 def say(t):
-    """the spelling the model gets: every taa marbuta as h, but the t of T_KEPT stays"""
-    for v in T_KEPT: t = t.replace(v, v.replace('ة', chr(1), 1))
-    return re.sub('ة[\u064b-\u0650]?', 'ه', t).replace(chr(1), 'ة')
+    """the spelling the model gets: a taa marbuta with a vowel mark is said as t («عَرَبَةٌ وَاحِدَة»), as written; at a pause it is h"""
+    return re.sub('ة(?![\u064b-\u0650])', 'ه', t)
 SAY = {l['id']: say(l['text']) for l in LINES}
 TRY = {
+    'ntrain-ar-go': ['اِضْغَطْ عَلَى السَّيَّارَتِ لِتَنْطَلِق.', 'اِضْغَطْ عَلَى السَّيَّارَتِ، لِتَنْطَلِق.', 'اِضْغَطْ عَلَى السَّيَّارَةِ لِتَنْطَلِقْ!'],
+    'why-ar-hfa': ['الفَتْحَةُ شَرْطَتٌ فَوْقَ الحَرْف.', 'الفَتْحَةُ شَرْطَتُنْ فَوْقَ الحَرْف.', 'الفَتْحَتُ شَرْطَتُنْ فَوْقَ الحَرْف.'],
+    'why-ar-hki': ['الكَسْرَةُ شَرْطَتٌ تَحْتَ الحَرْف.', 'الكَسْرَةُ شَرْطَتُنْ تَحْتَ الحَرْف.', 'الكَسْرَتُ شَرْطَتُنْ تَحْتَ الحَرْف.'],
+    'why-ar-letter-26': ['أَلْهَاءُ مُدَوَّرَتُنْ مِثْلُ الدَّائِرَه.', 'أَلهَاءُ مُدَوَّرَتٌ مِثْلُ الدَّائِرَه.', 'اَلْ هَاءُ مُدَوَّرَتُنْ مِثْلُ الدَّائِرَه.', 'أَلْهَاءُ، مُدَوَّرَتُنْ مِثْلُ الدَّائِرَه!', 'الهاء مُدَوَّرَتُنْ مِثْلُ الدَّائِرَه.', 'أَلِهَاءُ مُدَوَّرَتُنْ مِثْلُ الدَّائِرَه.'],
     'why-ar-letter-11': ['الزَّايْ فَوْقَهَا نُقْطَه.', 'الزَّاي، فَوْقَهَا نُقْطَه.', 'الزَّايُ فَوْقَهَا نُقْطَه!', 'الزَّايُ، فَوْقَهَا نُقْطَه.', 'أَلزَّايْ، فَوْقَهَا نُقْطَه.', 'الزاي فوقها نقطه.'],
     'why-ar-letter-17': ['الظَّاءُ، لَهَا عَصَا طَوِيلَه، وَفَوْقَهَا نُقْطَه.', 'الظَّاء، لَهَا عَصَا طَوِيلَه، وَفَوْقَهَا نُقْطَه.', 'أَلظَّاءُ لَهَا عَصَا طَوِيلَه، وَفَوْقَهَا نُقْطَه.', 'الظاء لها عصا طويله، وفوقها نقطه.', 'الظَّاءْ لَهَا عَصَا طَوِيلَه، وَفَوْقَهَا نُقْطَه.', 'الظَّـاءُ لَهَا عَصَا طَوِيلَه، وَفَوْقَهَا نُقْطَه.'],   # other spellings for a second round (from round 4 on), where the first one came out wrong
     'bridge-ar-few': ['أَلْأَلْوَاحُ لَا تَكْفِي!', 'الأَلْوَاح، لَا تَكْفِي!', 'الأَلوَاحُ لا تَكفي.', 'الألواح لا تكفي!', 'أَلأَلْوَاحُ لَا تَكْفِي.', 'اَلْ أَلْوَاحُ لَا تَكْفِي!'],
@@ -93,15 +95,19 @@ def hear(d, part, model):
         x = load(os.path.join(d, r['file']), 16000); mine[r['file']] = ' '.join(s.text.strip() for s in wm.transcribe(np.concatenate([pad, x, pad]), language='ar', beam_size=5)[0]); json.dump(mine, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 def pick(d, dst):
     H = heard(d); T = takes(d); rep = []
-    two = {l['id'] for l in LINES if re.search('[.:،] ', l['text'])}   # two parts: a real pause between them, and twice the room for the melody
+    parts = {l['id']: 1 + len(re.findall('[.:،] ', l['text'])) for l in LINES}   # more parts: a real pause between them, and more room for the melody
+    TAA = {k: v for f in glob.glob(os.path.join(d, 'taa-*.json')) for k, v in json.load(open(f, encoding='utf-8')).items()}   # taa_check.py: is every vowelled ة said as t
     for r in T:
-        if r['id'] in two: r['clean'] = bool(not r['clipped'] and not r['burst'] and r['end_db'] < -28 and 6.5 <= r['pace'] <= 13 and r['gap'] <= .7 and r['jumps'] <= 6 and abs(r['pitch'] - 1) <= .25 and r['timbre'] <= 1.1)
+        if parts[r['id']] > 1: r['clean'] = bool(not r['clipped'] and not r['burst'] and r['end_db'] < -28 and 6.5 <= r['pace'] <= 13 and r['gap'] <= .7 and r['jumps'] <= 3 * parts[r['id']] and abs(r['pitch'] - 1) <= .25 and r['timbre'] <= 1.1)
     for l in LINES:
-        c = [dict(r, heard=H.get(r['file'], ''), match=same(H.get(r['file'], ''), l['text'])) for r in T if r['id'] == l['id']]
-        cost = lambda r: (not (r['match'] and r['clean']), not r['match'], 3 * (KASRA.keys() & set(words(r['heard'])) != set()) + abs(r['pace'] - 9.5) * .3 + abs(r['pitch'] - 1) * 6 + r['timbre'] + r['jumps'] * .4 + max(0, r['gap'] - .15) * 3)
-        b = min(c, key=cost); ok = b['match'] and b['clean']; rep.append(dict(id=l['id'], text=l['text'], heard=b['heard'], ok=ok, seconds=b['seconds']))
+        t = lambda r: min([x[1] for x in TAA.get(r['file'], [])] or [-99 if re.search('ة[\u064b-\u0650]', l['text']) else 0])
+        c = [dict(r, t=t(r), heard=H.get(r['file'], ''), match=same(H.get(r['file'], ''), l['text'])) for r in T if r['id'] == l['id']]
+        if not c: continue
+        good = lambda r: r['match'] and r['clean'] and r['t'] >= 0
+        cost = lambda r: (not good(r), r['t'] < 0, not r['match'], max(0, 5 - r['t']) * .4 + 3 * (KASRA.keys() & set(words(r['heard'])) != set()) + abs(r['pace'] - 9.5) * .3 + abs(r['pitch'] - 1) * 6 + r['timbre'] + r['jumps'] * .4 + max(0, r['gap'] - .15) * 3)
+        b = min(c, key=cost); ok = good(b); rep.append(dict(id=l['id'], text=l['text'], heard=b['heard'], ok=ok, seconds=b['seconds'], **({'taa': [dict(word=w, score=v) for w, v in TAA[b['file']]]} if b['file'] in TAA else {})))
         if ok: shutil.copyfile(os.path.join(d, b['file']), os.path.join(VOICE, l['id'] + '.mp3'))
-        print(l['id'], 'OK ' if ok else 'BAD', '%d/%d match, %d both' % (sum(r['match'] for r in c), len(c), sum(r['match'] and r['clean'] for r in c)), b['file'], b['heard'], {k: b[k] for k in ('seconds', 'pace', 'gap', 'pitch', 'timbre', 'rms', 'jumps', 'end_db')}, '' if b['clean'] else 'NOT CLEAN')
+        print(l['id'], 'OK ' if ok else 'BAD', '%d/%d match, %d all' % (sum(r['match'] for r in c), len(c), sum(good(r) for r in c)), b['file'], b['heard'], {k: b[k] for k in ('t', 'seconds', 'pace', 'gap', 'pitch', 'timbre', 'rms', 'jumps', 'end_db')}, '' if b['clean'] else 'NOT CLEAN')
     json.dump(rep, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(sum(r['ok'] for r in rep), 'of', len(rep), 'ok')
 if __name__ == '__main__':
     a = sys.argv

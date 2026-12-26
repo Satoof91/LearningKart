@@ -4,18 +4,30 @@
   "lang": "ar",
   "text": "أَيُّ قِطَارٍ فِيهِ عَرَبَةٌ وَاحِدَة؟",
   "recorded": true,
-  "heard": "أي قطار فيه عربه واحدة؟",
+  "heard": "أي قطار فيه عربة واحدة؟",
   "ok": true,
-  "seconds": 2.23
+  "seconds": 2.35,
+  "taa": [
+   {
+    "word": "عَرَبَةٌ",
+    "score": 5.9
+   }
+  ]
  },
  {
   "id": "ntrain-ar-is1",
   "lang": "ar",
   "text": "هَذِهِ عَرَبَةٌ وَاحِدَة",
   "recorded": true,
-  "heard": "هذه عربه واحدة",
+  "heard": "هذه عربة واحدة",
   "ok": true,
-  "seconds": 1.73
+  "seconds": 1.78,
+  "taa": [
+   {
+    "word": "عَرَبَةٌ",
+    "score": 4.9
+   }
+  ]
  },
  {
   "id": "ntrain-ar-build1",
@@ -24,7 +36,13 @@
   "recorded": true,
   "heard": "ابن قطاراً من عربة واحدة",
   "ok": true,
-  "seconds": 2.14
+  "seconds": 2.23,
+  "taa": [
+   {
+    "word": "عَرَبَةٍ",
+    "score": 9.1
+   }
+  ]
  },
  {
   "id": "ntrain-ar-which2",
@@ -267,7 +285,13 @@
   "recorded": true,
   "heard": "اضغط على السيارة لتنطلق",
   "ok": true,
-  "seconds": 2.16
+  "seconds": 2.11,
+  "taa": [
+   {
+    "word": "سَّيَّارَةِ",
+    "score": 4.7
+   }
+  ]
  },
  {
   "id": "ntrain-ar-count",
