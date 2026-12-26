@@ -1,0 +1,2042 @@
+{
+ "voice": "Tala, Gradium Phonon 40m Arabic",
+ "format": "WAV, mono, 24 kHz, 16 bit; one whole reading each, silence trimmed at the ends, peak -5 dBFS",
+ "recogniser": "faster-whisper large-v3-turbo, Arabic, no hint of the text",
+ "match": "The same letters, ignoring vowel marks, punctuation, spacing and ة/ه, أ/ا, ى/ي; «دقائق» is accepted for «دقايق». It cannot confirm short vowels or a Saudi accent: that needs an ear.",
+ "lines": [
+  {
+   "line": "M-l1",
+   "text": "مَامَا، خَمْسُ دَقَائِقَ فَقَطْ! حَسَنًا، اُنْظُرُوا مَاذَا فَعَلَ فِيهَا!",
+   "clean_takes": 6,
+   "best": [
+    "M-l1-6.wav",
+    "M-l1-2.wav"
+   ]
+  },
+  {
+   "line": "M-l2",
+   "text": "قَادَ سَيَّارَتَهُ، وَأَمْسَكَ حَرْفَ البَاءِ، فَخَرَجَتْ لَهُ بَطَّةْ!",
+   "clean_takes": 5,
+   "best": [
+    "M-l2-4.wav",
+    "M-l2-6.wav"
+   ]
+  },
+  {
+   "line": "M-l3",
+   "text": "سَمِعَ الكَلِمَةَ، وَجَمَعَ حُرُوفَهَا، وَرَكَّبَهَا بِنَفْسِهْ!",
+   "clean_takes": 6,
+   "best": [
+    "M-l3-1.wav",
+    "M-l3-2.wav"
+   ]
+  },
+  {
+   "line": "M-l4",
+   "text": "وَالحِسَابُ الَّذِي كَانَ يُتْعِبُنَا؟ رَكَّبَ القِطَارَ، وَبَنَى الجِسْرَ، وَحَتَّى الضَّرْبُ وَالقِسْمَةُ صَارَا لَعِبًا!",
+   "clean_takes": 5,
+   "best": [
+    "M-l4-5.wav",
+    "M-l4-4.wav"
+   ]
+  },
+  {
+   "line": "M-l5",
+   "text": "وَإِذَا أَخْطَأَ؟ تَشْرَحُ لَهُ اللُّعْبَةُ السَّبَبَ، فَيُجَرِّبُ مَرَّةً ثَانِيَةْ.",
+   "clean_takes": 5,
+   "best": [
+    "M-l5-6.wav",
+    "M-l5-5.wav"
+   ]
+  },
+  {
+   "line": "M-l6",
+   "text": "بِالعَرَبِيَّةِ وَبِالإِنْجِلِيزِيَّةِ، وَكُلُّ حَيَوَانٍ يُقَابِلُهُ يَعِيشُ فِي حَدِيقَتِهْ!",
+   "clean_takes": 6,
+   "best": [
+    "M-l6-2.wav",
+    "M-l6-3.wav"
+   ]
+  },
+  {
+   "line": "M-l7",
+   "text": "بِلَا إِعْلَانَاتٍ، وَتَعْمَلُ دُونَ إِنْتَرْنِتْ، وَأَنْتُمْ تُحَدِّدُونَ وَقْتَ اللَّعِبْ.",
+   "clean_takes": 5,
+   "best": [
+    "M-l7-6.wav",
+    "M-l7-5.wav"
+   ]
+  },
+  {
+   "line": "M-l8",
+   "text": "مَامَا، خَمْسُ دَقَائِقَ أُخْرَى! هَذِهِ المَرَّةَ، خُذْ عَشْرًا!",
+   "clean_takes": 6,
+   "best": [
+    "M-l8-6.wav",
+    "M-l8-1.wav"
+   ]
+  },
+  {
+   "line": "M-l9",
+   "text": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْقْ كَارْتْ الآنْ!",
+   "clean_takes": 0,
+   "best": [
+    "M-l9-3.wav"
+   ],
+   "note": "No take is heard exactly: the name LearningKart comes back as «ليرنينك كارت» at best. Needs a listen."
+  },
+  {
+   "line": "S-l1",
+   "text": "مَامَا، خَمْسْ دَقَايِقْ بَسّْ! طَيِّبْ، شُوفُوا وِشْ سَوَّى فِيهَا!",
+   "clean_takes": 3,
+   "best": [
+    "S-l1-2.wav",
+    "S-l1-1.wav"
+   ]
+  },
+  {
+   "line": "S-l2",
+   "text": "سَاقْ سَيَّارْتَهْ، وْمِسَكْ حَرْفِ البَاءْ، وْطِلْعَتْ لَهْ بَطَّةْ!",
+   "clean_takes": 3,
+   "best": [
+    "S-l2-5.wav",
+    "S-l2-6.wav"
+   ]
+  },
+  {
+   "line": "S-l3",
+   "text": "سِمَعِ الكِلْمَةْ، وْجَمَعْ حْرُوفْهَا، وْرَكَّبْهَا بْنَفْسَهْ!",
+   "clean_takes": 5,
+   "best": [
+    "S-l3-1.wav",
+    "S-l3-6.wav"
+   ]
+  },
+  {
+   "line": "S-l4",
+   "text": "وِالحِسَابِ اللِّي كَانْ يِتْعِبْنَا؟ رَكَّبِ القِطَارْ، وْبَنَى الجِسِرْ، وْحَتَّى الضَّرْبْ وِالقِسْمَةْ صَارَتْ لِعِبْ!",
+   "clean_takes": 2,
+   "best": [
+    "S-l4-1.wav",
+    "S-l4-2.wav"
+   ]
+  },
+  {
+   "line": "S-l5",
+   "text": "وِإِذَا غِلَطْ؟ اللِّعْبَةْ تْفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ.",
+   "clean_takes": 0,
+   "best": [
+    "S-l5-1.wav",
+    "S-l5-5.wav"
+   ],
+   "note": "No take is heard exactly: «اللعبة تفهمه» comes back with a stretched vowel or as «تفهمها». Needs a listen."
+  },
+  {
+   "line": "S-l6",
+   "text": "بِالعَرَبِي وْبِالإِنْجِلِيزِي، وْكِلّْ حَيَوَانْ يْقَابْلَهْ يِعِيشْ فِي حَدِيقْتَهْ!",
+   "clean_takes": 4,
+   "best": [
+    "S-l6-1.wav",
+    "S-l6-5.wav"
+   ]
+  },
+  {
+   "line": "S-l7",
+   "text": "بِدُونْ إِعْلَانَاتْ، وْتِشْتَغِلْ بِدُونْ نِتّْ، وِأَنْتُمْ تْحَدِّدُونْ وَقْتِ اللِّعِبْ.",
+   "clean_takes": 6,
+   "best": [
+    "S-l7-5.wav",
+    "S-l7-4.wav"
+   ]
+  },
+  {
+   "line": "S-l8",
+   "text": "مَامَا، خَمْسْ دَقَايِقْ بَعَدْ! هَالمَرَّةْ، خِذْ عَشِرْ!",
+   "clean_takes": 1,
+   "best": [
+    "S-l8-6.wav"
+   ],
+   "note": "Only take 6 is heard with «خذ»; the other five come back as «خد»."
+  },
+  {
+   "line": "S-l9",
+   "text": "الحُرُوفْ وِالأَرْقَامْ كِلَّهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْقْ كَارْتِ الحِينْ!",
+   "clean_takes": 0,
+   "best": [
+    "S-l9-2.wav",
+    "S-l9-6.wav"
+   ],
+   "note": "No take is heard exactly: «كلها» comes back as «كلاها» in all six, and the name LearningKart is off in most. Needs a listen."
+  }
+ ],
+ "takes": [
+  {
+   "take": "M-l1-1.wav",
+   "seconds": 4.97,
+   "heard": "ماما، خمس دقائق فقط حسنا، انظروا ماذا فعل فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.6,
+   "letters_per_second": 9.7,
+   "clipped": false,
+   "pitch_vs_tala": 0.95,
+   "timbre_vs_tala": 0.55,
+   "melody": 5.0,
+   "temperature": 0.5,
+   "seed": 96000
+  },
+  {
+   "take": "M-l1-2.wav",
+   "seconds": 5.16,
+   "heard": "ماما خمس دقائق فقط حسناً انظروا ماذا فعل فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.59,
+   "letters_per_second": 9.8,
+   "clipped": false,
+   "pitch_vs_tala": 1.0,
+   "timbre_vs_tala": 0.54,
+   "melody": 5.1,
+   "temperature": 0.6,
+   "seed": 96001
+  },
+  {
+   "take": "M-l1-3.wav",
+   "seconds": 5.22,
+   "heard": "ماما، خمس دقائق فقط حسنا، انظروا ماذا فعل فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.67,
+   "letters_per_second": 9.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.98,
+   "timbre_vs_tala": 0.57,
+   "melody": 4.9,
+   "temperature": 0.7,
+   "seed": 96002
+  },
+  {
+   "take": "M-l1-4.wav",
+   "seconds": 4.9,
+   "heard": "ماما خمس دقائق فقط حسناً انظروا ماذا فعل فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.54,
+   "letters_per_second": 10.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.99,
+   "timbre_vs_tala": 0.55,
+   "melody": 4.7,
+   "temperature": 0.8,
+   "seed": 96003
+  },
+  {
+   "take": "M-l1-5.wav",
+   "seconds": 5.21,
+   "heard": "ماما خمس دقائق فقط حسناً انظروا ماذا فعل فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.66,
+   "letters_per_second": 9.7,
+   "clipped": false,
+   "pitch_vs_tala": 1.07,
+   "timbre_vs_tala": 0.53,
+   "melody": 4.6,
+   "temperature": 0.7,
+   "seed": 96004
+  },
+  {
+   "take": "M-l1-6.wav",
+   "seconds": 5.19,
+   "heard": "ماما خمس دقائق فقط حسنا انظروا ماذا فعل فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.57,
+   "letters_per_second": 9.7,
+   "clipped": false,
+   "pitch_vs_tala": 1.0,
+   "timbre_vs_tala": 0.49,
+   "melody": 5.3,
+   "temperature": 0.8,
+   "seed": 96005
+  },
+  {
+   "take": "M-l2-1.wav",
+   "seconds": 4.16,
+   "heard": "قاد سيارته وأمسك حرف الباء فخرجت له بطة",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.47,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.39,
+   "melody": 4.0,
+   "temperature": 0.5,
+   "seed": 96010
+  },
+  {
+   "take": "M-l2-2.wav",
+   "seconds": 4.23,
+   "heard": "قاد سيارتها وأمسك حرف الباء فخرجت له بطة",
+   "match": false,
+   "differs": [
+    {
+     "text": "سيارته",
+     "heard": "سيارتها"
+    }
+   ],
+   "longest_pause": 0.51,
+   "letters_per_second": 10.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.37,
+   "melody": 4.0,
+   "temperature": 0.6,
+   "seed": 96011
+  },
+  {
+   "take": "M-l2-3.wav",
+   "seconds": 4.35,
+   "heard": "قاد سيارته وأمسك حرف الباء فخرجت له بطه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.57,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.95,
+   "timbre_vs_tala": 0.37,
+   "melody": 3.9,
+   "temperature": 0.7,
+   "seed": 96012
+  },
+  {
+   "take": "M-l2-4.wav",
+   "seconds": 4.23,
+   "heard": "قاد سيارته وأمسك حرف الباء فخرجت له بطه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.41,
+   "letters_per_second": 10.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.98,
+   "timbre_vs_tala": 0.43,
+   "melody": 4.4,
+   "temperature": 0.8,
+   "seed": 96013
+  },
+  {
+   "take": "M-l2-5.wav",
+   "seconds": 4.24,
+   "heard": "قاد سيارته وأمسك حرف الباء فخرجت له بطة",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.44,
+   "letters_per_second": 10.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.35,
+   "melody": 3.8,
+   "temperature": 0.7,
+   "seed": 96014
+  },
+  {
+   "take": "M-l2-6.wav",
+   "seconds": 4.2,
+   "heard": "قاد سيارته وأمسك حرف الباء فخرجت له بطة",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.5,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.4,
+   "melody": 4.1,
+   "temperature": 0.8,
+   "seed": 96015
+  },
+  {
+   "take": "M-l3-1.wav",
+   "seconds": 4.05,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.43,
+   "letters_per_second": 9.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.36,
+   "melody": 4.5,
+   "temperature": 0.5,
+   "seed": 96020
+  },
+  {
+   "take": "M-l3-2.wav",
+   "seconds": 4.19,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.46,
+   "letters_per_second": 10.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.37,
+   "melody": 4.5,
+   "temperature": 0.6,
+   "seed": 96021
+  },
+  {
+   "take": "M-l3-3.wav",
+   "seconds": 4.12,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.44,
+   "letters_per_second": 9.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.46,
+   "melody": 4.5,
+   "temperature": 0.7,
+   "seed": 96022
+  },
+  {
+   "take": "M-l3-4.wav",
+   "seconds": 4.09,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.43,
+   "letters_per_second": 9.7,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.41,
+   "melody": 4.6,
+   "temperature": 0.8,
+   "seed": 96023
+  },
+  {
+   "take": "M-l3-5.wav",
+   "seconds": 4.13,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.44,
+   "letters_per_second": 9.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.9,
+   "timbre_vs_tala": 0.4,
+   "melody": 4.3,
+   "temperature": 0.7,
+   "seed": 96024
+  },
+  {
+   "take": "M-l3-6.wav",
+   "seconds": 4.03,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.38,
+   "letters_per_second": 9.6,
+   "clipped": false,
+   "pitch_vs_tala": 0.88,
+   "timbre_vs_tala": 0.38,
+   "melody": 4.1,
+   "temperature": 0.8,
+   "seed": 96025
+  },
+  {
+   "take": "M-l4-1.wav",
+   "seconds": 7.58,
+   "heard": "والحساب الذي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والكسمة صارا لعبا",
+   "match": false,
+   "differs": [
+    {
+     "text": "والقسمه",
+     "heard": "والكسمه"
+    }
+   ],
+   "longest_pause": 0.83,
+   "letters_per_second": 10.7,
+   "clipped": false,
+   "pitch_vs_tala": 0.91,
+   "timbre_vs_tala": 0.27,
+   "melody": 3.7,
+   "temperature": 0.5,
+   "seed": 96030
+  },
+  {
+   "take": "M-l4-2.wav",
+   "seconds": 7.56,
+   "heard": "والحساب الذي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والقسمة صارا لعبا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.77,
+   "letters_per_second": 10.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.92,
+   "timbre_vs_tala": 0.28,
+   "melody": 3.5,
+   "temperature": 0.6,
+   "seed": 96031
+  },
+  {
+   "take": "M-l4-3.wav",
+   "seconds": 7.6,
+   "heard": "والحساب الذي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والقسمة صارا لعبا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.9,
+   "letters_per_second": 10.9,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.25,
+   "melody": 3.7,
+   "temperature": 0.7,
+   "seed": 96032
+  },
+  {
+   "take": "M-l4-4.wav",
+   "seconds": 7.54,
+   "heard": "والحساب الذي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والقسمة صارا لعبا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.79,
+   "letters_per_second": 10.7,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.28,
+   "melody": 3.9,
+   "temperature": 0.8,
+   "seed": 96033
+  },
+  {
+   "take": "M-l4-5.wav",
+   "seconds": 7.42,
+   "heard": "والحساب الذي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والقسمة صارا لعبا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.55,
+   "letters_per_second": 10.6,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.26,
+   "melody": 3.6,
+   "temperature": 0.7,
+   "seed": 96034
+  },
+  {
+   "take": "M-l4-6.wav",
+   "seconds": 7.64,
+   "heard": "والحساب الذي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والقسمة صارا لعبا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.82,
+   "letters_per_second": 10.7,
+   "clipped": false,
+   "pitch_vs_tala": 0.92,
+   "timbre_vs_tala": 0.31,
+   "melody": 4.0,
+   "temperature": 0.8,
+   "seed": 96035
+  },
+  {
+   "take": "M-l5-1.wav",
+   "seconds": 4.95,
+   "heard": "وإذا أخطأ تشهح له اللعبة السبب فيجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "تشرح",
+     "heard": "تشهح"
+    }
+   ],
+   "longest_pause": 0.57,
+   "letters_per_second": 10.1,
+   "clipped": false,
+   "pitch_vs_tala": 1.11,
+   "timbre_vs_tala": 0.29,
+   "melody": 3.5,
+   "temperature": 0.5,
+   "seed": 96040
+  },
+  {
+   "take": "M-l5-2.wav",
+   "seconds": 5.07,
+   "heard": "وإذا أخطأ تشرح له اللعبة السبب فيجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.61,
+   "letters_per_second": 9.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.27,
+   "melody": 3.5,
+   "temperature": 0.6,
+   "seed": 96041
+  },
+  {
+   "take": "M-l5-3.wav",
+   "seconds": 4.91,
+   "heard": "وإذا أخطأ تشرح له اللعبة السبب فيجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.54,
+   "letters_per_second": 10.1,
+   "clipped": false,
+   "pitch_vs_tala": 1.04,
+   "timbre_vs_tala": 0.3,
+   "melody": 3.8,
+   "temperature": 0.7,
+   "seed": 96042
+  },
+  {
+   "take": "M-l5-4.wav",
+   "seconds": 5.13,
+   "heard": "وإذا أخطأ تشرح له اللعبة السبب فيجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.69,
+   "letters_per_second": 10.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.27,
+   "melody": 4.1,
+   "temperature": 0.8,
+   "seed": 96043
+  },
+  {
+   "take": "M-l5-5.wav",
+   "seconds": 5.08,
+   "heard": "وإذا أخطأ تشرح له اللعبة السبب فيجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.58,
+   "letters_per_second": 10.0,
+   "clipped": false,
+   "pitch_vs_tala": 1.0,
+   "timbre_vs_tala": 0.3,
+   "melody": 3.5,
+   "temperature": 0.7,
+   "seed": 96044
+  },
+  {
+   "take": "M-l5-6.wav",
+   "seconds": 4.96,
+   "heard": "وإذا أخطأ تشرح له اللعبة السبب فيجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.55,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.98,
+   "timbre_vs_tala": 0.28,
+   "melody": 3.8,
+   "temperature": 0.8,
+   "seed": 96045
+  },
+  {
+   "take": "M-l6-1.wav",
+   "seconds": 5.24,
+   "heard": "بالعربية وبالإنجليزية وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.56,
+   "letters_per_second": 10.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.9,
+   "timbre_vs_tala": 0.49,
+   "melody": 3.6,
+   "temperature": 0.5,
+   "seed": 96050
+  },
+  {
+   "take": "M-l6-2.wav",
+   "seconds": 5.31,
+   "heard": "بالعربية وبالإنجليزية وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.57,
+   "letters_per_second": 10.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.46,
+   "melody": 3.8,
+   "temperature": 0.6,
+   "seed": 96051
+  },
+  {
+   "take": "M-l6-3.wav",
+   "seconds": 5.19,
+   "heard": "بالعربية وبالإنجليزية، وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.52,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.44,
+   "melody": 3.5,
+   "temperature": 0.7,
+   "seed": 96052
+  },
+  {
+   "take": "M-l6-4.wav",
+   "seconds": 5.09,
+   "heard": "بالعربية وبالإنجليزية وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.41,
+   "letters_per_second": 10.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.91,
+   "timbre_vs_tala": 0.5,
+   "melody": 3.6,
+   "temperature": 0.8,
+   "seed": 96053
+  },
+  {
+   "take": "M-l6-5.wav",
+   "seconds": 5.21,
+   "heard": "بالعربية وبالإنجليزية، وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.46,
+   "letters_per_second": 10.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.91,
+   "timbre_vs_tala": 0.49,
+   "melody": 3.9,
+   "temperature": 0.7,
+   "seed": 96054
+  },
+  {
+   "take": "M-l6-6.wav",
+   "seconds": 5.19,
+   "heard": "بالعربية وبالإنجليزية، وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.54,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.88,
+   "timbre_vs_tala": 0.45,
+   "melody": 3.9,
+   "temperature": 0.8,
+   "seed": 96055
+  },
+  {
+   "take": "M-l7-1.wav",
+   "seconds": 5.21,
+   "heard": "بلا إعلانات وتعمل دون إنترنت وأنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.48,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.3,
+   "melody": 3.5,
+   "temperature": 0.5,
+   "seed": 96060
+  },
+  {
+   "take": "M-l7-2.wav",
+   "seconds": 5.17,
+   "heard": "بلا إعلانات وتعمل دون إنترنت وأنتم تحددون وقد تلعب",
+   "match": false,
+   "differs": [
+    {
+     "text": "وقت اللعب",
+     "heard": "وقد تلعب"
+    }
+   ],
+   "longest_pause": 0.47,
+   "letters_per_second": 10.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.25,
+   "melody": 4.3,
+   "temperature": 0.6,
+   "seed": 96061
+  },
+  {
+   "take": "M-l7-3.wav",
+   "seconds": 5.26,
+   "heard": "بلا إعلانات وتعمل دون إنترنت وأنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.56,
+   "letters_per_second": 10.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.31,
+   "melody": 3.3,
+   "temperature": 0.7,
+   "seed": 96062
+  },
+  {
+   "take": "M-l7-4.wav",
+   "seconds": 5.17,
+   "heard": "بلا إعلانات وتعمل دون إنترنت وأنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.45,
+   "letters_per_second": 10.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.32,
+   "melody": 3.7,
+   "temperature": 0.8,
+   "seed": 96063
+  },
+  {
+   "take": "M-l7-5.wav",
+   "seconds": 5.25,
+   "heard": "بلا إعلانات وتعمل دون إنترنت وأنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.54,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.26,
+   "melody": 4.0,
+   "temperature": 0.7,
+   "seed": 96064
+  },
+  {
+   "take": "M-l7-6.wav",
+   "seconds": 5.16,
+   "heard": "بلا إعلانات وتعمل دون إنترنت وأنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.51,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.28,
+   "melody": 4.1,
+   "temperature": 0.8,
+   "seed": 96065
+  },
+  {
+   "take": "M-l8-1.wav",
+   "seconds": 4.78,
+   "heard": "ماما خمس دقائق أخرى هذه المرة خذ عشرا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.62,
+   "letters_per_second": 9.1,
+   "clipped": false,
+   "pitch_vs_tala": 1.03,
+   "timbre_vs_tala": 0.44,
+   "melody": 5.1,
+   "temperature": 0.5,
+   "seed": 96070
+  },
+  {
+   "take": "M-l8-2.wav",
+   "seconds": 4.86,
+   "heard": "ماما. خمس دقائق أخرى. هذه المرة. خذ عشرا.",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.69,
+   "letters_per_second": 9.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.99,
+   "timbre_vs_tala": 0.51,
+   "melody": 5.2,
+   "temperature": 0.6,
+   "seed": 96071
+  },
+  {
+   "take": "M-l8-3.wav",
+   "seconds": 4.65,
+   "heard": "ماما، خمس دقائق أخرى، هذه المرة خذ عشراً",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.66,
+   "letters_per_second": 9.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.48,
+   "melody": 5.4,
+   "temperature": 0.7,
+   "seed": 96072
+  },
+  {
+   "take": "M-l8-4.wav",
+   "seconds": 4.73,
+   "heard": "ماما خمس دقائق أخرى هذه المرة خذ عشرا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.68,
+   "letters_per_second": 9.4,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.52,
+   "melody": 5.0,
+   "temperature": 0.8,
+   "seed": 96073
+  },
+  {
+   "take": "M-l8-5.wav",
+   "seconds": 4.71,
+   "heard": "ماما، خمس دقائق أخرى، هذه المرة، خذ عشرا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.68,
+   "letters_per_second": 9.6,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.48,
+   "melody": 4.9,
+   "temperature": 0.7,
+   "seed": 96074
+  },
+  {
+   "take": "M-l8-6.wav",
+   "seconds": 4.66,
+   "heard": "ماما خمس دقائق أخرى هذه المرة خذ عشرا",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.62,
+   "letters_per_second": 9.2,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.43,
+   "melody": 4.9,
+   "temperature": 0.8,
+   "seed": 96075
+  },
+  {
+   "take": "M-l9-1.wav",
+   "seconds": 4.56,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنينك كارة الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنينك كاره"
+    }
+   ],
+   "longest_pause": 0.52,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.34,
+   "melody": 4.3,
+   "temperature": 0.5,
+   "seed": 96080
+  },
+  {
+   "take": "M-l9-2.wav",
+   "seconds": 4.5,
+   "heard": "كل الحروف والأرقام مجانا حملوا لي رنينك كارة الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "لي رنينك كاره"
+    }
+   ],
+   "longest_pause": 0.5,
+   "letters_per_second": 10.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.35,
+   "melody": 3.8,
+   "temperature": 0.6,
+   "seed": 96081
+  },
+  {
+   "take": "M-l9-3.wav",
+   "seconds": 4.55,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنينك كارت الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنينك"
+    }
+   ],
+   "longest_pause": 0.55,
+   "letters_per_second": 10.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.35,
+   "melody": 4.4,
+   "temperature": 0.7,
+   "seed": 96082
+  },
+  {
+   "take": "M-l9-4.wav",
+   "seconds": 4.63,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنين قيكارة الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنين قيكاره"
+    }
+   ],
+   "longest_pause": 0.62,
+   "letters_per_second": 10.5,
+   "clipped": false,
+   "pitch_vs_tala": 1.07,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.2,
+   "temperature": 0.8,
+   "seed": 96083
+  },
+  {
+   "take": "M-l9-5.wav",
+   "seconds": 4.68,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنين قكارة الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنين قكاره"
+    }
+   ],
+   "longest_pause": 0.55,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.31,
+   "melody": 4.3,
+   "temperature": 0.7,
+   "seed": 96084
+  },
+  {
+   "take": "M-l9-6.wav",
+   "seconds": 4.57,
+   "heard": "كل الحروف والأرقام مجانا حملوا لرنين قكارة الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "لرنين قكاره"
+    }
+   ],
+   "longest_pause": 0.52,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.37,
+   "melody": 4.1,
+   "temperature": 0.8,
+   "seed": 96085
+  },
+  {
+   "take": "S-l1-1.wav",
+   "seconds": 4.68,
+   "heard": "ماما خمس دقائق بس طيب شوفوا وش سوى فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.61,
+   "letters_per_second": 9.6,
+   "clipped": false,
+   "pitch_vs_tala": 1.06,
+   "timbre_vs_tala": 0.39,
+   "melody": 5.3,
+   "temperature": 0.5,
+   "seed": 96090
+  },
+  {
+   "take": "S-l1-2.wav",
+   "seconds": 4.8,
+   "heard": "ماما خمس دقائق بس طيب شوفوا وش سوى فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.57,
+   "letters_per_second": 9.0,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.41,
+   "melody": 5.2,
+   "temperature": 0.6,
+   "seed": 96091
+  },
+  {
+   "take": "S-l1-3.wav",
+   "seconds": 4.56,
+   "heard": "ماما خمس دقائق بسة طيب شوفوا واش سوى فيها",
+   "match": false,
+   "differs": [
+    {
+     "text": "بس",
+     "heard": "بسه"
+    },
+    {
+     "text": "وش",
+     "heard": "واش"
+    }
+   ],
+   "longest_pause": 0.61,
+   "letters_per_second": 9.3,
+   "clipped": false,
+   "pitch_vs_tala": 1.0,
+   "timbre_vs_tala": 0.45,
+   "melody": 5.2,
+   "temperature": 0.7,
+   "seed": 96092
+  },
+  {
+   "take": "S-l1-4.wav",
+   "seconds": 4.72,
+   "heard": "ماما خمس دقائق بس طيب شوفوا واش سوى فيها",
+   "match": false,
+   "differs": [
+    {
+     "text": "وش",
+     "heard": "واش"
+    }
+   ],
+   "longest_pause": 0.58,
+   "letters_per_second": 9.1,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.43,
+   "melody": 5.0,
+   "temperature": 0.8,
+   "seed": 96093
+  },
+  {
+   "take": "S-l1-5.wav",
+   "seconds": 4.65,
+   "heard": "ماما خمس دقائق بس طيب شوفوا وش سوى فيها",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.56,
+   "letters_per_second": 9.5,
+   "clipped": false,
+   "pitch_vs_tala": 1.05,
+   "timbre_vs_tala": 0.4,
+   "melody": 4.9,
+   "temperature": 0.7,
+   "seed": 96094
+  },
+  {
+   "take": "S-l1-6.wav",
+   "seconds": 4.8,
+   "heard": "ماما خمس دقائق بسا طيب شوفوا وش سوى فيها",
+   "match": false,
+   "differs": [
+    {
+     "text": "بس",
+     "heard": "بسا"
+    }
+   ],
+   "longest_pause": 0.44,
+   "letters_per_second": 8.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.98,
+   "timbre_vs_tala": 0.4,
+   "melody": 5.2,
+   "temperature": 0.8,
+   "seed": 96095
+  },
+  {
+   "take": "S-l2-1.wav",
+   "seconds": 4.27,
+   "heard": "ساق سيارته ومسك حرف الباء وطلعت لهبطته",
+   "match": false,
+   "differs": [
+    {
+     "text": "له بطه",
+     "heard": "لهبطته"
+    }
+   ],
+   "longest_pause": 0.5,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.92,
+   "timbre_vs_tala": 0.23,
+   "melody": 4.7,
+   "temperature": 0.5,
+   "seed": 96100
+  },
+  {
+   "take": "S-l2-2.wav",
+   "seconds": 4.24,
+   "heard": "ساق سيارته ومسك حرف الباء وطلعت له بطه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.49,
+   "letters_per_second": 10.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.89,
+   "timbre_vs_tala": 0.28,
+   "melody": 4.4,
+   "temperature": 0.6,
+   "seed": 96101
+  },
+  {
+   "take": "S-l2-3.wav",
+   "seconds": 4.32,
+   "heard": "ساق سيارته ومسك حرف الباء وطلعت لها بطة",
+   "match": false,
+   "differs": [
+    {
+     "text": "له",
+     "heard": "لها"
+    }
+   ],
+   "longest_pause": 0.5,
+   "letters_per_second": 10.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.99,
+   "timbre_vs_tala": 0.27,
+   "melody": 4.2,
+   "temperature": 0.7,
+   "seed": 96102
+  },
+  {
+   "take": "S-l2-4.wav",
+   "seconds": 4.11,
+   "heard": "ساق سيارته ومسك حرف الباء وطلعت لهبطته",
+   "match": false,
+   "differs": [
+    {
+     "text": "له بطه",
+     "heard": "لهبطته"
+    }
+   ],
+   "longest_pause": 0.47,
+   "letters_per_second": 10.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.2,
+   "temperature": 0.8,
+   "seed": 96103
+  },
+  {
+   "take": "S-l2-5.wav",
+   "seconds": 4.32,
+   "heard": "ساق سيارته ومسك حرف الباء وطلعت لهبطة",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.53,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.23,
+   "melody": 4.7,
+   "temperature": 0.7,
+   "seed": 96104
+  },
+  {
+   "take": "S-l2-6.wav",
+   "seconds": 4.31,
+   "heard": "ساق سيارته ومسك حرف الباء وطلعت له بطة",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.55,
+   "letters_per_second": 10.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.27,
+   "melody": 4.7,
+   "temperature": 0.8,
+   "seed": 96105
+  },
+  {
+   "take": "S-l3-1.wav",
+   "seconds": 4.06,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.47,
+   "letters_per_second": 10.6,
+   "clipped": false,
+   "pitch_vs_tala": 0.95,
+   "timbre_vs_tala": 0.32,
+   "melody": 4.5,
+   "temperature": 0.5,
+   "seed": 96110
+  },
+  {
+   "take": "S-l3-2.wav",
+   "seconds": 4.02,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.49,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.9,
+   "timbre_vs_tala": 0.4,
+   "melody": 4.1,
+   "temperature": 0.6,
+   "seed": 96111
+  },
+  {
+   "take": "S-l3-3.wav",
+   "seconds": 4.0,
+   "heard": "سمع الكنمة وجمع حروفها وركبها بنفسه",
+   "match": false,
+   "differs": [
+    {
+     "text": "الكلمه",
+     "heard": "الكنمه"
+    }
+   ],
+   "longest_pause": 0.42,
+   "letters_per_second": 9.9,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.36,
+   "melody": 4.4,
+   "temperature": 0.7,
+   "seed": 96112
+  },
+  {
+   "take": "S-l3-4.wav",
+   "seconds": 3.79,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.39,
+   "letters_per_second": 10.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.92,
+   "timbre_vs_tala": 0.32,
+   "melody": 4.3,
+   "temperature": 0.8,
+   "seed": 96113
+  },
+  {
+   "take": "S-l3-5.wav",
+   "seconds": 4.14,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.5,
+   "letters_per_second": 10.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.33,
+   "melody": 4.1,
+   "temperature": 0.7,
+   "seed": 96114
+  },
+  {
+   "take": "S-l3-6.wav",
+   "seconds": 4.06,
+   "heard": "سمع الكلمة وجمع حروفها وركبها بنفسه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.47,
+   "letters_per_second": 10.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.4,
+   "melody": 4.5,
+   "temperature": 0.8,
+   "seed": 96115
+  },
+  {
+   "take": "S-l4-1.wav",
+   "seconds": 7.4,
+   "heard": "والحساب اللي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والقسمة صارت لعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.85,
+   "letters_per_second": 10.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.25,
+   "melody": 3.5,
+   "temperature": 0.5,
+   "seed": 96120
+  },
+  {
+   "take": "S-l4-2.wav",
+   "seconds": 7.55,
+   "heard": "والحساب اللي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والقسمه صارت لعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.89,
+   "letters_per_second": 10.9,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.26,
+   "melody": 3.7,
+   "temperature": 0.6,
+   "seed": 96121
+  },
+  {
+   "take": "S-l4-3.wav",
+   "seconds": 7.5,
+   "heard": "والحساب اللي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والكسمة صارت يعب",
+   "match": false,
+   "differs": [
+    {
+     "text": "والقسمه",
+     "heard": "والكسمه"
+    },
+    {
+     "text": "لعب",
+     "heard": "يعب"
+    }
+   ],
+   "longest_pause": 0.84,
+   "letters_per_second": 11.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.27,
+   "melody": 3.5,
+   "temperature": 0.7,
+   "seed": 96122
+  },
+  {
+   "take": "S-l4-4.wav",
+   "seconds": 7.09,
+   "heard": "والحساب اللي كان يتعبن ركب القطار وبن الجسر وحتى الضرب والقسمة صارت يعب",
+   "match": false,
+   "differs": [
+    {
+     "text": "يتعبنا",
+     "heard": "يتعبن"
+    },
+    {
+     "text": "وبني",
+     "heard": "وبن"
+    },
+    {
+     "text": "لعب",
+     "heard": "يعب"
+    }
+   ],
+   "longest_pause": 0.58,
+   "letters_per_second": 11.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.26,
+   "melody": 3.6,
+   "temperature": 0.8,
+   "seed": 96123
+  },
+  {
+   "take": "S-l4-5.wav",
+   "seconds": 7.52,
+   "heard": "والحساب اللي كان يتعبنا ركب القطار وبن الجسر وحتى الضرب والكسمة صارت يعب",
+   "match": false,
+   "differs": [
+    {
+     "text": "وبني",
+     "heard": "وبن"
+    },
+    {
+     "text": "والقسمه",
+     "heard": "والكسمه"
+    },
+    {
+     "text": "لعب",
+     "heard": "يعب"
+    }
+   ],
+   "longest_pause": 0.87,
+   "letters_per_second": 10.6,
+   "clipped": false,
+   "pitch_vs_tala": 0.98,
+   "timbre_vs_tala": 0.23,
+   "melody": 3.5,
+   "temperature": 0.7,
+   "seed": 96124
+  },
+  {
+   "take": "S-l4-6.wav",
+   "seconds": 7.5,
+   "heard": "والحساب اللي كان يتعبنا ركب القطار وبنى الجسر وحتى الضرب والقسمة صارت يعب",
+   "match": false,
+   "differs": [
+    {
+     "text": "لعب",
+     "heard": "يعب"
+    }
+   ],
+   "longest_pause": 0.84,
+   "letters_per_second": 10.6,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.26,
+   "melody": 4.0,
+   "temperature": 0.8,
+   "seed": 96125
+  },
+  {
+   "take": "S-l5-1.wav",
+   "seconds": 4.89,
+   "heard": "وإذا غلط اللعباه تفهمه ليش ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "اللعبه",
+     "heard": "اللعباه"
+    }
+   ],
+   "longest_pause": 0.72,
+   "letters_per_second": 9.6,
+   "clipped": false,
+   "pitch_vs_tala": 0.99,
+   "timbre_vs_tala": 0.28,
+   "melody": 3.8,
+   "temperature": 0.5,
+   "seed": 96130
+  },
+  {
+   "take": "S-l5-2.wav",
+   "seconds": 4.99,
+   "heard": "وإذا غلط اللعبه تفاهمه ليش ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "تفهمه",
+     "heard": "تفاهمه"
+    }
+   ],
+   "longest_pause": 0.66,
+   "letters_per_second": 8.9,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.0,
+   "temperature": 0.6,
+   "seed": 96131
+  },
+  {
+   "take": "S-l5-3.wav",
+   "seconds": 4.63,
+   "heard": "وإذا غلط، اللعبة تفهمها ليش، ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "تفهمه",
+     "heard": "تفهمها"
+    }
+   ],
+   "longest_pause": 0.7,
+   "letters_per_second": 9.8,
+   "clipped": false,
+   "pitch_vs_tala": 1.04,
+   "timbre_vs_tala": 0.31,
+   "melody": 4.9,
+   "temperature": 0.7,
+   "seed": 96132
+  },
+  {
+   "take": "S-l5-4.wav",
+   "seconds": 5.08,
+   "heard": "وإذا غلط اللعبه تفاهمه ليش ويجرب مره ثانيه",
+   "match": false,
+   "differs": [
+    {
+     "text": "تفهمه",
+     "heard": "تفاهمه"
+    }
+   ],
+   "longest_pause": 0.61,
+   "letters_per_second": 9.2,
+   "clipped": false,
+   "pitch_vs_tala": 1.02,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.0,
+   "temperature": 0.8,
+   "seed": 96133
+  },
+  {
+   "take": "S-l5-5.wav",
+   "seconds": 5.05,
+   "heard": "وإذا غلط، اللعباه تفهمه ليش ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "اللعبه",
+     "heard": "اللعباه"
+    }
+   ],
+   "longest_pause": 0.7,
+   "letters_per_second": 8.9,
+   "clipped": false,
+   "pitch_vs_tala": 1.02,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.1,
+   "temperature": 0.7,
+   "seed": 96134
+  },
+  {
+   "take": "S-l5-6.wav",
+   "seconds": 4.84,
+   "heard": "وإذا غلط، اليعبه تفاهمه ليش ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "اللعبه تفهمه",
+     "heard": "اليعبه تفاهمه"
+    }
+   ],
+   "longest_pause": 0.74,
+   "letters_per_second": 9.4,
+   "clipped": false,
+   "pitch_vs_tala": 1.02,
+   "timbre_vs_tala": 0.38,
+   "melody": 3.3,
+   "temperature": 0.8,
+   "seed": 96135
+  },
+  {
+   "take": "S-l6-1.wav",
+   "seconds": 4.97,
+   "heard": "بالعربي وبالإنجليزي وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.54,
+   "letters_per_second": 10.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.92,
+   "timbre_vs_tala": 0.39,
+   "melody": 4.0,
+   "temperature": 0.5,
+   "seed": 96140
+  },
+  {
+   "take": "S-l6-2.wav",
+   "seconds": 4.88,
+   "heard": "بالعربي وبإنجليزي وكل حيوان يقابله يعيش في حديقته",
+   "match": false,
+   "differs": [
+    {
+     "text": "وبالانجليزي",
+     "heard": "وبانجليزي"
+    }
+   ],
+   "longest_pause": 0.55,
+   "letters_per_second": 10.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.89,
+   "timbre_vs_tala": 0.4,
+   "melody": 3.6,
+   "temperature": 0.6,
+   "seed": 96141
+  },
+  {
+   "take": "S-l6-3.wav",
+   "seconds": 5.07,
+   "heard": "بالعربي وبالإنجليزي وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.54,
+   "letters_per_second": 10.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.44,
+   "melody": 3.3,
+   "temperature": 0.7,
+   "seed": 96142
+  },
+  {
+   "take": "S-l6-4.wav",
+   "seconds": 4.99,
+   "heard": "بالعربي وبالإنجليزي وكل حيوان يقابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.62,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.9,
+   "timbre_vs_tala": 0.46,
+   "melody": 3.9,
+   "temperature": 0.8,
+   "seed": 96143
+  },
+  {
+   "take": "S-l6-5.wav",
+   "seconds": 4.8,
+   "heard": "بالعربي وبالإنجليزي وكل حيواني قابله يعيش في حديقته",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.46,
+   "letters_per_second": 10.5,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.4,
+   "melody": 3.7,
+   "temperature": 0.7,
+   "seed": 96144
+  },
+  {
+   "take": "S-l6-6.wav",
+   "seconds": 4.99,
+   "heard": "بالعربي وبالإنجليزي وكل حيوان قابله يعيش في حديقته",
+   "match": false,
+   "differs": [
+    {
+     "text": "يقابله",
+     "heard": "قابله"
+    }
+   ],
+   "longest_pause": 0.53,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.4,
+   "melody": 3.6,
+   "temperature": 0.8,
+   "seed": 96145
+  },
+  {
+   "take": "S-l7-1.wav",
+   "seconds": 5.19,
+   "heard": "بدون إعلانات وتشتغل بدون نت وإنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.42,
+   "letters_per_second": 10.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.37,
+   "melody": 4.4,
+   "temperature": 0.5,
+   "seed": 96150
+  },
+  {
+   "take": "S-l7-2.wav",
+   "seconds": 5.09,
+   "heard": "بدون إعلانات وتشتغل بدون نت وأنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.68,
+   "letters_per_second": 11.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.3,
+   "melody": 4.5,
+   "temperature": 0.6,
+   "seed": 96151
+  },
+  {
+   "take": "S-l7-3.wav",
+   "seconds": 5.06,
+   "heard": "بدون إعلانات وتشتغل بدون نت وإنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.66,
+   "letters_per_second": 11.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.31,
+   "melody": 4.3,
+   "temperature": 0.7,
+   "seed": 96152
+  },
+  {
+   "take": "S-l7-4.wav",
+   "seconds": 5.01,
+   "heard": "بدون إعلانات وتشتغل بدون نت وإنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.4,
+   "letters_per_second": 10.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.98,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.3,
+   "temperature": 0.8,
+   "seed": 96153
+  },
+  {
+   "take": "S-l7-5.wav",
+   "seconds": 5.1,
+   "heard": "بدون إعلانات وتشتغل بدون نت وأنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.52,
+   "letters_per_second": 10.6,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.29,
+   "melody": 5.0,
+   "temperature": 0.7,
+   "seed": 96154
+  },
+  {
+   "take": "S-l7-6.wav",
+   "seconds": 5.24,
+   "heard": "بدون إعلانات وتشتغل بدون نت وإنتم تحددون وقت اللعب",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.49,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.38,
+   "melody": 4.6,
+   "temperature": 0.8,
+   "seed": 96155
+  },
+  {
+   "take": "S-l8-1.wav",
+   "seconds": 4.29,
+   "heard": "ماما خمس دقائق بعد هالمرة خد عشر",
+   "match": false,
+   "differs": [
+    {
+     "text": "خذ",
+     "heard": "خد"
+    }
+   ],
+   "longest_pause": 0.77,
+   "letters_per_second": 9.9,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.55,
+   "melody": 4.9,
+   "temperature": 0.5,
+   "seed": 96160
+  },
+  {
+   "take": "S-l8-2.wav",
+   "seconds": 4.05,
+   "heard": "ماما خمس دقائق بعد هالمرة خد عشر",
+   "match": false,
+   "differs": [
+    {
+     "text": "خذ",
+     "heard": "خد"
+    }
+   ],
+   "longest_pause": 0.62,
+   "letters_per_second": 10.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.56,
+   "melody": 5.3,
+   "temperature": 0.6,
+   "seed": 96161
+  },
+  {
+   "take": "S-l8-3.wav",
+   "seconds": 4.27,
+   "heard": "ماما خمس دقائق بعد هالمرة خد عشر",
+   "match": false,
+   "differs": [
+    {
+     "text": "خذ",
+     "heard": "خد"
+    }
+   ],
+   "longest_pause": 0.59,
+   "letters_per_second": 9.7,
+   "clipped": false,
+   "pitch_vs_tala": 0.85,
+   "timbre_vs_tala": 0.41,
+   "melody": 4.6,
+   "temperature": 0.7,
+   "seed": 96162
+  },
+  {
+   "take": "S-l8-4.wav",
+   "seconds": 4.17,
+   "heard": "ماما خمس دقائق بعد هالمرة خد عشر",
+   "match": false,
+   "differs": [
+    {
+     "text": "خذ",
+     "heard": "خد"
+    }
+   ],
+   "longest_pause": 0.61,
+   "letters_per_second": 9.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.49,
+   "melody": 4.9,
+   "temperature": 0.8,
+   "seed": 96163
+  },
+  {
+   "take": "S-l8-5.wav",
+   "seconds": 4.05,
+   "heard": "ماما خمس دقائق بعد هالمرة خد عشر",
+   "match": false,
+   "differs": [
+    {
+     "text": "خذ",
+     "heard": "خد"
+    }
+   ],
+   "longest_pause": 0.63,
+   "letters_per_second": 9.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.56,
+   "melody": 5.0,
+   "temperature": 0.7,
+   "seed": 96164
+  },
+  {
+   "take": "S-l8-6.wav",
+   "seconds": 4.09,
+   "heard": "ماما خمس دقائق بعد هالمرة خذ عشر",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.59,
+   "letters_per_second": 9.7,
+   "clipped": false,
+   "pitch_vs_tala": 0.92,
+   "timbre_vs_tala": 0.55,
+   "melody": 5.3,
+   "temperature": 0.8,
+   "seed": 96165
+  },
+  {
+   "take": "S-l9-1.wav",
+   "seconds": 4.73,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرمينك كارة الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    },
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرمينك كاره"
+    }
+   ],
+   "longest_pause": 0.55,
+   "letters_per_second": 11.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.92,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.3,
+   "temperature": 0.5,
+   "seed": 96170
+  },
+  {
+   "take": "S-l9-2.wav",
+   "seconds": 4.74,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرنينك كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    },
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنينك"
+    }
+   ],
+   "longest_pause": 0.51,
+   "letters_per_second": 10.9,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.31,
+   "melody": 4.5,
+   "temperature": 0.6,
+   "seed": 96171
+  },
+  {
+   "take": "S-l9-3.wav",
+   "seconds": 4.81,
+   "heard": "الحروف والأرقام كلاها ببناش حملوا ليرنين كارة الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها ببلاش",
+     "heard": "كلاها ببناش"
+    },
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنين كاره"
+    }
+   ],
+   "longest_pause": 0.53,
+   "letters_per_second": 11.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.24,
+   "melody": 4.2,
+   "temperature": 0.7,
+   "seed": 96172
+  },
+  {
+   "take": "S-l9-4.wav",
+   "seconds": 4.8,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرنيم كارة الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    },
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنيم كاره"
+    }
+   ],
+   "longest_pause": 0.51,
+   "letters_per_second": 10.8,
+   "clipped": false,
+   "pitch_vs_tala": 1.05,
+   "timbre_vs_tala": 0.28,
+   "melody": 3.8,
+   "temperature": 0.8,
+   "seed": 96173
+  },
+  {
+   "take": "S-l9-5.wav",
+   "seconds": 4.81,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرنين كارة الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    },
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنين كاره"
+    }
+   ],
+   "longest_pause": 0.54,
+   "letters_per_second": 11.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.99,
+   "timbre_vs_tala": 0.28,
+   "melody": 4.4,
+   "temperature": 0.7,
+   "seed": 96174
+  },
+  {
+   "take": "S-l9-6.wav",
+   "seconds": 4.76,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرنينك كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    },
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنينك"
+    }
+   ],
+   "longest_pause": 0.5,
+   "letters_per_second": 11.3,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.32,
+   "melody": 4.6,
+   "temperature": 0.8,
+   "seed": 96175
+  }
+ ]
+}
