@@ -1,7 +1,7 @@
 """Arabic clips for the number train and the bridge (VOICE_LINES=why-lines.json: the «why it is wrong» lines): Tala (Gradium Phonon 40m Arabic), the Arabic game voice.
   make <takes> <tala_voice.safetensors> [round] [ids...]  -> <takes>/<id>__r<round>_<n>.mp3, six takes a line, with measurements in takes-r<round>.json
   hear <takes> k/n                                        -> Whisper hears every nth take back (run the parts side by side): heard-<k>.json, resumes
-  pick <takes> <report.json>                              -> the best passing take of each line goes to assets/voice/<id>.mp3
+  pick <takes> <report.json>                              -> the best passing take of each line goes to assets/voice/<id>.mp3 (PICK_DIR: to that folder instead)
 A take passes when every word is heard, the end is clean, nothing is clipped, the pace is normal and pitch / timbre are Tala's
 (measured on the clips already in the game). Needs a Hugging Face sign-in with the model's terms accepted.
 Owner's rule (26 Dec 2026): «عَرَبَةٌ» inside a sentence is said with its t, not as «عربه»."""
@@ -15,6 +15,7 @@ def say(t):
     return re.sub('ة(?![\u064b-\u0650])', 'ه', t)
 SAY = {l['id']: say(l['text']) for l in LINES}
 TRY = {
+    'number-03': ['ثَلَاثَه.', 'ثَلَاثَهْ.', 'ثَلَاثَة.', 'ثَلَاثَه!', 'ثلاثه.', 'ثَلَاثَةْ.'],
     'ntrain-ar-go': ['اِضْغَطْ عَلَى السَّيَّارَتِ لِتَنْطَلِق.', 'اِضْغَطْ عَلَى السَّيَّارَتِ، لِتَنْطَلِق.', 'اِضْغَطْ عَلَى السَّيَّارَةِ لِتَنْطَلِقْ!'],
     'why-ar-hfa': ['الفَتْحَةُ شَرْطَتٌ فَوْقَ الحَرْف.', 'الفَتْحَةُ شَرْطَتُنْ فَوْقَ الحَرْف.', 'الفَتْحَتُ شَرْطَتُنْ فَوْقَ الحَرْف.'],
     'why-ar-hki': ['الكَسْرَةُ شَرْطَتٌ تَحْتَ الحَرْف.', 'الكَسْرَةُ شَرْطَتُنْ تَحْتَ الحَرْف.', 'الكَسْرَتُ شَرْطَتُنْ تَحْتَ الحَرْف.'],
@@ -25,12 +26,13 @@ TRY = {
     'ntrain-ar-is2': ['هَاتَانِ عَرَبَتَان!', 'هَاتَانْ عَرَبَتَان.', 'هَاتَان عَرَبَتَان.']}
 REF = ['num-ar-3', 'mul-line-ar-t0', 'math-ar-add-2-3', 'math-ar-add-3-1', 'praise-1', 'letter-16-intro', 'letter-18-wrong', 'num-ar-60', 'haraka-16-intro', 'word-01-intro', 'word-09-intro', 'mul-line-ar-t2']
 DIGIT = {str(k + 1): set(v.split()) for k, v in enumerate(['واحد واحده', 'اثنان اثنين', 'ثلاث ثلاثه', 'اربع اربعه', 'خمس خمسه', 'ست سته', 'سبع سبعه', 'ثماني ثمانيه', 'تسع تسعه', 'عشر عشره'])}
+DIGIT['0'] = {'صفر'}
 
 def words(t):
     t = unicodedata.normalize('NFKC', t); t = re.sub('[\u064b-\u0652\u0640\u0670]', '', t); t = re.sub('[أإآ]', 'ا', t).replace('ى', 'ي').replace('ة', 'ه')
     return re.sub(r'[^\u0621-\u064a0-9 ]', ' ', t).split()
 KASRA = {'ابني': 'ابن', 'هاتاني': 'هاتان', 'اعطي': 'اعط', 'عصي': 'عصا'}   # the short i at the end written as a letter, and عصى for عصا: the same words, spelled by ear
-BIG = {l['id'].split('-')[2]: ' '.join(words(l['text'].split('،')[0])) for l in LINES if l['id'].startswith('div-ar-')}   # «14» for «أربعة عشر»: Whisper writes numbers as digits
+BIG = {l['id'].split('-')[2]: ' '.join(words(re.split('،| قِسْمَةُ', l['text'])[0])) for l in LINES if re.match('(div|num)-ar-', l['id'])}   # «14» for «أربعة عشر»: Whisper writes numbers as digits
 def same(a, b):
     """the same words; a digit counts as its number word, and where Whisper puts a space does not matter"""
     a = re.sub(r'\d{2,}', lambda m: BIG.get(m.group(0), m.group(0)), a.replace('÷', ' قسمة ').replace('=', ' يساوي ')) if BIG else a
@@ -73,8 +75,8 @@ def make(d, voice, rnd, only):
     rows = []
     for l in LINES:
         if only and l['id'] not in only: continue
-        forms = TRY.get(l['id'], []) if rnd > 3 else []; forms = forms or [SAY[l['id']]]; n = len(''.join(words(l['text'])))
-        for k in range(6 if rnd < 4 else 12):
+        base = SAY[l['id']]; forms = TRY.get(l['id'], [base] + ([base.replace('ةٍ', 'تِنْ').replace('ةُ', 'تُ'), base.replace('ةٍ', 'تِنْ')] if 30 < rnd < 40 else [base.replace('ةٌ', 'تُنْ'), base.replace('ةٌ', 'تُنْ').replace('ةٍ', 'تِنْ'), base.replace('ةٌ', 'تُن')] if rnd > 40 else [])) if rnd > 3 else [base]; n = len(''.join(words(l['text'])))
+        for k in range(int(os.environ.get('TAKES', 6 if rnd < 4 else 12))):
             text = forms[k % len(forms)]; text += '' if text[-1] in '؟!.:' else '.'
             temp = (.3, .5, .7)[(k + k // 6) % 3]; seed = 91000 + 1000 * rnd + k
             raw = np.asarray(tts.synth(text, voice='tala', seed=seed, temperature=temp), dtype=np.float32); f = '%s__r%d_%d.mp3' % (l['id'], rnd, k); p = os.path.join(d, f); encode(trim(raw), p)
@@ -102,13 +104,15 @@ def pick(d, dst):
         if parts[r['id']] > 1: r['clean'] = bool(not r['clipped'] and not r['burst'] and r['end_db'] < -28 and 6.5 <= r['pace'] <= 13 and r['gap'] <= .7 and r['jumps'] <= 3 * parts[r['id']] and abs(r['pitch'] - 1) <= .25 and r['timbre'] <= 1.1)
     for l in LINES:
         t = lambda r: min([x[1] for x in TAA.get(r['file'], [])] or [-99 if re.search('ة[\u064b-\u0650]', l['text']) else 0])
-        c = [dict(r, t=t(r), heard=H.get(r['file'], ''), match=same(H.get(r['file'], ''), l['text'])) for r in T if r['id'] == l['id']]
+        vow = lambda r: min([x[2] for x in TAA.get(r['file'], []) if len(x) > 2] or [0])   # the vowel after the t: below 0 «ta» fits better than «tun / tin»; the wrong old «ثلاثَتَ» clips have -6.6 or less
+        weak = lambda r: any(len(x) > 2 and x[0].endswith('ةٌ') and x[2] < 0 for x in TAA.get(r['file'], []))
+        c = [dict(r, weak=weak(r), t=t(r), vowel=vow(r), heard=H.get(r['file'], ''), match=same(H.get(r['file'], ''), l['text'])) for r in T if r['id'] == l['id']]
         if not c: continue
-        good = lambda r: r['match'] and r['clean'] and r['t'] >= 0
-        cost = lambda r: (not good(r), r['t'] < 0, not r['match'], max(0, 5 - r['t']) * .4 + 3 * (KASRA.keys() & set(words(r['heard'])) != set()) + abs(r['pace'] - 9.5) * .3 + abs(r['pitch'] - 1) * 6 + r['timbre'] + r['jumps'] * .4 + max(0, r['gap'] - .15) * 3)
-        b = min(c, key=cost); ok = good(b); rep.append(dict(id=l['id'], text=l['text'], heard=b['heard'], ok=ok, seconds=b['seconds'], **({'taa': [dict(word=w, score=v) for w, v in TAA[b['file']]]} if b['file'] in TAA else {})))
-        if ok: shutil.copyfile(os.path.join(d, b['file']), os.path.join(VOICE, l['id'] + '.mp3'))
-        print(l['id'], 'OK ' if ok else 'BAD', '%d/%d match, %d all' % (sum(r['match'] for r in c), len(c), sum(good(r) for r in c)), b['file'], b['heard'], {k: b[k] for k in ('t', 'seconds', 'pace', 'gap', 'pitch', 'timbre', 'rms', 'jumps', 'end_db')}, '' if b['clean'] else 'NOT CLEAN')
+        good = lambda r: r['match'] and r['clean'] and r['t'] >= 0 and r['vowel'] >= -3 and not r['weak']
+        cost = lambda r: (not good(r), r['t'] < 0, not r['match'], max(0, 5 - r['t']) * .4 + max(0, 1 - r['vowel']) * .5 + 3 * (KASRA.keys() & set(words(r['heard'])) != set()) + abs(r['pace'] - 9.5) * .3 + abs(r['pitch'] - 1) * 6 + r['timbre'] + r['jumps'] * .4 + max(0, r['gap'] - .15) * 3)
+        b = min(c, key=cost); ok = good(b); rep.append(dict(id=l['id'], text=l['text'], heard=b['heard'], ok=ok, seconds=b['seconds'], **({'taa': [dict(word=w, score=v) for w, v, *_ in TAA[b['file']]]} if b['file'] in TAA else {})))
+        if ok: shutil.copyfile(os.path.join(d, b['file']), os.path.join(os.environ.get('PICK_DIR', VOICE), l['id'] + '.mp3'))
+        print(l['id'], 'OK ' if ok else 'BAD', '%d/%d match, %d all' % (sum(r['match'] for r in c), len(c), sum(good(r) for r in c)), b['file'], b['heard'], {k: b[k] for k in ('t', 'vowel', 'seconds', 'pace', 'gap', 'pitch', 'timbre', 'rms', 'jumps', 'end_db')}, '' if b['clean'] else 'NOT CLEAN')
     json.dump(rep, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(sum(r['ok'] for r in rep), 'of', len(rep), 'ok')
 if __name__ == '__main__':
     a = sys.argv

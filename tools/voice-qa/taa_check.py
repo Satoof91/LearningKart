@@ -1,8 +1,9 @@
 """Is the t of every vowelled taa marbuta really said («عَرَبَةٌ» = arabatun, not arabah)? Whisper cannot tell: it writes ة for both.
 A phoneme recogniser (facebook/wav2vec2-xlsr-53-espeak-cv-ft, folder in CTC_DIR) scores the clip against the whole sentence twice, with the t and with
 h / nothing at that spot. score = log-likelihood(t) - log-likelihood(h); above 0 the t reading fits better.
+The third number does the same for the vowel after the t: «ثَلَاثَةٌ» = ...tun against «ثَلَاثَتَ» = ...ta (0 for a fatha).
   VOICE_LINES=... python tools/voice-qa/taa_check.py out.json k/n clip.mp3 ...   (the file name starts with the line id, optionally __take)"""
-import os, sys, re, json
+import os, sys, re, json, glob
 import numpy as np, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mathgames_ar as m
@@ -47,15 +48,19 @@ class Checker:
     def score(s, L, seqs):
         ids = [[s.V[p] for p in q if p in s.V] for q in seqs]; n = torch.tensor([len(q) for q in ids]); T = L.shape[0]
         return -torch.nn.functional.ctc_loss(L[:, None].expand(-1, len(ids), -1), torch.tensor(sum(ids, [])), torch.full((len(ids),), T), n, blank=0, reduction='none')
+    def vowel(s, L, seq, i, v):
+        if v[0] == 'a': return 0
+        say = lambda x: [a + ['t', x] + n for a in (['a'], []) for n in ([], ['n'])]; o = 'uo' if v[0] == 'u' else 'ie'
+        a = s.score(L, [seq({i: q}) for q in say(o[0]) + say(o[1]) + say('a') + say('ɛ' if v[0] == 'u' else 'ʌ')]); return round(float(a[:8].max() - a[8:].max()), 1)
     def check(s, f, text):
         L = s.lp(f); P = phones(text); at = [i for i, p in enumerate(P) if isinstance(p, tuple)]; best = {i: ['a', 't'] + P[i][1] for i in at}; res = {}
         def seq(over): return sum([(over.get(i) if i in over else best[i]) if isinstance(p, tuple) else [p] for i, p in enumerate(P)], [])
         for _ in range(2):
             for i in at:
-                T, H = forms(P[i][1]); a = s.score(L, [seq({i: q}) for q in T + H]); k = int(a.argmax()); best[i] = (T + H)[k]; res[i] = [P[i][0], round(float(a[:len(T)].max() - a[len(T):].max()), 1)]
+                T, H = forms(P[i][1]); a = s.score(L, [seq({i: q}) for q in T + H]); k = int(a.argmax()); best[i] = (T + H)[k]; res[i] = [P[i][0], round(float(a[:len(T)].max() - a[len(T):].max()), 1), s.vowel(L, seq, i, P[i][1])]
         return [res[i] for i in at]
 if __name__ == '__main__':
-    out, part, files = sys.argv[1], sys.argv[2], sys.argv[3:]; k, n = map(int, part.split('/')); torch.set_num_threads(max(1, 8 // n)); c = Checker(); text = {l['id']: l['text'] for l in m.LINES}
+    out, part, files = sys.argv[1], sys.argv[2], [f for p in sys.argv[3:] for f in sorted(glob.glob(p))]; k, n = map(int, part.split('/')); torch.set_num_threads(max(1, 8 // n)); c = Checker(); text = {l['id']: l['text'] for l in m.LINES}
     r = {}
     for f in files[k::n]:
         b = os.path.basename(f); i = b[:-4].split('__')[0]; r[b] = c.check(f, text[i]); json.dump(r, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
