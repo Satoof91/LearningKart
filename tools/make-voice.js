@@ -10,10 +10,11 @@ import path from 'path';
 import { voiceLines } from '../src/data.js';
 import { vowelVoiceLines } from '../src/vowels.js';
 import { mulVoiceLines } from '../src/mult.js';
+import { mathGameVoiceLines } from '../src/mathvoice.js';
 
 const dir = path.resolve('assets/voice');
 fs.mkdirSync(dir, { recursive: true });
-const lines = [...voiceLines(), ...vowelVoiceLines(), ...mulVoiceLines()];
+const lines = [...voiceLines(), ...vowelVoiceLines(), ...mulVoiceLines(), ...mathGameVoiceLines()];
 fs.writeFileSync(path.join(dir, 'lines.json'), JSON.stringify(lines, null, 2));
 const csv = '﻿id,text,note\n' + lines.map(l => [l.id, l.text, l.note].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
 fs.writeFileSync(path.join(dir, 'lines.csv'), csv);

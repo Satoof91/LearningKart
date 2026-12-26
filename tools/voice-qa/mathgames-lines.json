@@ -1,0 +1,508 @@
+[
+ {
+  "id": "ntrain-ar-which1",
+  "text": "أَيُّ قِطَارٍ فِيهِ عَرَبَةٌ وَاحِدَة؟",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is1",
+  "text": "هَذِهِ عَرَبَةٌ وَاحِدَة",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build1",
+  "text": "اِبْنِ قِطَاراً مِنْ عَرَبَةٍ وَاحِدَة",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-which2",
+  "text": "أَيُّ قِطَارٍ فِيهِ عَرَبَتَان؟",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is2",
+  "text": "هَاتَانِ عَرَبَتَان",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build2",
+  "text": "اِبْنِ قِطَاراً مِنْ عَرَبَتَيْن",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-which3",
+  "text": "أَيُّ قِطَارٍ فِيهِ ثَلَاثُ عَرَبَات؟",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is3",
+  "text": "هَذِهِ ثَلَاثُ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build3",
+  "text": "اِبْنِ قِطَاراً مِنْ ثَلَاثِ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-which4",
+  "text": "أَيُّ قِطَارٍ فِيهِ أَرْبَعُ عَرَبَات؟",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is4",
+  "text": "هَذِهِ أَرْبَعُ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build4",
+  "text": "اِبْنِ قِطَاراً مِنْ أَرْبَعِ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-which5",
+  "text": "أَيُّ قِطَارٍ فِيهِ خَمْسُ عَرَبَات؟",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is5",
+  "text": "هَذِهِ خَمْسُ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build5",
+  "text": "اِبْنِ قِطَاراً مِنْ خَمْسِ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-which6",
+  "text": "أَيُّ قِطَارٍ فِيهِ سِتُّ عَرَبَات؟",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is6",
+  "text": "هَذِهِ سِتُّ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build6",
+  "text": "اِبْنِ قِطَاراً مِنْ سِتِّ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is7",
+  "text": "هَذِهِ سَبْعُ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build7",
+  "text": "اِبْنِ قِطَاراً مِنْ سَبْعِ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is8",
+  "text": "هَذِهِ ثَمَانِي عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build8",
+  "text": "اِبْنِ قِطَاراً مِنْ ثَمَانِي عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is9",
+  "text": "هَذِهِ تِسْعُ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build9",
+  "text": "اِبْنِ قِطَاراً مِنْ تِسْعِ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-is10",
+  "text": "هَذِهِ عَشْرُ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-build10",
+  "text": "اِبْنِ قِطَاراً مِنْ عَشْرِ عَرَبَات",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-look",
+  "text": "اُنْظُرْ جَيِّداً!",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-same",
+  "text": "أَيُّ قِطَارٍ مَرَّ مِنْ هُنَا؟",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-tap",
+  "text": "اِضْغَطْ عَلَى الْعَرَبَاتِ لِتَرْكِيبِهَا",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-go",
+  "text": "اِضْغَطْ عَلَى السَّيَّارَةِ لِتَنْطَلِق",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-count",
+  "text": "هَيَّا نَعُدُّ مَعاً",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-few",
+  "text": "الْعَرَبَاتُ لَا تَكْفِي!",
+  "note": "number train"
+ },
+ {
+  "id": "ntrain-ar-many",
+  "text": "الْعَرَبَاتُ أَكْثَرُ مِنَ اللَّازِم!",
+  "note": "number train"
+ },
+ {
+  "id": "bridge-ar-fit",
+  "text": "كَمْ لَوْحاً يَنْقُصُ الْجِسْر؟",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-add",
+  "text": "كَمْ لَوْحاً لِلْجِسْرَيْنِ مَعاً؟",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-sub",
+  "text": "كَمْ لَوْحاً بَقِيَ لِنُكْمِلَ الْجِسْر؟",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-miss",
+  "text": "كَمْ لَوْحاً يَنْقُص؟",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-mul",
+  "text": "كَمْ لَوْحاً لِكُلِّ الْجُسُور؟",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-fact",
+  "text": "كَمْ لَوْحاً فِي كُلِّ جِسْر؟",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-div",
+  "text": "وَزِّعِ الْأَلْوَاحَ بِالتَّسَاوِي. كَمْ لَوْحاً لِكُلِّ جِسْر؟",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-few1",
+  "text": "يَنْقُصُ لَوْحٌ وَاحِد!",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-few2",
+  "text": "يَنْقُصُ لَوْحَان!",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-few",
+  "text": "الْأَلْوَاحُ لَا تَكْفِي!",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-many1",
+  "text": "لَوْحٌ وَاحِدٌ زَائِد!",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-many2",
+  "text": "لَوْحَانِ زَائِدَان!",
+  "note": "build the bridge"
+ },
+ {
+  "id": "bridge-ar-many",
+  "text": "الْأَلْوَاحُ أَكْثَرُ مِنَ اللَّازِم!",
+  "note": "build the bridge"
+ },
+ {
+  "id": "ntrain-en-which1",
+  "text": "Which train has one wagon?",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is1",
+  "text": "This is one wagon.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build1",
+  "text": "Build a train with one wagon.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-which2",
+  "text": "Which train has two wagons?",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is2",
+  "text": "These are two wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build2",
+  "text": "Build a train with two wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-which3",
+  "text": "Which train has three wagons?",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is3",
+  "text": "These are three wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build3",
+  "text": "Build a train with three wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-which4",
+  "text": "Which train has four wagons?",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is4",
+  "text": "These are four wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build4",
+  "text": "Build a train with four wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-which5",
+  "text": "Which train has five wagons?",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is5",
+  "text": "These are five wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build5",
+  "text": "Build a train with five wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-which6",
+  "text": "Which train has six wagons?",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is6",
+  "text": "These are six wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build6",
+  "text": "Build a train with six wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is7",
+  "text": "These are seven wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build7",
+  "text": "Build a train with seven wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is8",
+  "text": "These are eight wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build8",
+  "text": "Build a train with eight wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is9",
+  "text": "These are nine wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build9",
+  "text": "Build a train with nine wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-is10",
+  "text": "These are ten wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-build10",
+  "text": "Build a train with ten wagons.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-look",
+  "text": "Look carefully!",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-same",
+  "text": "Which train passed by?",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-tap",
+  "text": "Tap the wagons to hook them on.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-go",
+  "text": "Tap the kart to go!",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-count",
+  "text": "Let's count together.",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-few",
+  "text": "Not enough wagons!",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-many",
+  "text": "Too many wagons!",
+  "note": "number train",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-fit",
+  "text": "How many planks are missing?",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-add",
+  "text": "How many planks for both gaps?",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-sub",
+  "text": "How many planks are still missing?",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-miss",
+  "text": "How many more planks do we need?",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-mul",
+  "text": "How many planks for all the gaps?",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-fact",
+  "text": "How many planks in each gap?",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-div",
+  "text": "Share the planks fairly. How many for each gap?",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-few1",
+  "text": "One plank is missing!",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-few2",
+  "text": "Two planks are missing!",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-few",
+  "text": "Not enough planks!",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-many1",
+  "text": "One plank too many!",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-many2",
+  "text": "Two planks too many!",
+  "note": "build the bridge",
+  "lang": "en"
+ },
+ {
+  "id": "bridge-en-many",
+  "text": "Too many planks!",
+  "note": "build the bridge",
+  "lang": "en"
+ }
+]
