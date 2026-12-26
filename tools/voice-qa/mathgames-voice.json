@@ -1,0 +1,830 @@
+[
+ {
+  "id": "ntrain-ar-which1",
+  "lang": "ar",
+  "text": "أَيُّ قِطَارٍ فِيهِ عَرَبَةٌ وَاحِدَة؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is1",
+  "lang": "ar",
+  "text": "هَذِهِ عَرَبَةٌ وَاحِدَة",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build1",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ عَرَبَةٍ وَاحِدَة",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-which2",
+  "lang": "ar",
+  "text": "أَيُّ قِطَارٍ فِيهِ عَرَبَتَان؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is2",
+  "lang": "ar",
+  "text": "هَاتَانِ عَرَبَتَان",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build2",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ عَرَبَتَيْن",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-which3",
+  "lang": "ar",
+  "text": "أَيُّ قِطَارٍ فِيهِ ثَلَاثُ عَرَبَات؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is3",
+  "lang": "ar",
+  "text": "هَذِهِ ثَلَاثُ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build3",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ ثَلَاثِ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-which4",
+  "lang": "ar",
+  "text": "أَيُّ قِطَارٍ فِيهِ أَرْبَعُ عَرَبَات؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is4",
+  "lang": "ar",
+  "text": "هَذِهِ أَرْبَعُ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build4",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ أَرْبَعِ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-which5",
+  "lang": "ar",
+  "text": "أَيُّ قِطَارٍ فِيهِ خَمْسُ عَرَبَات؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is5",
+  "lang": "ar",
+  "text": "هَذِهِ خَمْسُ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build5",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ خَمْسِ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-which6",
+  "lang": "ar",
+  "text": "أَيُّ قِطَارٍ فِيهِ سِتُّ عَرَبَات؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is6",
+  "lang": "ar",
+  "text": "هَذِهِ سِتُّ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build6",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ سِتِّ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is7",
+  "lang": "ar",
+  "text": "هَذِهِ سَبْعُ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build7",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ سَبْعِ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is8",
+  "lang": "ar",
+  "text": "هَذِهِ ثَمَانِي عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build8",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ ثَمَانِي عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is9",
+  "lang": "ar",
+  "text": "هَذِهِ تِسْعُ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build9",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ تِسْعِ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-is10",
+  "lang": "ar",
+  "text": "هَذِهِ عَشْرُ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-build10",
+  "lang": "ar",
+  "text": "اِبْنِ قِطَاراً مِنْ عَشْرِ عَرَبَات",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-look",
+  "lang": "ar",
+  "text": "اُنْظُرْ جَيِّداً!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-same",
+  "lang": "ar",
+  "text": "أَيُّ قِطَارٍ مَرَّ مِنْ هُنَا؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-tap",
+  "lang": "ar",
+  "text": "اِضْغَطْ عَلَى الْعَرَبَاتِ لِتَرْكِيبِهَا",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-go",
+  "lang": "ar",
+  "text": "اِضْغَطْ عَلَى السَّيَّارَةِ لِتَنْطَلِق",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-count",
+  "lang": "ar",
+  "text": "هَيَّا نَعُدُّ مَعاً",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-few",
+  "lang": "ar",
+  "text": "الْعَرَبَاتُ لَا تَكْفِي!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-ar-many",
+  "lang": "ar",
+  "text": "الْعَرَبَاتُ أَكْثَرُ مِنَ اللَّازِم!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-fit",
+  "lang": "ar",
+  "text": "كَمْ لَوْحاً يَنْقُصُ الْجِسْر؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-add",
+  "lang": "ar",
+  "text": "كَمْ لَوْحاً لِلْجِسْرَيْنِ مَعاً؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-sub",
+  "lang": "ar",
+  "text": "كَمْ لَوْحاً بَقِيَ لِنُكْمِلَ الْجِسْر؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-miss",
+  "lang": "ar",
+  "text": "كَمْ لَوْحاً يَنْقُص؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-mul",
+  "lang": "ar",
+  "text": "كَمْ لَوْحاً لِكُلِّ الْجُسُور؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-fact",
+  "lang": "ar",
+  "text": "كَمْ لَوْحاً فِي كُلِّ جِسْر؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-div",
+  "lang": "ar",
+  "text": "وَزِّعِ الْأَلْوَاحَ بِالتَّسَاوِي. كَمْ لَوْحاً لِكُلِّ جِسْر؟",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-few1",
+  "lang": "ar",
+  "text": "يَنْقُصُ لَوْحٌ وَاحِد!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-few2",
+  "lang": "ar",
+  "text": "يَنْقُصُ لَوْحَان!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-few",
+  "lang": "ar",
+  "text": "الْأَلْوَاحُ لَا تَكْفِي!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-many1",
+  "lang": "ar",
+  "text": "لَوْحٌ وَاحِدٌ زَائِد!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-many2",
+  "lang": "ar",
+  "text": "لَوْحَانِ زَائِدَان!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "bridge-ar-many",
+  "lang": "ar",
+  "text": "الْأَلْوَاحُ أَكْثَرُ مِنَ اللَّازِم!",
+  "recorded": false,
+  "heard": null,
+  "ok": false,
+  "seconds": null
+ },
+ {
+  "id": "ntrain-en-which1",
+  "lang": "en",
+  "text": "Which train has one wagon?",
+  "recorded": true,
+  "heard": "Which train has one wagon?",
+  "ok": true,
+  "seconds": 1.51
+ },
+ {
+  "id": "ntrain-en-is1",
+  "lang": "en",
+  "text": "This is one wagon.",
+  "recorded": true,
+  "heard": "This is one wagon.",
+  "ok": true,
+  "seconds": 1.18
+ },
+ {
+  "id": "ntrain-en-build1",
+  "lang": "en",
+  "text": "Build a train with one wagon.",
+  "recorded": true,
+  "heard": "Build a train with one wagon.",
+  "ok": true,
+  "seconds": 1.63
+ },
+ {
+  "id": "ntrain-en-which2",
+  "lang": "en",
+  "text": "Which train has two wagons?",
+  "recorded": true,
+  "heard": "Which train has two wagons?",
+  "ok": true,
+  "seconds": 1.66
+ },
+ {
+  "id": "ntrain-en-is2",
+  "lang": "en",
+  "text": "These are two wagons.",
+  "recorded": true,
+  "heard": "These are two wagons.",
+  "ok": true,
+  "seconds": 1.27
+ },
+ {
+  "id": "ntrain-en-build2",
+  "lang": "en",
+  "text": "Build a train with two wagons.",
+  "recorded": true,
+  "heard": "Build a train with two wagons.",
+  "ok": true,
+  "seconds": 1.7
+ },
+ {
+  "id": "ntrain-en-which3",
+  "lang": "en",
+  "text": "Which train has three wagons?",
+  "recorded": true,
+  "heard": "Which train has three wagons?",
+  "ok": true,
+  "seconds": 1.7
+ },
+ {
+  "id": "ntrain-en-is3",
+  "lang": "en",
+  "text": "These are three wagons.",
+  "recorded": true,
+  "heard": "These are three wagons.",
+  "ok": true,
+  "seconds": 1.37
+ },
+ {
+  "id": "ntrain-en-build3",
+  "lang": "en",
+  "text": "Build a train with three wagons.",
+  "recorded": true,
+  "heard": "Build a train with three wagons.",
+  "ok": true,
+  "seconds": 1.75
+ },
+ {
+  "id": "ntrain-en-which4",
+  "lang": "en",
+  "text": "Which train has four wagons?",
+  "recorded": true,
+  "heard": "Which train has four wagons?",
+  "ok": true,
+  "seconds": 1.75
+ },
+ {
+  "id": "ntrain-en-is4",
+  "lang": "en",
+  "text": "These are four wagons.",
+  "recorded": true,
+  "heard": "These are four wagons.",
+  "ok": true,
+  "seconds": 1.37
+ },
+ {
+  "id": "ntrain-en-build4",
+  "lang": "en",
+  "text": "Build a train with four wagons.",
+  "recorded": true,
+  "heard": "Build a train with four wagons.",
+  "ok": true,
+  "seconds": 1.78
+ },
+ {
+  "id": "ntrain-en-which5",
+  "lang": "en",
+  "text": "Which train has five wagons?",
+  "recorded": true,
+  "heard": "Which train has five wagons?",
+  "ok": true,
+  "seconds": 1.75
+ },
+ {
+  "id": "ntrain-en-is5",
+  "lang": "en",
+  "text": "These are five wagons.",
+  "recorded": true,
+  "heard": "These are five wagons.",
+  "ok": true,
+  "seconds": 1.39
+ },
+ {
+  "id": "ntrain-en-build5",
+  "lang": "en",
+  "text": "Build a train with five wagons.",
+  "recorded": true,
+  "heard": "Build a train with five wagons.",
+  "ok": true,
+  "seconds": 1.8
+ },
+ {
+  "id": "ntrain-en-which6",
+  "lang": "en",
+  "text": "Which train has six wagons?",
+  "recorded": true,
+  "heard": "Which train has six wagons?",
+  "ok": true,
+  "seconds": 1.75
+ },
+ {
+  "id": "ntrain-en-is6",
+  "lang": "en",
+  "text": "These are six wagons.",
+  "recorded": true,
+  "heard": "These are six wagons.",
+  "ok": true,
+  "seconds": 1.42
+ },
+ {
+  "id": "ntrain-en-build6",
+  "lang": "en",
+  "text": "Build a train with six wagons.",
+  "recorded": true,
+  "heard": "Build a train with six wagons.",
+  "ok": true,
+  "seconds": 1.8
+ },
+ {
+  "id": "ntrain-en-is7",
+  "lang": "en",
+  "text": "These are seven wagons.",
+  "recorded": true,
+  "heard": "These are 7 wagons.",
+  "ok": true,
+  "seconds": 1.44
+ },
+ {
+  "id": "ntrain-en-build7",
+  "lang": "en",
+  "text": "Build a train with seven wagons.",
+  "recorded": true,
+  "heard": "Build a train with seven wagons.",
+  "ok": true,
+  "seconds": 1.8
+ },
+ {
+  "id": "ntrain-en-is8",
+  "lang": "en",
+  "text": "These are eight wagons.",
+  "recorded": true,
+  "heard": "These are eight wagons.",
+  "ok": true,
+  "seconds": 1.32
+ },
+ {
+  "id": "ntrain-en-build8",
+  "lang": "en",
+  "text": "Build a train with eight wagons.",
+  "recorded": true,
+  "heard": "Build a train with eight wagons.",
+  "ok": true,
+  "seconds": 1.73
+ },
+ {
+  "id": "ntrain-en-is9",
+  "lang": "en",
+  "text": "These are nine wagons.",
+  "recorded": true,
+  "heard": "These are 9 wagons.",
+  "ok": true,
+  "seconds": 1.37
+ },
+ {
+  "id": "ntrain-en-build9",
+  "lang": "en",
+  "text": "Build a train with nine wagons.",
+  "recorded": true,
+  "heard": "Build a train with nine wagons.",
+  "ok": true,
+  "seconds": 1.8
+ },
+ {
+  "id": "ntrain-en-is10",
+  "lang": "en",
+  "text": "These are ten wagons.",
+  "recorded": true,
+  "heard": "These are 10 wagons.",
+  "ok": true,
+  "seconds": 1.37
+ },
+ {
+  "id": "ntrain-en-build10",
+  "lang": "en",
+  "text": "Build a train with ten wagons.",
+  "recorded": true,
+  "heard": "Build a train with 10 wagons.",
+  "ok": true,
+  "seconds": 1.75
+ },
+ {
+  "id": "ntrain-en-look",
+  "lang": "en",
+  "text": "Look carefully!",
+  "recorded": true,
+  "heard": "Look carefully.",
+  "ok": true,
+  "seconds": 1.01
+ },
+ {
+  "id": "ntrain-en-same",
+  "lang": "en",
+  "text": "Which train passed by?",
+  "recorded": true,
+  "heard": "Which train passed by?",
+  "ok": true,
+  "seconds": 1.37
+ },
+ {
+  "id": "ntrain-en-tap",
+  "lang": "en",
+  "text": "Tap the wagons to hook them on.",
+  "recorded": true,
+  "heard": "Tap the wagons to hook them on.",
+  "ok": true,
+  "seconds": 1.78
+ },
+ {
+  "id": "ntrain-en-go",
+  "lang": "en",
+  "text": "Tap the kart to go!",
+  "recorded": true,
+  "heard": "Tap the cart to go.",
+  "ok": true,
+  "seconds": 1.2
+ },
+ {
+  "id": "ntrain-en-count",
+  "lang": "en",
+  "text": "Let's count together.",
+  "recorded": true,
+  "heard": "Let's count together.",
+  "ok": true,
+  "seconds": 1.2
+ },
+ {
+  "id": "ntrain-en-few",
+  "lang": "en",
+  "text": "Not enough wagons!",
+  "recorded": true,
+  "heard": "Not enough wagons.",
+  "ok": true,
+  "seconds": 1.3
+ },
+ {
+  "id": "ntrain-en-many",
+  "lang": "en",
+  "text": "Too many wagons!",
+  "recorded": true,
+  "heard": "Too many wagons.",
+  "ok": true,
+  "seconds": 1.2
+ },
+ {
+  "id": "bridge-en-fit",
+  "lang": "en",
+  "text": "How many planks are missing?",
+  "recorded": true,
+  "heard": "How many planks are missing?",
+  "ok": true,
+  "seconds": 1.44
+ },
+ {
+  "id": "bridge-en-add",
+  "lang": "en",
+  "text": "How many planks for both gaps?",
+  "recorded": true,
+  "heard": "How many planks for both gaps?",
+  "ok": true,
+  "seconds": 1.7
+ },
+ {
+  "id": "bridge-en-sub",
+  "lang": "en",
+  "text": "How many planks are still missing?",
+  "recorded": true,
+  "heard": "How many planks are still missing?",
+  "ok": true,
+  "seconds": 1.7
+ },
+ {
+  "id": "bridge-en-miss",
+  "lang": "en",
+  "text": "How many more planks do we need?",
+  "recorded": true,
+  "heard": "How many more planks do we need?",
+  "ok": true,
+  "seconds": 1.68
+ },
+ {
+  "id": "bridge-en-mul",
+  "lang": "en",
+  "text": "How many planks for all the gaps?",
+  "recorded": true,
+  "heard": "How many planks for all the gaps?",
+  "ok": true,
+  "seconds": 1.75
+ },
+ {
+  "id": "bridge-en-fact",
+  "lang": "en",
+  "text": "How many planks in each gap?",
+  "recorded": true,
+  "heard": "How many planks in each gap?",
+  "ok": true,
+  "seconds": 1.54
+ },
+ {
+  "id": "bridge-en-div",
+  "lang": "en",
+  "text": "Share the planks fairly. How many for each gap?",
+  "recorded": true,
+  "heard": "Share the planks fairly. How many for each gap?",
+  "ok": true,
+  "seconds": 3.53
+ },
+ {
+  "id": "bridge-en-few1",
+  "lang": "en",
+  "text": "One plank is missing!",
+  "recorded": true,
+  "heard": "One plank is missing.",
+  "ok": true,
+  "seconds": 1.3
+ },
+ {
+  "id": "bridge-en-few2",
+  "lang": "en",
+  "text": "Two planks are missing!",
+  "recorded": true,
+  "heard": "Two planks are missing.",
+  "ok": true,
+  "seconds": 1.27
+ },
+ {
+  "id": "bridge-en-few",
+  "lang": "en",
+  "text": "Not enough planks!",
+  "recorded": true,
+  "heard": "Not enough planks.",
+  "ok": true,
+  "seconds": 1.2
+ },
+ {
+  "id": "bridge-en-many1",
+  "lang": "en",
+  "text": "One plank too many!",
+  "recorded": true,
+  "heard": "One plank too many.",
+  "ok": true,
+  "seconds": 1.27
+ },
+ {
+  "id": "bridge-en-many2",
+  "lang": "en",
+  "text": "Two planks too many!",
+  "recorded": true,
+  "heard": "Two planks too many.",
+  "ok": true,
+  "seconds": 1.25
+ },
+ {
+  "id": "bridge-en-many",
+  "lang": "en",
+  "text": "Too many planks!",
+  "recorded": true,
+  "heard": "Too many planks.",
+  "ok": true,
+  "seconds": 1.15
+ }
+]
