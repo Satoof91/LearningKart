@@ -15,7 +15,7 @@ import { canvasTexture, FONT } from './text.js';
 import { calmOn } from './parade.js';
 import { bridgeLevel } from './bridgedata.js';
 import { mathQuestion, MATH_WORDS } from './data.js';
-import { mulQuestion, MUL_WORDS, numSay } from './mult.js';
+import { mulQuestion, divQuestion, MUL_WORDS, numSay } from './mult.js';
 import { BRIDGE_SAY } from './mathvoice.js';
 
 export const $ = id => document.getElementById(id), TAU = Math.PI * 2;
@@ -153,9 +153,9 @@ export class Bridge {
   // the question: the sum where it has a recording, and always what is asked for («how many planks for both gaps?»)
   async ask(run) {
     const R = this.R, { Voice } = this.g, lang = this.g.TR().lang, W = MATH_WORDS.en, list = [];
-    const line = R.kind === 'add' || R.kind === 'sub' ? mathQuestion(R.kind, R.a, R.b) : R.kind === 'mul' ? mulQuestion(R.a, R.b) : '';
+    const line = R.kind === 'add' || R.kind === 'sub' ? mathQuestion(R.kind, R.a, R.b) : R.kind === 'mul' ? mulQuestion(R.a, R.b) : R.kind === 'div' ? divQuestion(R.t, R.a) : '';
     if (lang === 'ar') { if (line && Voice.hasClip(line)) list.push(line); }
-    else list.push(...({ add: [this.say(R.a), W.plus, this.say(R.b), W.equals], sub: [this.say(R.a), W.minus, this.say(R.b), W.equals], mul: [this.say(R.a), MUL_WORDS.en.times, this.say(R.b), W.equals] }[R.kind] || []).filter(t => Voice.hasClip(t)));
+    else list.push(...({ add: [this.say(R.a), W.plus, this.say(R.b), W.equals], sub: [this.say(R.a), W.minus, this.say(R.b), W.equals], mul: [this.say(R.a), MUL_WORDS.en.times, this.say(R.b), W.equals], div: [this.say(R.t), 'divided by', this.say(R.a), W.equals] }[R.kind] || []).filter(t => Voice.hasClip(t)));
     const what = BRIDGE_SAY[lang][R.kind]; if (Voice.hasClip(what)) list.push(what);
     if (list.length && this.live(run) && !this.busy) await Voice.say(list, { gap: 120 });
   }

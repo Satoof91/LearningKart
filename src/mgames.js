@@ -13,7 +13,7 @@
 //   - a wrong answer is explained at once (src/why.js): what it means, shown on the picture
 //   - division (src/divide.js) is played on the same board: sharing, filling bags, planting rows
 // a × b always reads «a groups of b»: a baskets of b apples, a jumps of b, a rows of b.
-import { mulLevel, mulPractice, mulTricky, mulTrick, MUL_LINES, MUL_WORDS, ROAD_JUMPS, mulQuestion, numSay } from './mult.js';
+import { mulLevel, mulPractice, mulTricky, mulTrick, MUL_LINES, MUL_WORDS, ROAD_JUMPS, mulQuestion, divQuestion, numSay } from './mult.js';
 import { MATH_WORDS } from './data.js';
 import { divLevel } from './divide.js';
 import { WHY, whyMul, whyMiss, whyDiv, plain } from './why.js';
@@ -271,7 +271,12 @@ const askKey = () => ({ share: 'askShare', bags: 'askBags', rows: 'askRows' })[G
 // the sum, each part lighting up, then what is asked for («how many apples does each friend get?»)
 async function sayDiv(r, run, ans) {
   const en = lang() === 'en', parts = [['mgA', say(r.total)], ['mgX', en ? 'divided by' : ''], ['mgB', say(r.g)], ['mgE', en ? MATH_WORDS.en.equals : '']];
-  if (en || ans != null) for (const [id, t] of parts) { const el = $(id); if (!live(run) || !el) return; el.classList.add('say'); await Promise.all([t && Voice.hasClip(t) ? Voice.say(t) : null, X.sleep(t ? 380 : 260)]); el.classList.remove('say'); }
+  const whole = en ? '' : divQuestion(r.total, r.g);
+  if (whole && Voice.hasClip(whole)) {                                  // Arabic: one natural sentence «سِتَّة، قِسْمَة، اثْنَان، يُسَاوِي؟»
+    const said = Voice.say(whole);
+    for (const [id] of parts) { const el = $(id); if (!live(run) || !el) return; el.classList.add('say'); await X.sleep(el.classList.contains('op') ? 520 : 680); el.classList.remove('say'); }
+    await said;
+  } else if (en || ans != null) for (const [id, t] of parts) { const el = $(id); if (!live(run) || !el) return; el.classList.add('say'); await Promise.all([t && Voice.hasClip(t) ? Voice.say(t) : null, X.sleep(t ? 380 : 260)]); el.classList.remove('say'); }
   if (ans != null) { if (live(run)) await Voice.say(say(ans)); return; }
   const line = WHY[lang()][askKey()]; if (live(run) && !r.hands && Voice.hasClip(line)) await Voice.say(line);
 }
