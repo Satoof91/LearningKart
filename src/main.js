@@ -7,6 +7,8 @@ import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
 import { MUL_LEVELS } from './mult.js';
 import { Bridge } from './bridge.js';
 import { BRIDGE_LEVELS, bridgeSign } from './bridgedata.js';
+import { NumberTrain } from './ntrain.js';
+import { TRAIN_LEVELS, trainStep } from './ntraindata.js';
 import { initMulGames, startMul, mulState, mulAnswer } from './mgames.js';
 import { initVowelGames, startVowel, vowelState, vowelAnswer, introState } from './vgames.js';
 import { paintBg, PLACE_OF } from './boardbg.js';
@@ -343,6 +345,7 @@ function startLevel(kind, index, lang) {
   if (kind === 'add' || kind === 'sub') return startAdd(kind, index);
   if (kind === 'mul') return startMul(index);
   if (kind === 'bridge') return startBridge(index);
+  if (kind === 'ntrain') return startTrain(index);
   if (isVowel(kind)) { TR = TRACKS[VOWEL_LANG[kind]]; S.lang = TR.lang; return startVowel(kind, index); }
   S.kind = kind; S.index = index; S.paused = false;
   const C = cur();
@@ -980,10 +983,10 @@ canvas.addEventListener('pointerdown', e => {
 let screenAt = -1e9;
 document.addEventListener('click', e => { if (e.isTrusted && performance.now() - screenAt < 420) { e.stopPropagation(); e.preventDefault(); } }, true);
 function showScreen(name) {
-  screenAt = performance.now(); if (name !== 'zoo') zoo.close(); if (name !== 'br') bridge.close();
+  screenAt = performance.now(); if (name !== 'zoo') zoo.close(); if (name !== 'br') bridge.close(); if (name !== 'nt') ntrain.close();
   showPoster(name === 'title');
-  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk', 'zoo', 'br']) $(id).classList.toggle('hidden', id !== name);
-  document.body.classList.toggle('sums', name === 'add' || name === 'mg' || name === 'br'); document.body.classList.toggle('board', ['mail', 'add', 'vg', 'mg', 'rv'].includes(name)); document.querySelectorAll('.bcheer.show').forEach(e => e.classList.remove('show'));   // or the last praise would come again
+  for (const id of ['title', 'hub', 'map', 'hud', 'mail', 'add', 'vg', 'mg', 'rv', 'stk', 'zoo', 'br', 'nt']) $(id).classList.toggle('hidden', id !== name);
+  document.body.classList.toggle('sums', name === 'add' || name === 'mg' || name === 'br' || name === 'nt'); document.body.classList.toggle('board', ['mail', 'add', 'vg', 'mg', 'rv'].includes(name)); document.querySelectorAll('.bcheer.show').forEach(e => e.classList.remove('show'));   // or the last praise would come again
   $('bend').classList.add('hidden'); $('mpick').classList.add('hidden'); guideOff();
   if (name !== 'none') $('garage').classList.add('hidden');
   if (name !== 'hud') { $('intro').classList.add('hidden'); $('celebrate').classList.add('hidden'); }
@@ -1036,28 +1039,28 @@ let mapTab = 'letter', wordPack = 'zoo';
 const tabInfo = t => ({ kind: t.replace(/^en/, ''), lang: t.startsWith('en') ? 'en' : 'ar' });
 // worlds on the hub and the modes (chips) inside each one; a new game mode is one more entry here
 const WORLDS = ['letter', 'word', 'number'];
-const worldOf = kind => (kind === 'review' || kind === 'haraka' || kind === 'mailbox' || kind === 'call' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' || kind === 'bridge' ? 'number' : kind);
+const worldOf = kind => (kind === 'review' || kind === 'haraka' || kind === 'mailbox' || kind === 'call' || VOWEL_KINDS.includes(kind) ? 'letter' : kind === 'add' || kind === 'sub' || kind === 'mul' || kind === 'bridge' || kind === 'ntrain' ? 'number' : kind);
 // the 2D board screens (no 3D drawn behind them): mailbox, math, and the vowel games
 const BOARD_SCREENS = ['mail', 'add', 'vg', 'mg', 'rv'];
 // board modes with a fixed road of numbered levels
 const isVowel = kind => VOWEL_KINDS.includes(kind);
-const isNumbered = kind => isMath(kind) || isVowel(kind) || kind === 'mul' || kind === 'bridge';
+const isNumbered = kind => isMath(kind) || isVowel(kind) || kind === 'mul' || kind === 'bridge' || kind === 'ntrain';
 const isMath = kind => kind === 'add' || kind === 'sub';
 const lastMode = { letter: 'letter', number: 'number' }, lastSound = {};
 // modes added after the first release: a NEW tag (hub card) and a dot (chip) until the child opens them once.
 // Only for children who already played: on a first start everything is new anyway.
-const NEW_MODES = ['bridge', 'call', 'mailbox', 'add', 'sub', 'mul', ...VOWEL_KINDS];
+const NEW_MODES = ['ntrain', 'bridge', 'call', 'mailbox', 'add', 'sub', 'mul', ...VOWEL_KINDS];
 const isNewMode = m => NEW_MODES.includes(m) && !Store.data.seen.includes(m) && Store.learnStars() > 0;
 function worldModes(world, lang) {
   // the vowel games: English short vowels; Arabic madd (the caterpillar and train use the stretched clips, behind MADD_ENABLED)
   if (world === 'letter') return lang === 'en' ? ['letter', 'mailbox', 'call', 'houses', 'swap', 'choir'] : ['letter', ...(HARAKA_ENABLED ? ['haraka'] : []), 'mailbox', 'call', 'shapes', ...(MADD_ENABLED ? ['madd', 'train'] : []), 'baskets'];
-  if (world === 'number') return ['number', 'bridge', 'add', 'sub', ...(MUL_ENABLED ? ['mul'] : [])];
+  if (world === 'number') return ['ntrain', 'number', 'bridge', 'add', 'sub', ...(MUL_ENABLED ? ['mul'] : [])];
   return ['word'];
 }
 // the letters world shows few chips: the sound games (harakat, vowels, madd) sit behind one 🎵 chip
 const soundGroup = lang => worldModes('letter', lang).filter(m => m === 'haraka' || (isVowel(m) && m !== 'shapes'));
 function toMap(tab) {
-  const fromLevel = ['intro', 'drive', 'arrive', 'celebrate', 'br', ...BOARD_SCREENS].includes(S.mode);
+  const fromLevel = ['intro', 'drive', 'arrive', 'celebrate', 'br', 'nt', ...BOARD_SCREENS].includes(S.mode);
   if (!tab && fromLevel && S.lang) { mapTab = (S.lang === 'en' ? 'en' : '') + (S.kind === 'review' ? 'letter' : S.kind); if (S.kind === 'word') wordPack = cur().pack || 'zoo'; }
   clearLevel(); Voice.stop(); Sound.engineHum(0, false);
   if (tab) mapTab = tab;
@@ -1211,7 +1214,7 @@ addEventListener('resize', () => { if (S.mode === 'map') { clearTimeout(kartWas.
 function renderMap(back) {
   $('totstars').textContent = Store.learnStars();
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
-  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'call' ? callLevels(tLang) : tKind === 'mul' ? MUL_LEVELS : tKind === 'bridge' ? BRIDGE_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
+  const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'call' ? callLevels(tLang) : tKind === 'mul' ? MUL_LEVELS : tKind === 'bridge' ? BRIDGE_LEVELS : tKind === 'ntrain' ? TRAIN_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
   $('mprac').classList.toggle('hidden', tKind !== 'mul'); $('mprac').innerHTML = `<span class="mi">${MAPICON.target}</span>${ui().practice}` + (Purchase.isFull() ? '' : ' <b>★</b>');
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
@@ -1289,6 +1292,7 @@ function renderMap(back) {
     // math levels show their number: each level asks different sums, so a sample sum on the circle looked wrong (owner)
     const glyph = isNumbered(tKind) || tKind === 'call' ? track.digits(i + 1) : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
     el.className = 'node ' + (done ? 'done' : unlocked && !paid ? 'current' : 'locked') + (paid ? ' paid' : '');
+    if (tKind === 'ntrain') el.insertAdjacentHTML('beforeend', `<span class="opb">${track.digits(trainStep(i) + 1)}</span>`);
     if (tKind === 'bridge') el.insertAdjacentHTML('beforeend', `<span class="opb">${bridgeSign(i)}</span>`);
     if (tKind === 'word' || tKind === 'haraka') el.classList.add('wordnode');
     el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
@@ -1493,6 +1497,7 @@ function boardNext() {
   if (S.kind === 'review') return -1;
   if (isMath(S.kind)) return S.index + 1 < mathLevels(S.kind).length ? S.index + 1 : -1;
   if (isVowel(S.kind)) return S.index + 1 < VOWEL_LEVELS ? S.index + 1 : -1;
+  if (S.kind === 'ntrain') return S.index + 1 < TRAIN_LEVELS.length ? S.index + 1 : -1;
   if (S.kind === 'bridge') return S.index + 1 < BRIDGE_LEVELS.length ? S.index + 1 : -1;
   if (S.kind === 'mul') return S.index + 1 < MUL_LEVELS.length ? S.index + 1 : -1;
   for (let i = S.index + 1; i < TR.letters.length; i++) if (mailPlayable(TR.lang, i)) return i;
@@ -1920,6 +1925,17 @@ function startBridge(index) {
   S.kind = 'bridge'; S.index = index; S.paused = false; S.mode = 'br'; S.modeT = 0; S.pilot = Store.data.look.pilot; showScreen('br');
   Sound.startMusic(); bridge.open(index);
 }
+// ---------- the number train (src/ntrain.js): what a number means, before any sum ----------
+const ntrain = new NumberTrain({
+  renderer, S, TR: () => TR, ui, Sound, Voice, haptic, boardEnd, boardCheer, toMap, seen: k => Store.data.seen.includes(k), ear: EAR,
+  makeKart: () => dressKart(Store.data.look), dropKart: k => disposeOwned(k.root),
+  guide: { handTo, setHelp, start: guideStart, done: guideDone, off: guideOff }
+});
+function startTrain(index) {
+  clearLevel(); Sound.engineHum(0, false); populateZoo(-1, true);
+  S.kind = 'ntrain'; S.index = index; S.paused = false; S.mode = 'nt'; S.modeT = 0; S.pilot = Store.data.look.pilot; showScreen('nt');
+  Sound.startMusic(); ntrain.open(index);
+}
 function openZoo() {
   if (sleepCheck()) return;
   Voice.stop(); S.mode = 'zoo'; S.modeT = 0; showScreen('zoo'); zoo.open(); Sound.startMusic();
@@ -2075,7 +2091,7 @@ function onBack() {
   if (!$('settings').classList.contains('hidden')) { $('settings').classList.add('hidden'); if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); return; }
   if (['drive', 'intro', 'arrive'].includes(S.mode)) { if (!S.paused) setPaused(true); return; }
   if (!$('paywall').classList.contains('hidden')) { closePaywall(); return; }
-  if (S.mode === 'celebrate' || S.mode === 'br' || BOARD_SCREENS.includes(S.mode)) { toMap(); return; }
+  if (S.mode === 'celebrate' || S.mode === 'br' || S.mode === 'nt' || BOARD_SCREENS.includes(S.mode)) { toMap(); return; }
   if (S.mode === 'garage') { closeGarage(); return; }
   if (S.mode === 'zoo') { openStickers(); return; }
   if (S.mode === 'map' || S.mode === 'stickers') { toHub(); return; }
@@ -2297,6 +2313,7 @@ function frame(now) {
   playTick(Math.min(rawDt, 0.5));
   if (S.mode === 'zoo') { S.t += dt; zoo.frame(dt); return; }
   if (S.mode === 'br') { S.t += dt; bridge.frame(dt); return; }
+  if (S.mode === 'nt') { S.t += dt; ntrain.frame(dt); return; }
   if (['map', 'stickers', 'boot', ...BOARD_SCREENS].includes(S.mode)) return; // plain HTML screens: no 3D work, saves battery
   if (S.paused) { if (!pauseDrawn) { renderer.render(scene, camera); pauseDrawn = true; } return; }
   pauseDrawn = false;
@@ -2412,6 +2429,6 @@ async function boot() {
   requestAnimationFrame(frame);
   setTimeout(() => { S.warm = warmWorlds(renderer, camera, scene); }, 1500);
   // test hook (headless checks)
-  window.__lk = { bridge, worldTheme, bubblesKept, zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { bridge, ntrain, worldTheme, bubblesKept, zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

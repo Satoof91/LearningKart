@@ -4,7 +4,7 @@ import { WORDS, EN_WORDS } from './data.js';
 
 export const THEMES = ['meadow', 'snow', 'sunset'];
 // how many levels in a row share a world: letters change at the review stops, words inside their own pack
-const RUN = { letter: 4, haraka: 4, word: 3, number: 3, call: 2, bridge: 5 };
+const RUN = { letter: 4, haraka: 4, word: 3, number: 3, call: 2, bridge: 5, ntrain: 4 };
 // Fixed by level, so a child learns «the snow level»: the first run is always the meadow, then snow, then sunset, and
 // round again. Everything that is not a race (boards, title, garage, zoo) is the meadow.
 export function worldTheme(kind, index, lang = 'ar') {

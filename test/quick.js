@@ -53,6 +53,24 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
     L.toMap(); out.closed = !B.on; delete B.frame; B.g.renderer.render = R0; L.Voice.enabled = voice; L.Store.data.unlockAll = false; L.Store.data.full = false; L.Store.data.bridge.fill(0); return out;
   });
   check('build the bridge: sums fit the gaps, one mistake gives two stars', br.bad === 0 && br.stars === 2 && br.end && br.closed, JSON.stringify(br));
+  // ---- the number train: the asked train is there once; both kinds of level are won, one mistake gives two stars; nothing stays behind ----
+  const nt = await ev(async () => {
+    const L = window.__lk, N = L.ntrain, bad = [], stars = [], mem = [], D = L.Store.data; D.full = D.unlockAll = true; D.seen.push('guide:ntrain', 'guide:ntbuild'); const voice = L.Voice.enabled; L.Voice.enabled = false;
+    const f = N.frame, go = async n => { for (let i = 0; i < n * 20; i++) { f.call(N, 0.05); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }, R0 = N.g.renderer.render, cheer = N.g.boardCheer; N.frame = () => {}; N.g.renderer.render = () => {}; N.g.boardCheer = async () => {};
+    for (const l of ['ar', 'en']) for (let i = 0; i < 8; i++) { L.startLevel('ntrain', i, l); for (const R of N.lv.rounds) if (N.see ? R.rows.length !== N.lv.rows || new Set(R.rows).size !== R.rows.length || !R.rows.includes(R.n) : R.loose <= R.n) bad.push([l, i, R]); }
+    for (const [i, l] of [[1, 'ar'], [5, 'en']]) {
+      L.startLevel('ntrain', i, l); let first = true;
+      for (let k = 0; k < 500 && !N.done; k++) {
+        await go(0.5); if (N.busy || N.done) continue; const n = N.R.n, want = first ? (N.see ? N.R.rows.find(x => x !== n) : n - 1) : n; first = false;
+        if (N.see) document.querySelector(`#nthits [data-n="${want}"]`).click(); else { while (N.T0.wagons.length < want) { document.querySelector('#nthits .loose').click(); await go(0.6); } document.getElementById('ntgo').click(); }
+      }
+      await go(4); stars.push(L.Store.prog('ntrain', l)[i]);
+    }
+    const end = !document.getElementById('bend').classList.contains('hidden');
+    for (let k = 0; k < 3; k++) { L.startLevel('ntrain', 5, 'ar'); await go(0.5); L.toMap(); mem.push(N.g.renderer.info.memory.geometries); }
+    const out = { bad, stars, end, closed: !N.on, mem }; delete N.frame; N.g.renderer.render = R0; N.g.boardCheer = cheer; L.Voice.enabled = voice; D.unlockAll = D.full = false; D.ntrain.fill(0); D.enNtrain.fill(0); return out;
+  });
+  check('number train: one right train per question, one mistake gives two stars, closes clean', !nt.bad.length && nt.stars.join() === '2,2' && nt.end && nt.closed && nt.mem[1] === nt.mem[2], JSON.stringify(nt));
 
   // ---- music ----
   await p.click('body', { force: true });

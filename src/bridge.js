@@ -16,26 +16,27 @@ import { calmOn } from './parade.js';
 import { bridgeLevel } from './bridgedata.js';
 import { mathQuestion, MATH_WORDS } from './data.js';
 import { mulQuestion, MUL_WORDS, numSay } from './mult.js';
+import { BRIDGE_SAY } from './mathvoice.js';
 
-const $ = id => document.getElementById(id), TAU = Math.PI * 2;
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-const ease = k => k * k * (3 - 2 * k), pop = k => (k >= 1 ? 1 : 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2));
+export const $ = id => document.getElementById(id), TAU = Math.PI * 2;
+export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+export const ease = k => k * k * (3 - 2 * k), pop = k => (k >= 1 ? 1 : 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2));
 const HALF = 2.7, WATER = -4.6, ISLE = 3.4, MAXP = 130;                  // half width of the road, height of the water, width of an island, most planks
-const COLORS = [0xffa62b, 0x4aa8f5, 0xff6b8b, 0x5cc45a, 0xa06cf0, 0xffd23f, 0x35c4b5, 0xf0701a], WOOD = 0xc98b52;
-const FRIENDS = ['lion', 'elephant', 'monkey', 'bear', 'fox', 'sheep', 'cat', 'dog', 'giraffe', 'zebra', 'tiger', 'duck', 'horse', 'camel', 'frog', 'hen'];
-const GROUND = {
+export const COLORS = [0xffa62b, 0x4aa8f5, 0xff6b8b, 0x5cc45a, 0xa06cf0, 0xffd23f, 0x35c4b5, 0xf0701a], WOOD = 0xc98b52;
+export const FRIENDS = ['lion', 'elephant', 'monkey', 'bear', 'fox', 'sheep', 'cat', 'dog', 'giraffe', 'zebra', 'tiger', 'duck', 'horse', 'camel', 'frog', 'hen'];
+export const GROUND = {
   meadow: { top: 0x92da66, lip: 0x74c451, rock: 0xc9986a, dark: 0xa9764c, water: 0x4fbcf2, deep: 0x3aa3e2, foam: 0xe4f8ff, tree: (b, x, z, s, k) => (k % 3 ? PROPS.roundTree(b, x, z, s, k % 2 ? 0x5fc24a : 0x7acb55) : PROPS.pine(b, x, z, s)) },
   snow: { top: 0xf3f8ff, lip: 0xcfe0f5, rock: 0x9fb2d6, dark: 0x7f93bd, water: 0x6fc3ee, deep: 0x4fa5dc, foam: 0xffffff, tree: (b, x, z, s) => PROPS.pine(b, x, z, s, 0x3a9468, true) },
   sunset: { top: 0xf4b56a, lip: 0xe2954f, rock: 0xb86f6a, dark: 0x965257, water: 0x8a7be0, deep: 0x6f5fc8, foam: 0xffe0d0, tree: (b, x, z, s, k) => (k % 2 ? PROPS.palm(b, x, z, s) : PROPS.roundTree(b, x, z, s, k % 3 ? 0xff94bd : 0xf0709f)) }
 };
 let GEO = null;
-const geo = () => GEO || (GEO = { box: new RoundedBoxGeometry(1, 1, 1, 2, 0.1), slab: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.SphereGeometry(1, 14, 10), cyl: new THREE.CylinderGeometry(1, 1.12, 1, 16), knoll: new THREE.SphereGeometry(1, 22, 8, 0, TAU, 0, Math.PI / 2) });
+export const geo = () => GEO || (GEO = { box: new RoundedBoxGeometry(1, 1, 1, 2, 0.1), slab: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.SphereGeometry(1, 14, 10), cyl: new THREE.CylinderGeometry(1, 1.12, 1, 16), knoll: new THREE.SphereGeometry(1, 22, 8, 0, TAU, 0, Math.PI / 2) });
 // where a missing plank belongs: a dashed box
 let MARK = null;
-const markTex = () => MARK || (MARK = canvasTexture(128, 192, (g, w, h) => { g.lineWidth = 11; g.lineCap = 'round'; g.setLineDash([22, 20]); g.fillStyle = 'rgba(255,255,255,.34)'; g.strokeStyle = '#fff'; g.beginPath(); g.roundRect(10, 10, w - 20, h - 20, 20); g.fill(); g.stroke(); }));
+export const markTex = () => MARK || (MARK = canvasTexture(128, 192, (g, w, h) => { g.lineWidth = 11; g.lineCap = 'round'; g.setLineDash([22, 20]); g.fillStyle = 'rgba(255,255,255,.34)'; g.strokeStyle = '#fff'; g.beginPath(); g.roundRect(10, 10, w - 20, h - 20, 20); g.fill(); g.stroke(); }));
 const signs = new Map();
 // a wooden board with a number
-function signTex(text, hot) {
+export function signTex(text, hot) {
   const key = text + hot; if (signs.has(key)) return signs.get(key);
   const t = canvasTexture(256, 208, (g, w, h) => {
     g.lineWidth = 12; g.strokeStyle = '#1c1216'; g.lineJoin = 'round'; g.fillStyle = '#b97a4a'; g.beginPath(); g.roundRect(10, 18, w - 20, h - 28, 38); g.fill(); g.stroke();
@@ -149,14 +150,14 @@ export class Bridge {
     el.dir = this.g.TR().lang === 'ar' ? 'rtl' : 'ltr';
     el.innerHTML = { fit: () => Q, add: () => D(R.a) + O('+') + D(R.b) + O('=') + Q, sub: () => D(R.a) + O('−') + D(R.b) + O('=') + Q, miss: () => D(R.a) + O('+') + Q + O('=') + D(R.t), mul: () => D(R.a) + O('×') + D(R.b) + O('=') + Q, fact: () => D(R.a) + O('×') + Q + O('=') + D(R.t), div: () => D(R.t) + O('÷') + D(R.a) + O('=') + Q }[R.kind]();
   }
-  // the question, from recorded lines only; where there is none yet, the numbers are said and the sign is shown
+  // the question: the sum where it has a recording, and always what is asked for («how many planks for both gaps?»)
   async ask(run) {
-    const R = this.R, { Voice } = this.g, en = this.g.TR().lang === 'en', ok = () => this.live(run) && !this.busy, W = MATH_WORDS.en;
+    const R = this.R, { Voice } = this.g, lang = this.g.TR().lang, W = MATH_WORDS.en, list = [];
     const line = R.kind === 'add' || R.kind === 'sub' ? mathQuestion(R.kind, R.a, R.b) : R.kind === 'mul' ? mulQuestion(R.a, R.b) : '';
-    if (!en && line && Voice.hasClip(line)) return Voice.say(line);
-    const parts = { fit: [], add: [R.a, W.plus, R.b, W.equals], sub: [R.a, W.minus, R.b, W.equals], miss: [R.a, W.plus], mul: [R.a, MUL_WORDS.en.times, R.b, W.equals], fact: [R.a, MUL_WORDS.en.times], div: [R.t, R.a] }[R.kind];
-    const all = parts.filter(p => typeof p === 'number' || en).map(p => (typeof p === 'number' ? this.say(p) : p));
-    if (all.length && ok()) await Voice.say(all.filter(t => Voice.hasClip(t)), { gap: 120 });
+    if (lang === 'ar') { if (line && Voice.hasClip(line)) list.push(line); }
+    else list.push(...({ add: [this.say(R.a), W.plus, this.say(R.b), W.equals], sub: [this.say(R.a), W.minus, this.say(R.b), W.equals], mul: [this.say(R.a), MUL_WORDS.en.times, this.say(R.b), W.equals] }[R.kind] || []).filter(t => Voice.hasClip(t)));
+    const what = BRIDGE_SAY[lang][R.kind]; if (Voice.hasClip(what)) list.push(what);
+    if (list.length && this.live(run) && !this.busy) await Voice.say(list, { gap: 120 });
   }
   hint() { this.g.guide.start('brhelp', this.g.ui().bhint.tap); this.g.guide.handTo($('brans').querySelector(`[data-n="${this.R.ans}"]`)); }
 
@@ -169,7 +170,7 @@ export class Bridge {
     this.errs++; this.wrongNow++; this.streak = 0; const hole = this.cells.find(c => !c.full);
     if (hole) { this.goal = hole.s - this.U / 2 - 2.4; this.phase = 'try'; Sound.engineHum(12, true); this.camTo('hole'); for (let i = 0; i < 90 && this.k.s < this.goal - 0.25; i++) { await this.wait(0.05); if (!this.live(run)) return; } Sound.bump(); this.k.stop = 1; await this.wait(0.35); }
     else await this.wait(0.7);
-    if (!this.live(run)) return; Sound.wrong(); this.friend.sad = 1.6; const left = this.cells.filter(c => !c.full).length; this.say2(hole ? 'few' : 'many', R.per ? 0 : hole ? left : n - this.need()); await this.wait(1.9); if (!this.live(run)) return;
+    if (!this.live(run)) return; Sound.wrong(); this.friend.sad = 1.6; const left = this.cells.filter(c => !c.full).length; this.say2(hole ? 'few' : 'many', R.per ? 0 : hole ? left : n - this.need()); await this.wait(2.2); if (!this.live(run)) return;
     // back, and the planks go
     this.sink(); this.goal = -3.6; this.phase = 'back'; Sound.engineHum(6, true); this.camTo('ask'); await this.wait(1.1); if (!this.live(run)) return; Sound.engineHum(0, false);
     el.classList.remove('pick'); el.classList.add('no');
@@ -178,7 +179,7 @@ export class Bridge {
   }
   need() { return this.cells.filter(c => !c.pre).length; }
   // «one plank is missing» / «two too many»: on the sign above the answers
-  say2(k, n) { const t = this.g.ui().bhint[k], num = this.g.ui().dir === 'rtl' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n); this.g.guide.setHelp('brhelp', t(n, num), true); }
+  say2(k, n) { const t = this.g.ui().bhint[k], num = this.g.ui().dir === 'rtl' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n); this.g.guide.setHelp('brhelp', t(n, num), true); const B = BRIDGE_SAY[this.g.TR().lang], v = B[k + n] || B[k]; if (this.g.Voice.hasClip(v)) this.g.Voice.say(v); }
   // the planks fly out of the number the child tapped and land one by one, counted aloud while the count is short
   async lay(n, box, run, right) {
     const R = this.R, { Sound, Voice } = this.g, from = this.ray(box.left + box.width / 2, box.top), gaps = this.gaps.length, list = [];
