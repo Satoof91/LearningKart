@@ -1,0 +1,539 @@
+[
+ {
+  "id": "why-ar-addOne",
+  "text": "هَذِهِ مَجْمُوعَةٌ وَاحِدَةٌ فَقَط. نَعُدُّ المَجْمُوعَتَيْنِ مَعًا."
+ },
+ {
+  "id": "why-ar-addFew",
+  "text": "هَذَا أَقَلّ. مَا زَالَ هُنَاكَ تُفَّاحٌ لَمْ نَعُدَّه."
+ },
+ {
+  "id": "why-ar-addMany",
+  "text": "هَذَا أَكْثَر. انْتَهَى التُّفَّاحُ قَبْلَ هَذَا العَدَد."
+ },
+ {
+  "id": "why-ar-subAll",
+  "text": "هَذَا عَدَدُ التُّفَّاحِ قَبْلَ أَنْ نَأْخُذَ مِنْه."
+ },
+ {
+  "id": "why-ar-subTook",
+  "text": "هَذَا مَا أَخَذْنَاه. نَعُدُّ مَا بَقِي."
+ },
+ {
+  "id": "why-ar-subFew",
+  "text": "هَذَا أَقَلّ. بَقِيَ تُفَّاحٌ أَكْثَر."
+ },
+ {
+  "id": "why-ar-subMany",
+  "text": "هَذَا أَكْثَر. بَعْضُ التُّفَّاحِ ذَهَب."
+ },
+ {
+  "id": "why-ar-addTap",
+  "text": "اِضْغَطْ عَلَى التُّفَّاحِ لِنَعُدَّهُ مَعًا."
+ },
+ {
+  "id": "why-ar-subTap",
+  "text": "نَأْخُذُ مِنَ التُّفَّاح. اِضْغَطْ عَلَيْه."
+ },
+ {
+  "id": "why-ar-mulTap",
+  "text": "اِضْغَطْ عَلَى كُلِّ سَلَّةٍ لِنَعُدَّهَا."
+ },
+ {
+  "id": "why-ar-divTap",
+  "text": "أَعْطِ كُلَّ صَدِيقٍ تُفَّاحَة."
+ },
+ {
+  "id": "why-ar-bagTap",
+  "text": "اِضْغَطْ لِنَمْلَأَ كِيسًا."
+ },
+ {
+  "id": "why-ar-mulAdd",
+  "text": "هَذَا جَمْعُ العَدَدَيْن. الضَّرْبُ مَجْمُوعَاتٌ مُتَسَاوِيَة."
+ },
+ {
+  "id": "why-ar-mulLess1",
+  "text": "نَسِينَا مَجْمُوعَةً وَاحِدَة."
+ },
+ {
+  "id": "why-ar-mulMore1",
+  "text": "هَذِهِ مَجْمُوعَةٌ زَائِدَة."
+ },
+ {
+  "id": "why-ar-mulFew",
+  "text": "هَذَا أَقَلُّ مِنَ المَجْمُوعَاتِ كُلِّهَا."
+ },
+ {
+  "id": "why-ar-mulMany",
+  "text": "هَذَا أَكْثَرُ مِنَ المَجْمُوعَاتِ كُلِّهَا."
+ },
+ {
+  "id": "why-ar-missFew",
+  "text": "لَا يَكْفِي. نَحْتَاجُ أَكْثَرَ فِي كُلِّ مَجْمُوعَة."
+ },
+ {
+  "id": "why-ar-missMany",
+  "text": "هَذَا كَثِير. نَحْتَاجُ أَقَلَّ فِي كُلِّ مَجْمُوعَة."
+ },
+ {
+  "id": "why-ar-hands",
+  "text": "الضَّرْبُ فِي خَمْسَة: نَعُدُّ الأَيْدِي. فِي كُلِّ يَدٍ خَمْسَةُ أَصَابِع."
+ },
+ {
+  "id": "why-ar-tens",
+  "text": "الضَّرْبُ فِي عَشَرَة: نَعُدُّ عَشَرَةً عَشَرَة."
+ },
+ {
+  "id": "why-ar-divShare",
+  "text": "القِسْمَةُ: نُوَزِّعُ بِالتَّسَاوِي. وَاحِدَةٌ لَك، وَوَاحِدَةٌ لَك."
+ },
+ {
+  "id": "why-ar-divBags",
+  "text": "نَضَعُ العَدَدَ نَفْسَهُ فِي كُلِّ كِيس."
+ },
+ {
+  "id": "why-ar-divRows",
+  "text": "نَزْرَعُ التُّفَّاحَ فِي صُفُوفٍ مُتَسَاوِيَة."
+ },
+ {
+  "id": "why-ar-divSign",
+  "text": "عَلَامَةُ القِسْمَةِ تَعْنِي: نُوَزِّعُ بِالتَّسَاوِي."
+ },
+ {
+  "id": "why-ar-askShare",
+  "text": "كَمْ تُفَّاحَةً لِكُلِّ صَدِيق؟"
+ },
+ {
+  "id": "why-ar-askBags",
+  "text": "كَمْ كِيسًا نَحْتَاج؟"
+ },
+ {
+  "id": "why-ar-askRows",
+  "text": "كَمْ تُفَّاحَةً فِي كُلِّ صَفّ؟"
+ },
+ {
+  "id": "why-ar-divFew",
+  "text": "بَقِيَ تُفَّاحٌ لَمْ نُوَزِّعْه."
+ },
+ {
+  "id": "why-ar-divMany",
+  "text": "لَا يَكْفِي التُّفَّاحُ لِلْجَمِيع."
+ },
+ {
+  "id": "why-ar-divWho",
+  "text": "هَذَا عَدَدُ الأَصْدِقَاء. نُرِيدُ نَصِيبَ كُلِّ وَاحِد."
+ },
+ {
+  "id": "why-ar-bagFew",
+  "text": "بَقِيَ تُفَّاحٌ خَارِجَ الأَكْيَاس."
+ },
+ {
+  "id": "why-ar-bagMany",
+  "text": "هُنَاكَ كِيسٌ فَارِغ. لَا نَحْتَاجُهُ."
+ },
+ {
+  "id": "why-ar-bagSize",
+  "text": "هَذَا مَا فِي الكِيسِ الوَاحِد. نَعُدُّ الأَكْيَاس."
+ },
+ {
+  "id": "why-ar-trainMore",
+  "text": "العَرَبَاتُ هُنَا أَكْثَر. نُرِيدُ:"
+ },
+ {
+  "id": "why-ar-trainLess",
+  "text": "العَرَبَاتُ هُنَا أَقَلّ. نُرِيدُ:"
+ },
+ {
+  "id": "why-ar-noWagon",
+  "text": "هُنَاكَ مَنْ بَقِيَ بِلَا عَرَبَة. نُضِيفُ عَرَبَات."
+ },
+ {
+  "id": "why-ar-empty",
+  "text": "هُنَاكَ عَرَبَةٌ فَارِغَة. نَأْخُذُ الزَّائِد."
+ },
+ {
+  "id": "why-ar-raceNum",
+  "text": "جَمَعْنَا هَذَا العَدَدَ مِنَ التُّفَّاح:"
+ },
+ {
+  "id": "why-ar-hfa",
+  "text": "الفَتْحَةُ شَرْطَةٌ فَوْقَ الحَرْف."
+ },
+ {
+  "id": "why-ar-hki",
+  "text": "الكَسْرَةُ شَرْطَةٌ تَحْتَ الحَرْف."
+ },
+ {
+  "id": "why-ar-hda",
+  "text": "الضَّمَّةُ وَاوٌ صَغِيرَةٌ فَوْقَ الحَرْف."
+ },
+ {
+  "id": "why-ar-start",
+  "text": "نَسْمَعُ أَوَّلَ الكَلِمَة."
+ },
+ {
+  "id": "why-ar-wasShort",
+  "text": "هَذَا قَصِير. نُرِيدُ الصَّوْتَ الطَّوِيل."
+ },
+ {
+  "id": "why-ar-wasLong",
+  "text": "هَذَا طَوِيل. نُرِيدُ الصَّوْتَ القَصِير."
+ },
+ {
+  "id": "why-ar-needWagon",
+  "text": "الصَّوْتُ طَوِيل، يَحْتَاجُ عَرَبَة."
+ },
+ {
+  "id": "why-ar-noNeed",
+  "text": "الصَّوْتُ قَصِير، لَا يَحْتَاجُ عَرَبَة."
+ },
+ {
+  "id": "why-ar-otherWagon",
+  "text": "هَذِهِ العَرَبَةُ لَهَا صَوْتٌ آخَر."
+ },
+ {
+  "id": "why-ar-red",
+  "text": "حَرْفُ المَدِّ لَوْنُهُ أَحْمَر. نَسْمَعُ الكَلِمَةَ مَرَّةً أُخْرَى."
+ },
+ {
+  "id": "why-ar-noMadd",
+  "text": "لَيْسَ فِي الكَلِمَةِ صَوْتٌ طَوِيل."
+ },
+ {
+  "id": "why-en-addOne",
+  "text": "That is only one group. Let's count both groups together.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-addFew",
+  "text": "Too few. There are still apples we did not count.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-addMany",
+  "text": "Too many. The apples ran out before that number.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-subAll",
+  "text": "That is how many there were before we took some away.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-subTook",
+  "text": "That is how many we took away. Let's count what is left.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-subFew",
+  "text": "Too few. More apples are left.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-subMany",
+  "text": "Too many. Some of the apples are gone.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-addTap",
+  "text": "Tap the apples, and we count them together.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-subTap",
+  "text": "Now we take some apples away. Tap them.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-mulTap",
+  "text": "Tap each basket, and we count them.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-divTap",
+  "text": "Give every friend an apple.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-bagTap",
+  "text": "Tap to fill a bag.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-mulAdd",
+  "text": "That is adding the two numbers. Times means equal groups.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-mulLess1",
+  "text": "We left out one group.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-mulMore1",
+  "text": "That is one group too many.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-mulFew",
+  "text": "That is less than all the groups together.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-mulMany",
+  "text": "That is more than all the groups together.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-missFew",
+  "text": "Not enough. Every group needs more.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-missMany",
+  "text": "Too many. Every group needs fewer.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-hands",
+  "text": "Times five: we count hands. Every hand has five fingers.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-tens",
+  "text": "Times ten: we count in tens.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-divShare",
+  "text": "Dividing means sharing fairly: one for you, and one for you.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-divBags",
+  "text": "We put the same number in every bag.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-divRows",
+  "text": "We plant the apples in equal rows.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-divSign",
+  "text": "The divide sign means: share fairly.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-askShare",
+  "text": "How many apples does each friend get?",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-askBags",
+  "text": "How many bags do we need?",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-askRows",
+  "text": "How many apples in each row?",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-divFew",
+  "text": "Some apples are not shared out yet.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-divMany",
+  "text": "There are not enough apples for everyone.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-divWho",
+  "text": "That is how many friends there are. We want what each one gets.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-bagFew",
+  "text": "Some apples are still outside the bags.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-bagMany",
+  "text": "There is an empty bag. We do not need it.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-bagSize",
+  "text": "That is what goes in one bag. Let's count the bags.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-trainMore",
+  "text": "This train has more wagons. We want:",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-trainLess",
+  "text": "This train has fewer wagons. We want:",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-noWagon",
+  "text": "Somebody has no wagon. Let's add more.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-empty",
+  "text": "There is an empty wagon. Let's take off the extra.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-raceNum",
+  "text": "This is how many apples we collected:",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-start",
+  "text": "Listen to how the word starts.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-notSame",
+  "text": "Those two do not sound the same inside.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-otherWord",
+  "text": "Now it is a different word.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-noFit",
+  "text": "That letter does not fit here.",
+  "lang": "en"
+ },
+ {
+  "id": "why-en-noSing",
+  "text": "That letter does not sing. The singers are A, E, I, O, and U.",
+  "lang": "en"
+ },
+ {
+  "id": "why-ar-letter-01",
+  "text": "الأَلِفُ خَطٌّ وَاقِف، وَفَوْقَهُ هَمْزَة."
+ },
+ {
+  "id": "why-ar-letter-02",
+  "text": "البَاءُ تَحْتَهَا نُقْطَةٌ وَاحِدَة."
+ },
+ {
+  "id": "why-ar-letter-03",
+  "text": "التَّاءُ فَوْقَهَا نُقْطَتَان."
+ },
+ {
+  "id": "why-ar-letter-04",
+  "text": "الثَّاءُ فَوْقَهَا ثَلَاثُ نُقَط."
+ },
+ {
+  "id": "why-ar-letter-05",
+  "text": "الجِيمُ فِي بَطْنِهَا نُقْطَة."
+ },
+ {
+  "id": "why-ar-letter-06",
+  "text": "الحَاءُ لَيْسَ لَهَا نُقَط."
+ },
+ {
+  "id": "why-ar-letter-07",
+  "text": "الخَاءُ فَوْقَهَا نُقْطَة."
+ },
+ {
+  "id": "why-ar-letter-08",
+  "text": "الدَّالُ لَيْسَ لَهَا نُقَط."
+ },
+ {
+  "id": "why-ar-letter-09",
+  "text": "الذَّالُ فَوْقَهَا نُقْطَة."
+ },
+ {
+  "id": "why-ar-letter-10",
+  "text": "الرَّاءُ لَيْسَ لَهَا نُقَط."
+ },
+ {
+  "id": "why-ar-letter-11",
+  "text": "الزَّايُ فَوْقَهَا نُقْطَة."
+ },
+ {
+  "id": "why-ar-letter-12",
+  "text": "السِّينُ لَهَا أَسْنَان، وَلَيْسَ لَهَا نُقَط."
+ },
+ {
+  "id": "why-ar-letter-13",
+  "text": "الشِّينُ لَهَا أَسْنَان، وَفَوْقَهَا ثَلَاثُ نُقَط."
+ },
+ {
+  "id": "why-ar-letter-14",
+  "text": "الصَّادُ لَيْسَ لَهَا نُقَط."
+ },
+ {
+  "id": "why-ar-letter-15",
+  "text": "الضَّادُ فَوْقَهَا نُقْطَة."
+ },
+ {
+  "id": "why-ar-letter-16",
+  "text": "الطَّاءُ لَهَا عَصَا طَوِيلَة، وَلَيْسَ لَهَا نُقَط."
+ },
+ {
+  "id": "why-ar-letter-17",
+  "text": "الظَّاءُ لَهَا عَصَا طَوِيلَة، وَفَوْقَهَا نُقْطَة."
+ },
+ {
+  "id": "why-ar-letter-18",
+  "text": "العَيْنُ لَيْسَ لَهَا نُقَط."
+ },
+ {
+  "id": "why-ar-letter-19",
+  "text": "الغَيْنُ فَوْقَهَا نُقْطَة."
+ },
+ {
+  "id": "why-ar-letter-20",
+  "text": "الفَاءُ فَوْقَهَا نُقْطَةٌ وَاحِدَة."
+ },
+ {
+  "id": "why-ar-letter-21",
+  "text": "القَافُ فَوْقَهَا نُقْطَتَان."
+ },
+ {
+  "id": "why-ar-letter-22",
+  "text": "الكَافُ فِي دَاخِلِهَا هَمْزَةٌ صَغِيرَة."
+ },
+ {
+  "id": "why-ar-letter-23",
+  "text": "اللَّامُ طَوِيلَة، وَآخِرُهَا مِثْلُ الصَّنَّارَة."
+ },
+ {
+  "id": "why-ar-letter-24",
+  "text": "المِيمُ لَهَا رَأْسٌ مُدَوَّر، وَذَيْل."
+ },
+ {
+  "id": "why-ar-letter-25",
+  "text": "النُّونُ مِثْلُ الصَّحْن، وَفَوْقَهَا نُقْطَة."
+ },
+ {
+  "id": "why-ar-letter-26",
+  "text": "الهَاءُ مُدَوَّرَةٌ مِثْلُ الدَّائِرَة."
+ },
+ {
+  "id": "why-ar-letter-27",
+  "text": "الوَاوُ رَأْسُهَا مُدَوَّر، وَذَيْلُهَا إِلَى أَسْفَل."
+ },
+ {
+  "id": "why-ar-letter-28",
+  "text": "اليَاءُ تَحْتَهَا نُقْطَتَان."
+ },
+ {
+  "id": "en-math-divided",
+  "text": "divided by",
+  "lang": "en"
+ }
+]
