@@ -1,6 +1,6 @@
 // Why an answer was wrong: the spoken lines, and the choice of the line that fits the mistake.
 // The rule in every game: first say what the child's answer means, then the picture shows the difference, then the
-// child tries again. Never only a cross and a sound. The clips are assets/voice/why-<ar|en>-<key>.mp3 (Tala / Heart);
+// child tries again. Never only a cross and a sound. The clips are assets/voice/why-<ar|en>-<key>.mp3 (Namaa / Heart);
 // a line without a clip is written on the board but not spoken.
 export const WHY = {
   ar: {

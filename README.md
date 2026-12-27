@@ -75,27 +75,19 @@ The game speaks in this order of preference:
 - Then run `npm run build` (or `npm run sync`). Parent settings show how many recorded clips are in use.
 
 
-### The shipped Arabic voice: Chatterbox (open model, MIT)
+### The shipped Arabic voice: Namaa (open model, MIT)
 
-The Arabic clips in `assets/voice/` come from Resemble Chatterbox Multilingual (voice cloned from one verified sentence,
-`tools/voice-qa/ref/amal-haraka-howto.mp3`). The models need a GPU-less cloud box, not a laptop; the recipe and the
-engine comparison are in `tools/voice-qa/bench/cloud/REPORT.md`. Pipeline (all under `tools/voice-qa/`):
+The Arabic clips in `assets/voice/` are made with NAMAA-Saudi-TTS V1 (MIT), a fine-tune of Resemble Chatterbox Multilingual (MIT).
+Both allow paid apps. V2 of the Namaa model is CC BY-NC-SA, so it must not be used. The reference is the model's own built-in
+voice, not a real person. `assets/voice/VOICE.json` names the take behind every clip and lists the few clips that are not Namaa yet.
 
-```
-local_tts.py --engine chatterbox --ids all --out bench/cloud/chatterbox-all   # generate (cloud venv)
-bench_judge.py bench/cloud/chatterbox-all                                     # Whisper ×3 + formants -> judge.json
-cloud_cand.py chatterbox                                                      # -> cand/chatterbox/<id>.mp3 + report.json
-listen.py --cand chatterbox                                                   # listen.html for the owner's ear
-choose.py --from chatterbox                                                   # install into assets/voice, then npm run build
-```
+What the model needs to say every line properly:
 
-`assets/voice/VOICE.json` names the installed voice and lists the clips kept from the previous (Amal) set until they are
-regenerated: `truncated` (Chatterbox burst under 0.25 s), `wrong` (wrong consonant or the letter name), `word` (word cut
-short or misread; the owner hears Chatterbox words as too fast). Those Amal clips had ~1.2 s of trailing silence each and
-were trimmed with ffmpeg `silenceremove`, so the voice chain after a pick fits the road before the next pair.
-A second Chatterbox pass (`tools/voice-qa/retry_*.py`, several takes per id with a padded cut; see
-`tools/voice-qa/bench/cloud/RETRY.md`) regenerated the 172 weak ids: every take the judge passed is installed (`retry` in
-VOICE.json), a stopgap is replaced only when Whisper heard the target text itself, the rest stay on the Amal clip.
+- A ة or tanween inside a sentence is written out the way it is heard: «وَاحِدَتُنْ فَقَط» for «وَاحِدَةٌ فَقَط».
+- ق often comes out as a dialect g, so several takes are recorded and only takes with a proper ق are used. The model can't say
+  «فَوْقَ», so the lines say «عَلَيْهَا» or «أَعْلَى» instead.
+- Every take is checked for the right words (Whisper) and for ة, ق and the lone sounds (`tools/voice-qa/taa_check.py`). The owner's
+  ear decides on the doubtful ones.
 
 ## What's in the mobile app
 
