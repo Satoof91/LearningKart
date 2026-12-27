@@ -54,6 +54,7 @@ export const NUMBERS = [
 export const PRAISE = ['أَحْسَنْت!', 'رَائِع!', 'مُمْتَاز!', 'بَطَل!', 'شَاطِر!', 'عَظِيم!'];
 export const PRAISE_SHOW = ['أحسنت!', 'رائع!', 'ممتاز!', 'بطل!', 'شاطر!', 'عظيم!'];
 
+export const firstLetter = word => LETTERS.find(L => L.ch === word[0]) || LETTERS[0]; // ا أ إ آ are all the alif
 export const LINES = {
   letterIntro: L => `هَيَّا نَجْمَعُ حَرْفَ ${L.name}`,
   // letter SOUND (phonics) tied to the animal word: «بَ، بَ، بَطَّة»
@@ -65,7 +66,8 @@ export const LINES = {
   gate: 'هَيَّا إِلَى البَوَّابَة!',
   newFriend: 'صَدِيقٌ جَدِيدٌ فِي حَدِيقَتِكَ!',
   wordIntro: W => `هَيَّا نَبْنِي كَلِمَةَ ${W.say}!`,
-  wordBlend: W => [W.onset, W.onset, W.say] // «دُ، دُ، دُبّ» from three short clips
+  // the letter's name, then the word: «حَاء، حُوت». The first syllable twice («حُ، حُ، حُوت») was heard as «حوحه» (owner, 27 Dec 2026)
+  wordBlend: W => [firstLetter(W.word).name, W.say]
 };
 
 // Wrong choices follow a ladder: first an easy, clearly different letter (preferably one already
@@ -138,7 +140,7 @@ export const enDistractorPool = makeDistractors(EN_LETTERS, EN_LOOK, 'AOSXHMTZ')
 // ---------------------------------------------------------------------------------------------
 // Word mode ("build the word"): hear the word, collect its letters in order, hear it blended.
 // v1 uses short animal words whose letters keep a recognisable shape (no ة / ئ / ال / لا, no
-// two-word names). `onset` is the first syllable, used in the blend «دُ، دُ، دُبّ».
+// two-word names). `onset` is the first syllable; its clip also serves the harakat.
 // A word unlocks once every one of its letters has been learned in that track.
 export const WORDS = [
   ['دب', 'دُبّ', 'دُ', 'bear', 'forest'], ['أسد', 'أَسَد', 'ءَ', 'lion', 'savanna'], ['قرد', 'قِرْد', 'قِ', 'monkey', 'jungle'],

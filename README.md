@@ -30,7 +30,7 @@ Built with Three.js and packaged for **Android** and **iOS** with [Capacitor 8](
 6. **Numbers**: collect *n* apples (each one is counted aloud), then exactly *n* apples appear one by one on a table, each with its number (counted right to left). Zero shows an empty basket: «صفر يعني لا شيء».
 
 ### Word mode (map tabs **كلمات** and **Words**)
-Hear the word, collect its letters in order, hear it blended: «دُ، دُ، دُبّ» / "F, O, X. Fox!". The word fills in at the top (Arabic stays joined). A word opens once all its letters are learned. Words: دب أسد قرد صقر جمل نمر نسر فيل · HEN DOG PIG CAT FOX OX YAK.
+Hear the word, collect its letters in order, then the first letter and the word: «دَال، دُبّ» / "F, O, X. Fox!". The word fills in at the top (Arabic stays joined). A word opens once all its letters are learned. Words: دب أسد قرد صقر جمل نمر نسر فيل · HEN DOG PIG CAT FOX OX YAK.
 
 ### The number train (Numbers world, «قطار الأرقام»)
 What a number *is*: three is always a train of three wagons. Step 1 «See it» (levels 1–4) asks which parked train has three; step 2 «How many?» (levels 5–8) lets the child hook wagons onto the kart and decide when to stop, and then an animal looks for each wagon. The number is named first, then counted, and the numeral comes last. Levels in `src/ntraindata.js`, scene in `src/ntrain.js`, spoken lines in `src/mathvoice.js`; the six planned steps and the reasons behind them are in `docs/NUMBER-TRAIN.md`.
