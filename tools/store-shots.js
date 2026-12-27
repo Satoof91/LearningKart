@@ -92,18 +92,14 @@ async function autopilot(p, cond, timeout = 240000) {
     await p.setContent(`<body style="margin:0"><img src="${icon}" style="width:512px;height:512px;display:block"></body>`);
     await p.setViewportSize({ width: 512, height: 512 }); await wait(300);
     await p.screenshot({ path: path.join(OUT, 'play-icon-512.png'), clip: { x: 0, y: 0, width: 512, height: 512 } });
-    const bg = path.join(OUT, 'screenshots', 'play-phone-1920x1080', 'en-2-letters.png');
-    const bgData = fs.existsSync(bg) ? 'data:image/png;base64,' + fs.readFileSync(bg).toString('base64') : '';
+    // the feature graphic is the game's own title poster, without the buttons
     await p.setViewportSize({ width: 1024, height: 500 });
-    await p.setContent(`<body style="margin:0;width:1024px;height:500px;overflow:hidden;font-family:'Trebuchet MS',sans-serif;background:#8fd3ff">
-      <div style="position:absolute;inset:0;background:url('${bgData}') center/cover"></div>
-      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(43,27,107,.82) 0%,rgba(43,27,107,.55) 45%,rgba(43,27,107,0) 75%)"></div>
-      <img src="${icon}" style="position:absolute;left:48px;top:60px;width:150px;height:150px;border-radius:34px;box-shadow:0 8px 0 rgba(0,0,0,.25)">
-      <div style="position:absolute;left:48px;top:236px;color:#fff;font-weight:900;font-size:76px;text-shadow:0 5px 0 #ff4d6d">LearningKart</div>
-      <div style="position:absolute;left:52px;top:340px;color:#fff;font-weight:800;font-size:30px">ABC · أ ب ت · 123 — race, learn, read!</div>
-    </body>`);
-    await wait(500);
-    await p.screenshot({ path: path.join(OUT, 'play-feature-1024x500.png') });
+    await p.goto(URL); await p.waitForFunction('window.__lk && window.__lk.S.mode === "title"', null, { timeout: 120000 });
+    await p.evaluate(seed, 'en'); await p.reload();
+    await p.waitForFunction('window.__lk && window.__lk.S.mode === "title"', null, { timeout: 120000 });
+    await p.addStyleTag({ content: '#title button{visibility:hidden!important}' });
+    await wait(3000);
+    await p.screenshot({ path: path.join(OUT, 'play-feature-1024x500.png'), timeout: 120000 });
     await ctx.close();
   }
   await browser.close();
