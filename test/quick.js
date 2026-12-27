@@ -356,7 +356,17 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
     document.querySelector(`#adans [data-n="${P.choices.find(n => n !== P.ans)}"]`).click(); await until(() => !L.add.busy); return { ans: P.ans, before, after: left() };
   });
   check('subtraction: the apples left on the tray are the answer, before and after a mistake', took.ans === took.before && took.ans === took.after, JSON.stringify(took));
-    check('no page errors', errs.length === 0, errs.join(' | '));
+    // the letters world: every level circle shows letters, never its number
+  const signs = await p.evaluate(async () => {
+    const L = window.__lk, out = []; L.Store.data.unlockAll = true;
+    for (const t of ['letter', 'haraka', 'mailbox', 'call', 'shapes', 'madd', 'train', 'baskets', 'enletter', 'enmailbox', 'encall', 'enhouses', 'enswap', 'enchoir']) {
+      L.toMap(t); await new Promise(r => setTimeout(r, 120)); const g = [...document.querySelectorAll('#world .node:not(.review)')].map(n => (n.querySelector('.glyph,.badge') || n).textContent.trim());
+      if (!g.length || g.some(x => /[0-9٠-٩]/.test(x))) out.push(t + ':' + g.join(','));
+    }
+    return out;
+  });
+  check('the letters world shows letters on its levels, no numbers', !signs.length, signs.join(' | '));
+  check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }
   console.log('all quick checks passed');

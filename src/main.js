@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mapPlan, mapScene, mapSky, roadAt, PARK, MAPICON, HUBART, hubApples, hubBlocks, svgUrl } from './mapart.js';
 import { initPlatform, haptic, Tilt, setHaptics, exitApp, isNative as isNativeApp } from './platform.js';
 import { MENU_SAY, TRACKS, WORD_PACKS, SYLLABLES, HLINES, HARAKA_ENABLED, MADD_ENABLED, MUL_ENABLED, MATH_SIGNS_SPOKEN, MATH_WORDS, MATH_LESSON, mathQuestion } from './data.js';
-import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS } from './vowels.js';
+import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS, levelSign } from './vowels.js';
 import { MUL_LEVELS } from './mult.js';
 import { Bridge } from './bridge.js';
 import { BRIDGE_LEVELS, bridgeSign } from './bridgedata.js';
@@ -1295,14 +1295,14 @@ function renderMap(back) {
     const unlocked = tKind === 'mailbox' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0) : tKind === 'word' ? (Store.data.unlockAll || prev < 0 || arr[i] > 0 || arr[prev] > 0 || item.parts.every(ch => lp[track.letters.findIndex(x => x.ch === ch)] > 0)) : Store.unlocked(tKind, i, tLang);
     const paid = !Purchase.canPlay(tKind, i);
     const done = arr[i] > 0 && !paid;
-    // math levels show their number: each level asks different sums, so a sample sum on the circle looked wrong (owner)
-    const glyph = isNumbered(tKind) || tKind === 'call' ? track.digits(i + 1) : tKind === 'letter' || tKind === 'mailbox' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
+    // in the letters world every level shows its letters; math levels show their number: each level asks different sums, so a sample sum on the circle looked wrong (owner)
+    const glyph = isVowel(tKind) ? levelSign(tKind, i) : isNumbered(tKind) ? track.digits(i + 1) : tKind === 'letter' || tKind === 'mailbox' || tKind === 'call' ? item.ch : tKind === 'word' ? item.word : tKind === 'haraka' ? sylImgs(i) : item.digit;
     el.className = 'node ' + (done ? 'done' : unlocked && !paid ? 'current' : 'locked') + (paid ? ' paid' : '');
     if (tKind === 'ntrain') el.insertAdjacentHTML('beforeend', `<span class="opb">${track.digits(trainStep(i) + 1)}</span>`);
     if (tKind === 'bridge') el.insertAdjacentHTML('beforeend', `<span class="opb">${bridgeSign(i)}</span>`);
     if (tKind === 'word' || tKind === 'haraka') el.classList.add('wordnode');
     el.style.left = pts[j].x + 'px'; el.style.top = pts[j].y + 'px';
-    const cls = tKind === 'word' || tKind === 'haraka' ? ' word' + (tKind === 'haraka' ? ' syls' : '') + (tKind === 'word' && item.word.length > (rtl ? 5 : 3) ? ' long' : '') : '', big = `<span class="glyph${cls}">${glyph}</span>`, disc = document.createElement('div');
+    const cls = tKind === 'word' || tKind === 'haraka' ? ' word' + (tKind === 'haraka' ? ' syls' : '') + (tKind === 'word' && item.word.length > (rtl ? 5 : 3) ? ' long' : '') : /^[A-Z]{2,}$/.test(glyph) ? ' cap' + glyph.length : '', big = `<span class="glyph${cls}">${glyph}</span>`, disc = document.createElement('div');
     disc.className = 'disc'; el.appendChild(disc);
     if (done) {
       // numbers have no animal: show the glyph (thumb(undefined) used to throw and leave the tile blank)
