@@ -183,7 +183,7 @@ export const HARAKA_ENABLED = true;
 //   Arabic: the whole question as ONE natural sentence per question, «اثْنَانِ زَائِدْ وَاحِدٌ يُسَاوِي؟»
 //           (ar-QA-AmalNeural, the voice the Chatterbox clips copy; made and Whisper-checked by
 //           tools/voice-qa/math_questions.py, which must use the same texts as mathQuestion()).
-//   English: number + "plus/minus" + number + "equals" from single clips (en-US-JennyNeural, the English game voice).
+//   English: number + "plus/minus" + number + "equals" from single clips (Kokoro af_heart, the English game voice).
 export const MATH_SIGNS_SPOKEN = true;
 // Madd games (الدودة المطاطة، قطار المد): their 30 long syllables («بَا بُو بِي») are the approved short clips with
 // the vowel stretched (tools/voice-qa/madd_stretch.py; all 30 pass the length and vowel checks). On for the owner's

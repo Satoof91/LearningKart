@@ -1,5 +1,5 @@
 // Spoken lines of the number train (src/ntrain.js) and of «build the bridge» (src/bridge.js).
-// Every text here has a recorded clip assets/voice/<id>.mp3: Tala in Arabic, Jenny in English.
+// Every text here has a recorded clip assets/voice/<id>.mp3: Tala in Arabic, Heart (Kokoro) in English.
 // A line without a clip is not spoken (the game says the numbers and shows the sign instead).
 const AR_N = ['', '', '', 'ثَلَاثُ', 'أَرْبَعُ', 'خَمْسُ', 'سِتُّ', 'سَبْعُ', 'ثَمَانِي', 'تِسْعُ', 'عَشْرُ'];
 const AR_G = ['', '', '', 'ثَلَاثِ', 'أَرْبَعِ', 'خَمْسِ', 'سِتِّ', 'سَبْعِ', 'ثَمَانِي', 'تِسْعِ', 'عَشْرِ'];

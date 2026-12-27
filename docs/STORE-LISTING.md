@@ -86,7 +86,7 @@ A whole new look, and new games!
 • Build the bridge: maths that gets the kart across
 • First division, and hands-on adding, taking away and times tables
 • After a wrong answer, the game explains why
-• A new Arabic voice
+• New voices in Arabic and English
 ```
 
 Arabic:
@@ -99,7 +99,7 @@ Arabic:
 • ابنِ الجسر: حساب يوصل السيارة إلى الضفة الأخرى
 • بداية القسمة، وجمع وطرح وضرب باللمس والعدّ
 • بعد الإجابة الخاطئة تشرح اللعبة السبب
-• صوت عربي جديد
+• صوت جديد بالعربية والإنجليزية
 ```
 
 ## Keywords (Apple) [100, comma separated, no spaces]

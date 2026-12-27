@@ -1,7 +1,7 @@
 {
  "arabic": "tala",
  "engine": "Gradium Phonon 40m Arabic (hf://gradium/phonon-40m-ar), voice tala_voice.safetensors",
- "english": "en-US-JennyNeural",
+ "english": "af_heart",
  "installed": "2026-12-20",
  "encoding": "mono 24 kHz 64 kbps CBR mp3, trimmed, peak about -5 dBFS",
  "arabic_clips": 729,
@@ -48,5 +48,6 @@
  "kept_from_game": [],
  "english_voice_ids_without_en_prefix": "num-en-*, mul-line-en-*, math-lesson-en-*, ntrain-en-*, bridge-en-*, why-en-* are English and are not Tala",
  "licence_note": "Phonon 40m is published under CC BY-NC 4.0; confirm a commercial licence with Gradium before a store release",
- "previous": "chatterbox (Amal clone) + ar-QA-AmalNeural stopgaps + ar-TN-ReemNeural for ث; see git history of this file"
+ "previous": "chatterbox (Amal clone) + ar-QA-AmalNeural stopgaps + ar-TN-ReemNeural for ث; see git history of this file",
+ "english_engine": "Kokoro-82M v1.0 (hexgrad, Apache 2.0, allows paid apps), made with tools/voice-qa/english_kokoro.py; owner chose it on 2026-12-27. It replaced en-US-JennyNeural made with edge-tts, which had no licence for a paid app"
 }
