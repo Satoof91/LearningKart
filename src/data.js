@@ -226,7 +226,7 @@ export const HLINES = {
   spell: x => [x.name, x.hname, x.tts],
   // «أَيْنَ» + the syllable's own clip: engines glue «أَيْنَ بِ؟» into «أَيْنَبْ», and the child hears exactly the atom being taught
   find: x => ['أَيْنَ', x.tts],
-  howto: 'الفَتْحَةُ شَرْطَةٌ فَوْقَ الحَرْفِ، وَالكَسْرَةُ شَرْطَةٌ تَحْتَ الحَرْفِ، وَالضَّمَّةُ وَاوٌ صَغِيرَةٌ فَوْقَ الحَرْفْ'
+  howto: 'الفَتْحَةُ شَرْطَةٌ أَعْلَى الحَرْفِ، وَالكَسْرَةُ شَرْطَةٌ تَحْتَ الحَرْفِ، وَالضَّمَّةُ وَاوٌ صَغِيرَةٌ أَعْلَى الحَرْفْ'
 };
 
 export const TRACKS = {
