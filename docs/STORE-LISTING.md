@@ -6,6 +6,7 @@ Copy these texts into Google Play Console and App Store Connect. Limits are note
 - **App name** [Play 30, Apple 30]: `LearningKart: ABC & أ ب ت`
 - **Apple subtitle** [30]: `Learn to read. No subscription`
 - **Play short description** [80]: `Arabic & English letters, words and maths. No ads, no subscription, offline.`
+- **Play short description, Arabic** [80]: `حروف وكلمات وحساب بالعربية والإنجليزية. بلا إعلانات ولا اشتراك، ودون إنترنت.`
 - **Apple promotional text** [170]: `No ads. No subscription. Nothing leaves the device. Arabic and English letters, letter shapes, vowels, words and first maths in one calm kart game.`
 
 ## Full description: English [Play 4000 / Apple 4000]
@@ -103,7 +104,9 @@ Arabic:
 ```
 
 ## Keywords (Apple) [100, comma separated, no spaces]
-`arabic,alphabet,abc,letters,kids,preschool,phonics,harakat,numbers,maths,times,tables,reading,kart`
+English: `arabic,alphabet,letters,kids,preschool,phonics,harakat,numbers,maths,times,tables,reading,حروف,أرقام`
+
+Arabic: `حروف,أرقام,تعليم,أطفال,روضة,حركات,كلمات,قراءة,حساب,جمع,طرح,ضرب,قسمة,حيوانات,لعبة,سيارات,هجاء`
 
 ## Categories and age
 - **Google Play:** Category Education. Tags: Educational, Racing. Target audience: ages 5 and under, and 6–8. Join the "Designed for Families" program. Ads: **No ads**.
@@ -130,6 +133,6 @@ Arabic:
 - `store/play-feature-1024x500.png`: Play feature graphic.
 - `store/screenshots/play-phone-1920x1080/`: Play phone screenshots (2 to 8).
 - `store/screenshots/play-tablet-2560x1600/`: Play 7-inch **and** 10-inch tablet screenshots.
-- `store/screenshots/apple-iphone-6.9in-2868x1320/`: App Store iPhone 6.9" (landscape).
+- `store/screenshots/apple-iphone-6.9in-2868x1320/`: App Store iPhone 6.9" (landscape). App Store Connect now asks for the 6.3" size here: resize to 2622×1206.
 - `store/screenshots/apple-ipad-13in-2752x2064/`: App Store iPad 13".
 - Each folder has an `en-…` set and an `ar-…` set. Upload the `ar-…` set to the Arabic localisation.
