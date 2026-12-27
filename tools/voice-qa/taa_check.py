@@ -58,6 +58,7 @@ class Checker:
         for _ in range(2):
             for i in at:
                 T, H = forms(P[i][1]); a = s.score(L, [seq({i: q}) for q in T + H]); k = int(a.argmax()); best[i] = (T + H)[k]; res[i] = [P[i][0], round(float(a[:len(T)].max() - a[len(T):].max()), 1), s.vowel(L, seq, i, P[i][1])]
+        s.last = sum([best[i] if i in best else [p] for i, p in enumerate(P)], [])   # the phonemes as heard, for the other checks
         return [res[i] for i in at]
 if __name__ == '__main__':
     out, part, files = sys.argv[1], sys.argv[2], [f for p in sys.argv[3:] for f in sorted(glob.glob(p))]; k, n = map(int, part.split('/')); torch.set_num_threads(max(1, 8 // n)); c = Checker(); text = {l['id']: l['text'] for l in m.LINES}
