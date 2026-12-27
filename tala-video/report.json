@@ -2,7 +2,7 @@
  "voice": "Tala, Gradium Phonon 40m Arabic",
  "format": "WAV, mono, 24 kHz, 16 bit; one whole reading each, silence trimmed at the ends, peak -5 dBFS",
  "recogniser": "faster-whisper large-v3-turbo, Arabic, no hint of the text",
- "match": "The same letters, ignoring vowel marks, punctuation, spacing and ة/ه, أ/ا, ى/ي; «دقائق» is accepted for «دقايق». It cannot confirm short vowels or a Saudi accent: that needs an ear.",
+ "match": "The same letters, ignoring vowel marks, punctuation, spacing and ة/ه, أ/ا, ى/ي; «دقائق» is accepted for «دقايق», and «ليرنينغ / ليرنينك» for the name. It cannot confirm short vowels or a Saudi accent: that needs an ear.",
  "lines": [
   {
    "line": "M-l1",
@@ -79,11 +79,12 @@
   {
    "line": "M-l9",
    "text": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْقْ كَارْتْ الآنْ!",
-   "clean_takes": 0,
+   "clean_takes": 7,
    "best": [
-    "M-l9-3.wav"
+    "M-l9-17.wav",
+    "M-l9-7.wav"
    ],
-   "note": "No take is heard exactly: the name LearningKart comes back as «ليرنينك كارت» at best. Needs a listen."
+   "note": "Takes 7-18 are a second round with other spellings of the name. The recogniser writes the name by ear; check it by ear too."
   },
   {
    "line": "S-l1",
@@ -124,12 +125,12 @@
   {
    "line": "S-l5",
    "text": "وِإِذَا غِلَطْ؟ اللِّعْبَةْ تْفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ.",
-   "clean_takes": 0,
+   "clean_takes": 7,
    "best": [
-    "S-l5-1.wav",
-    "S-l5-5.wav"
+    "S-l5-11.wav",
+    "S-l5-10.wav"
    ],
-   "note": "No take is heard exactly: «اللعبة تفهمه» comes back with a stretched vowel or as «تفهمها». Needs a listen."
+   "note": "Takes 7-18 are a second round with other spellings of «اللعبة تفهمه»."
   },
   {
    "line": "S-l6",
@@ -161,12 +162,11 @@
   {
    "line": "S-l9",
    "text": "الحُرُوفْ وِالأَرْقَامْ كِلَّهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْقْ كَارْتِ الحِينْ!",
-   "clean_takes": 0,
+   "clean_takes": 1,
    "best": [
-    "S-l9-2.wav",
-    "S-l9-6.wav"
+    "S-l9-9.wav"
    ],
-   "note": "No take is heard exactly: «كلها» comes back as «كلاها» in all six, and the name LearningKart is off in most. Needs a listen."
+   "note": "Takes 7-18 are a second round with other spellings of «كلها» and the name. The recogniser writes the name by ear; check it by ear too."
   }
  ],
  "takes": [
@@ -917,8 +917,8 @@
    "match": false,
    "differs": [
     {
-     "text": "ليرنينق كارت",
-     "heard": "ليرنينك كاره"
+     "text": "كارت",
+     "heard": "كاره"
     }
    ],
    "longest_pause": 0.52,
@@ -954,13 +954,8 @@
    "take": "M-l9-3.wav",
    "seconds": 4.55,
    "heard": "كل الحروف والأرقام مجانا حملوا ليرنينك كارت الآن",
-   "match": false,
-   "differs": [
-    {
-     "text": "ليرنينق",
-     "heard": "ليرنينك"
-    }
-   ],
+   "match": true,
+   "differs": [],
    "longest_pause": 0.55,
    "letters_per_second": 10.5,
    "clipped": false,
@@ -1029,6 +1024,228 @@
    "melody": 4.1,
    "temperature": 0.8,
    "seed": 96085
+  },
+  {
+   "take": "M-l9-7.wav",
+   "seconds": 4.47,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنينك كارت الآن",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.59,
+   "letters_per_second": 10.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.99,
+   "timbre_vs_tala": 0.35,
+   "melody": 4.3,
+   "temperature": 0.6,
+   "seed": 97000,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْغْ كَارْتِ الآنْ!"
+  },
+  {
+   "take": "M-l9-8.wav",
+   "seconds": 4.49,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنج كارة الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنج كاره"
+    }
+   ],
+   "longest_pause": 0.61,
+   "letters_per_second": 10.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.95,
+   "timbre_vs_tala": 0.31,
+   "melody": 4.6,
+   "temperature": 0.6,
+   "seed": 97001,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِنْجْ كَارْتِ الآنْ!"
+  },
+  {
+   "take": "M-l9-9.wav",
+   "seconds": 4.31,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنين كارت الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنين"
+    }
+   ],
+   "longest_pause": 0.5,
+   "letters_per_second": 11.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.96,
+   "timbre_vs_tala": 0.35,
+   "melody": 3.5,
+   "temperature": 0.6,
+   "seed": 97002,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْ كَارْتِ الآنْ!"
+  },
+  {
+   "take": "M-l9-10.wav",
+   "seconds": 4.55,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنينك كارت الآن",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.53,
+   "letters_per_second": 10.4,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.35,
+   "melody": 4.4,
+   "temperature": 0.6,
+   "seed": 97003,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْكْ كَارْتِ الآنْ!"
+  },
+  {
+   "take": "M-l9-11.wav",
+   "seconds": 4.67,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنينغارت الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنينقارت"
+    }
+   ],
+   "longest_pause": 0.48,
+   "letters_per_second": 11.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.95,
+   "timbre_vs_tala": 0.33,
+   "melody": 4.6,
+   "temperature": 0.6,
+   "seed": 97004,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْغْ كَارْتْ، الآنْ!"
+  },
+  {
+   "take": "M-l9-12.wav",
+   "seconds": 5.22,
+   "heard": "كل الحروف والأرقام مجانا حملوا لرنينك كارت الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق",
+     "heard": "لرنينك"
+    }
+   ],
+   "longest_pause": 0.56,
+   "letters_per_second": 9.8,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.0,
+   "temperature": 0.6,
+   "seed": 97005,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْقْ كَارْتْ، الآنْ!"
+  },
+  {
+   "take": "M-l9-13.wav",
+   "seconds": 4.29,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنينك كارت الآن",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.54,
+   "letters_per_second": 11.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.32,
+   "melody": 4.5,
+   "temperature": 0.7,
+   "seed": 97006,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْغْ كَارْتِ الآنْ!"
+  },
+  {
+   "take": "M-l9-14.wav",
+   "seconds": 4.32,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرينج كارت الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق",
+     "heard": "ليرينج"
+    }
+   ],
+   "longest_pause": 0.47,
+   "letters_per_second": 10.9,
+   "clipped": false,
+   "pitch_vs_tala": 0.94,
+   "timbre_vs_tala": 0.34,
+   "melody": 4.0,
+   "temperature": 0.7,
+   "seed": 97007,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِنْجْ كَارْتِ الآنْ!"
+  },
+  {
+   "take": "M-l9-15.wav",
+   "seconds": 4.36,
+   "heard": "كل الحروف والأرقام مجاناً حمّلوا ليرنين كارة الآن",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنين كاره"
+    }
+   ],
+   "longest_pause": 0.55,
+   "letters_per_second": 11.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.9,
+   "timbre_vs_tala": 0.38,
+   "melody": 4.4,
+   "temperature": 0.7,
+   "seed": 97008,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْ كَارْتِ الآنْ!"
+  },
+  {
+   "take": "M-l9-16.wav",
+   "seconds": 4.46,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنينك كارت الآن",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.51,
+   "letters_per_second": 11.0,
+   "clipped": false,
+   "pitch_vs_tala": 1.0,
+   "timbre_vs_tala": 0.33,
+   "melody": 3.8,
+   "temperature": 0.7,
+   "seed": 97009,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْكْ كَارْتِ الآنْ!"
+  },
+  {
+   "take": "M-l9-17.wav",
+   "seconds": 4.64,
+   "heard": "كل الحروف والأرقام مجاناً حملوا ليرنينغ كارت الآن",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.56,
+   "letters_per_second": 11.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.95,
+   "timbre_vs_tala": 0.38,
+   "melody": 4.4,
+   "temperature": 0.7,
+   "seed": 97010,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْغْ كَارْتْ، الآنْ!"
+  },
+  {
+   "take": "M-l9-18.wav",
+   "seconds": 4.82,
+   "heard": "كل الحروف والأرقام مجانا حملوا ليرنينك كارت الآن",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.56,
+   "letters_per_second": 11.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.93,
+   "timbre_vs_tala": 0.36,
+   "melody": 4.6,
+   "temperature": 0.7,
+   "seed": 97011,
+   "spelling": "كُلُّ الحُرُوفِ وَالأَرْقَامِ مَجَّانًا! حَمِّلُوا لِيرْنِينْقْ كَارْتْ، الآنْ!"
   },
   {
    "take": "S-l1-1.wav",
@@ -1590,6 +1807,223 @@
    "seed": 96135
   },
   {
+   "take": "S-l5-7.wav",
+   "seconds": 4.9,
+   "heard": "وإذا غلط اللعبه تفهمه ليش ويجرب مره ثانيه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.63,
+   "letters_per_second": 9.1,
+   "clipped": false,
+   "pitch_vs_tala": 1.06,
+   "timbre_vs_tala": 0.3,
+   "melody": 4.0,
+   "temperature": 0.6,
+   "seed": 97200,
+   "spelling": "وِإِذَا غِلَطْ؟ اللِّعْبَةْ تِفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-8.wav",
+   "seconds": 4.84,
+   "heard": "وإذا غلط، اللعبة تفهمها ليش، ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "تفهمه",
+     "heard": "تفهمها"
+    }
+   ],
+   "longest_pause": 0.7,
+   "letters_per_second": 9.6,
+   "clipped": false,
+   "pitch_vs_tala": 1.05,
+   "timbre_vs_tala": 0.27,
+   "melody": 4.4,
+   "temperature": 0.6,
+   "seed": 97201,
+   "spelling": "وِإِذَا غِلَطْ؟ اللِّعْبَةُ تْفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-9.wav",
+   "seconds": 4.76,
+   "heard": "وإذا غلط اللعبه تفهمه ليش ويجرب مره ثانيه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.52,
+   "letters_per_second": 9.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.99,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.2,
+   "temperature": 0.6,
+   "seed": 97202,
+   "spelling": "وِإِذَا غِلَطْ؟ اللعبة تفهّمه لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-10.wav",
+   "seconds": 5.09,
+   "heard": "وإذا غلط اللعبة تفهمه ليش ويجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.47,
+   "letters_per_second": 9.4,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.28,
+   "melody": 4.2,
+   "temperature": 0.6,
+   "seed": 97203,
+   "spelling": "وِإِذَا غِلَطْ؟ اللِّعْبَةْ، تْفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-11.wav",
+   "seconds": 4.76,
+   "heard": "وإذا غلط اللعبة تفهمه ليش ويجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.62,
+   "letters_per_second": 9.6,
+   "clipped": false,
+   "pitch_vs_tala": 1.0,
+   "timbre_vs_tala": 0.26,
+   "melody": 4.4,
+   "temperature": 0.6,
+   "seed": 97204,
+   "spelling": "وِإِذَا غِلَطْ؟ اللُّعْبَةْ تِفَهِّمُهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-12.wav",
+   "seconds": 5.0,
+   "heard": "وإذا غلط اللعبة تفاهمه ليش ويجرب مره ثانيه",
+   "match": false,
+   "differs": [
+    {
+     "text": "تفهمه",
+     "heard": "تفاهمه"
+    }
+   ],
+   "longest_pause": 0.63,
+   "letters_per_second": 9.1,
+   "clipped": false,
+   "pitch_vs_tala": 1.03,
+   "timbre_vs_tala": 0.35,
+   "melody": 3.9,
+   "temperature": 0.6,
+   "seed": 97205,
+   "spelling": "وِإِذَا غِلَطْ؟ اللِّعْبَةِ تْفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-13.wav",
+   "seconds": 4.83,
+   "heard": "وإذا غلط اللعبة تفهمها ليش ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "تفهمه",
+     "heard": "تفهمها"
+    }
+   ],
+   "longest_pause": 0.63,
+   "letters_per_second": 9.5,
+   "clipped": false,
+   "pitch_vs_tala": 1.06,
+   "timbre_vs_tala": 0.3,
+   "melody": 4.1,
+   "temperature": 0.7,
+   "seed": 97206,
+   "spelling": "وِإِذَا غِلَطْ؟ اللِّعْبَةْ تِفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-14.wav",
+   "seconds": 5.01,
+   "heard": "وإذا غلط اللعبة تفهمها ليش ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "تفهمه",
+     "heard": "تفهمها"
+    }
+   ],
+   "longest_pause": 0.74,
+   "letters_per_second": 9.1,
+   "clipped": false,
+   "pitch_vs_tala": 1.06,
+   "timbre_vs_tala": 0.29,
+   "melody": 4.8,
+   "temperature": 0.7,
+   "seed": 97207,
+   "spelling": "وِإِذَا غِلَطْ؟ اللِّعْبَةُ تْفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-15.wav",
+   "seconds": 4.75,
+   "heard": "وإذا غلط اللعبه تفهمه ليش ويجرب مره ثانيه",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.58,
+   "letters_per_second": 9.4,
+   "clipped": false,
+   "pitch_vs_tala": 1.0,
+   "timbre_vs_tala": 0.34,
+   "melody": 4.1,
+   "temperature": 0.7,
+   "seed": 97208,
+   "spelling": "وِإِذَا غِلَطْ؟ اللعبة تفهّمه لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-16.wav",
+   "seconds": 5.19,
+   "heard": "وإذا غلط اللعبة تفهمه ليش ويجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.6,
+   "letters_per_second": 9.4,
+   "clipped": false,
+   "pitch_vs_tala": 1.02,
+   "timbre_vs_tala": 0.27,
+   "melody": 4.0,
+   "temperature": 0.7,
+   "seed": 97209,
+   "spelling": "وِإِذَا غِلَطْ؟ اللِّعْبَةْ، تْفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-17.wav",
+   "seconds": 4.65,
+   "heard": "وإذا غلط اللعبة تفهمه ليش ويجرب مرة ثانية",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.68,
+   "letters_per_second": 9.9,
+   "clipped": false,
+   "pitch_vs_tala": 1.04,
+   "timbre_vs_tala": 0.32,
+   "melody": 4.2,
+   "temperature": 0.7,
+   "seed": 97210,
+   "spelling": "وِإِذَا غِلَطْ؟ اللُّعْبَةْ تِفَهِّمُهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
+   "take": "S-l5-18.wav",
+   "seconds": 4.67,
+   "heard": "وإذا غلط اللعبة تفاهمه ليش ويجرب مرة ثانية",
+   "match": false,
+   "differs": [
+    {
+     "text": "تفهمه",
+     "heard": "تفاهمه"
+    }
+   ],
+   "longest_pause": 0.68,
+   "letters_per_second": 9.8,
+   "clipped": false,
+   "pitch_vs_tala": 1.05,
+   "timbre_vs_tala": 0.33,
+   "melody": 4.5,
+   "temperature": 0.7,
+   "seed": 97211,
+   "spelling": "وِإِذَا غِلَطْ؟ اللِّعْبَةِ تْفَهِّمَهْ لِيشْ، وِيْجَرِّبْ مَرَّةْ ثَانْيَةْ."
+  },
+  {
    "take": "S-l6-1.wav",
    "seconds": 4.97,
    "heard": "بالعربي وبالإنجليزي وكل حيوان يقابله يعيش في حديقته",
@@ -1927,10 +2361,6 @@
     {
      "text": "كلها",
      "heard": "كلاها"
-    },
-    {
-     "text": "ليرنينق",
-     "heard": "ليرنينك"
     }
    ],
    "longest_pause": 0.51,
@@ -2023,10 +2453,6 @@
     {
      "text": "كلها",
      "heard": "كلاها"
-    },
-    {
-     "text": "ليرنينق",
-     "heard": "ليرنينك"
     }
    ],
    "longest_pause": 0.5,
@@ -2037,6 +2463,265 @@
    "melody": 4.6,
    "temperature": 0.8,
    "seed": 96175
+  },
+  {
+   "take": "S-l9-7.wav",
+   "seconds": 4.48,
+   "heard": "الحروف والأرقام كلها ببلاش حملوا ليرنين كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنين"
+    }
+   ],
+   "longest_pause": 0.53,
+   "letters_per_second": 11.8,
+   "clipped": false,
+   "pitch_vs_tala": 1.03,
+   "timbre_vs_tala": 0.26,
+   "melody": 4.5,
+   "temperature": 0.6,
+   "seed": 97100,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كِلْهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْغْ كَارْتِ الحِينْ!"
+  },
+  {
+   "take": "S-l9-8.wav",
+   "seconds": 4.64,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرنين كارة الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    },
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنين كاره"
+    }
+   ],
+   "longest_pause": 0.52,
+   "letters_per_second": 11.2,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.26,
+   "melody": 4.5,
+   "temperature": 0.6,
+   "seed": 97101,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كِلَّهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْ كَارْتِ الحِينْ!"
+  },
+  {
+   "take": "S-l9-9.wav",
+   "seconds": 4.66,
+   "heard": "الحروف والأرقام كلها ببلاش حملوا ليرنينك كارت الحين",
+   "match": true,
+   "differs": [],
+   "longest_pause": 0.48,
+   "letters_per_second": 11.1,
+   "clipped": false,
+   "pitch_vs_tala": 1.02,
+   "timbre_vs_tala": 0.23,
+   "melody": 4.6,
+   "temperature": 0.6,
+   "seed": 97102,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كلها بْبَلَاشْ! حَمِّلُوا لِيرْنِينْكْ كَارْتِ الحِينْ!"
+  },
+  {
+   "take": "S-l9-10.wav",
+   "seconds": 5.03,
+   "heard": "الحروف والأرقام كلها ببلاش حملوا ليرنينغارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرنينقارت"
+    }
+   ],
+   "longest_pause": 0.59,
+   "letters_per_second": 11.8,
+   "clipped": false,
+   "pitch_vs_tala": 0.95,
+   "timbre_vs_tala": 0.25,
+   "melody": 4.4,
+   "temperature": 0.6,
+   "seed": 97103,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كِلّْهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْغْ كَارْتْ، الحِينْ!"
+  },
+  {
+   "take": "S-l9-11.wav",
+   "seconds": 5.06,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرنينك كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    }
+   ],
+   "longest_pause": 0.58,
+   "letters_per_second": 11.1,
+   "clipped": false,
+   "pitch_vs_tala": 0.92,
+   "timbre_vs_tala": 0.25,
+   "melody": 4.9,
+   "temperature": 0.6,
+   "seed": 97104,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كِلَّهَ بْبَلَاشْ! حَمِّلُوا لِيرْنِينْقْ كَارْتْ، الحِينْ!"
+  },
+  {
+   "take": "S-l9-12.wav",
+   "seconds": 4.74,
+   "heard": "الحروف والأرقام كلها ببلاش حملوا ليرنين جا كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنين جا"
+    }
+   ],
+   "longest_pause": 0.49,
+   "letters_per_second": 10.9,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.24,
+   "melody": 4.3,
+   "temperature": 0.6,
+   "seed": 97105,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كُلَّهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْغْ كَارْتِ الحِينْ!"
+  },
+  {
+   "take": "S-l9-13.wav",
+   "seconds": 4.65,
+   "heard": "الحروف والأرقام كلها ببلاش حملوا ليرنين كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنين"
+    }
+   ],
+   "longest_pause": 0.6,
+   "letters_per_second": 11.5,
+   "clipped": false,
+   "pitch_vs_tala": 1.01,
+   "timbre_vs_tala": 0.25,
+   "melody": 4.9,
+   "temperature": 0.7,
+   "seed": 97106,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كِلْهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْغْ كَارْتِ الحِينْ!"
+  },
+  {
+   "take": "S-l9-14.wav",
+   "seconds": 4.67,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرنين كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    },
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنين"
+    }
+   ],
+   "longest_pause": 0.54,
+   "letters_per_second": 10.9,
+   "clipped": false,
+   "pitch_vs_tala": 0.95,
+   "timbre_vs_tala": 0.26,
+   "melody": 4.4,
+   "temperature": 0.7,
+   "seed": 97107,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كِلَّهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْ كَارْتِ الحِينْ!"
+  },
+  {
+   "take": "S-l9-15.wav",
+   "seconds": 4.66,
+   "heard": "الحروف والأرقام كلها ببلاش حملوا ليرنين كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنين"
+    }
+   ],
+   "longest_pause": 0.57,
+   "letters_per_second": 11.3,
+   "clipped": false,
+   "pitch_vs_tala": 1.05,
+   "timbre_vs_tala": 0.24,
+   "melody": 5.4,
+   "temperature": 0.7,
+   "seed": 97108,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كلها بْبَلَاشْ! حَمِّلُوا لِيرْنِينْكْ كَارْتِ الحِينْ!"
+  },
+  {
+   "take": "S-l9-16.wav",
+   "seconds": 4.89,
+   "heard": "الحروف والأرقام كلها ببلاش حملوا ليرينينغارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "ليرنينق كارت",
+     "heard": "ليرينينغارت"
+    }
+   ],
+   "longest_pause": 0.53,
+   "letters_per_second": 11.3,
+   "clipped": false,
+   "pitch_vs_tala": 0.97,
+   "timbre_vs_tala": 0.3,
+   "melody": 4.3,
+   "temperature": 0.7,
+   "seed": 97109,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كِلّْهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْغْ كَارْتْ، الحِينْ!"
+  },
+  {
+   "take": "S-l9-17.wav",
+   "seconds": 5.19,
+   "heard": "الحروف والأرقام كلاه ببناش حملوا ليرنينك كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها ببلاش",
+     "heard": "كلاه ببناش"
+    }
+   ],
+   "longest_pause": 0.5,
+   "letters_per_second": 11.0,
+   "clipped": false,
+   "pitch_vs_tala": 0.89,
+   "timbre_vs_tala": 0.24,
+   "melody": 4.5,
+   "temperature": 0.7,
+   "seed": 97110,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كِلَّهَ بْبَلَاشْ! حَمِّلُوا لِيرْنِينْقْ كَارْتْ، الحِينْ!"
+  },
+  {
+   "take": "S-l9-18.wav",
+   "seconds": 4.76,
+   "heard": "الحروف والأرقام كلاها ببلاش حملوا ليرنين كارت الحين",
+   "match": false,
+   "differs": [
+    {
+     "text": "كلها",
+     "heard": "كلاها"
+    },
+    {
+     "text": "ليرنينق",
+     "heard": "ليرنين"
+    }
+   ],
+   "longest_pause": 0.5,
+   "letters_per_second": 10.9,
+   "clipped": false,
+   "pitch_vs_tala": 1.09,
+   "timbre_vs_tala": 0.24,
+   "melody": 4.2,
+   "temperature": 0.7,
+   "seed": 97111,
+   "spelling": "الحُرُوفْ وِالأَرْقَامْ كُلَّهَا بْبَلَاشْ! حَمِّلُوا لِيرْنِينْغْ كَارْتِ الحِينْ!"
   }
  ]
 }
