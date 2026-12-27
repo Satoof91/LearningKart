@@ -47,7 +47,7 @@ async function autopilot(p, cond, timeout = 240000) {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  for (const dev of DEVICES.filter(d => !only || (only !== 'graphics' && (only === 'all' || d.id.includes(only))))) {
+  for (const dev of DEVICES.filter(d => !only || (only !== 'graphics' && (only === 'all' || d.id.split("-").includes(only))))) {
     for (const lang of ['en', 'ar']) {
       const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.s, hasTouch: true, locale: lang === 'en' ? 'en-US' : 'ar-SA' });
       const p = await ctx.newPage();
