@@ -60,8 +60,9 @@ export const LINES = {
   // letter SOUND (phonics) tied to the animal word: «بَ، بَ، بَطَّة»
   // «بَ، بَ، بَطَّة» as three short clips: engines stretch a chain of lone syllables into long vowels
   sound: L => [L.snd, L.snd, L.say],
-  find: L => `أَيْنَ حَرْفُ ${L.name}؟`,
-  wrong: L => `هَذَا حَرْفُ ${L.name}`,
+  // «القَاف» for ق only: after «ال» the voice says a proper q
+  find: L => `أَيْنَ حَرْفُ ${L.ch === 'ق' ? 'القَاف' : L.name}؟`,
+  wrong: L => `هَذَا حَرْفُ ${L.ch === 'ق' ? 'القَاف' : L.name}`,
   numberIntro: N => N.n === 0 ? 'صِفْرٌ يَعْنِي: لَا شَيْءْ' : `هَيَّا نَعُدُّ إِلَى ${N.to || N.say}`,
   gate: 'هَيَّا إِلَى البَوَّابَة!',
   newFriend: 'صَدِيقٌ جَدِيدٌ فِي حَدِيقَتِكَ!',
