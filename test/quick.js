@@ -356,7 +356,9 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
     document.querySelector(`#adans [data-n="${P.choices.find(n => n !== P.ans)}"]`).click(); await until(() => !L.add.busy); return { ans: P.ans, before, after: left() };
   });
   check('subtraction: the apples left on the tray are the answer, before and after a mistake', took.ans === took.before && took.ans === took.after, JSON.stringify(took));
-    // the letters world: every level circle shows letters, never its number
+    const mute = await p.evaluate(() => window.__lk.SYLLABLES.flat().map(x => x.tts).filter(t => !window.__lk.Voice.hasClip(t)));
+  check('every short sound (84) has its recording', !mute.length, mute.join(' '));
+  // the letters world: every level circle shows letters, never its number
   const signs = await p.evaluate(async () => {
     const L = window.__lk, out = []; L.Store.data.unlockAll = true;
     for (const t of ['letter', 'haraka', 'mailbox', 'call', 'shapes', 'madd', 'train', 'baskets', 'enletter', 'enmailbox', 'encall', 'enhouses', 'enswap', 'enchoir']) {
