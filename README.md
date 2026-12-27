@@ -79,7 +79,7 @@ The game speaks in this order of preference:
 
 The Arabic clips in `assets/voice/` are made with NAMAA-Saudi-TTS V1 (MIT), a fine-tune of Resemble Chatterbox Multilingual (MIT).
 Both allow paid apps. V2 of the Namaa model is CC BY-NC-SA, so it must not be used. The reference is the model's own built-in
-voice, not a real person. `assets/voice/VOICE.json` names the take behind every clip and lists the few clips that are not Namaa yet.
+voice, not a real person. `assets/voice/VOICE.json` names the take behind every clip.
 
 What the model needs to say every line properly:
 
