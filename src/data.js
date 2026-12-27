@@ -6,30 +6,30 @@
 export const LETTERS = [
   { ch: 'أ', snd: 'ءَ', name: 'أَلِف', word: 'أسد', say: 'أَسَد', animal: 'lion', biome: 'savanna' },
   { ch: 'ب', snd: 'بَ', name: 'بَاء', word: 'بطة', say: 'بَطَّة', animal: 'duck', biome: 'pond' },
-  { ch: 'ت', snd: 'تِ', name: 'تَاء', word: 'تمساح', say: 'تِمْسَاح', animal: 'crocodile', biome: 'pond' },
+  { ch: 'ت', snd: 'تَ', name: 'تَاء', word: 'تمساح', say: 'تِمْسَاح', animal: 'crocodile', biome: 'pond' },
   { ch: 'ث', snd: 'ثَ', name: 'ثَاء', word: 'ثعلب', say: 'ثَعْلَب', animal: 'fox', biome: 'forest' },
   { ch: 'ج', snd: 'جَ', name: 'جِيم', word: 'جمل', say: 'جَمَل', animal: 'camel', biome: 'desert' },
-  { ch: 'ح', snd: 'حِ', name: 'حَاء', word: 'حصان', say: 'حِصَان', animal: 'horse', biome: 'farm' },
+  { ch: 'ح', snd: 'حَ', name: 'حَاء', word: 'حصان', say: 'حِصَان', animal: 'horse', biome: 'farm' },
   { ch: 'خ', snd: 'خَ', name: 'خَاء', word: 'خروف', say: 'خَرُوف', animal: 'sheep', biome: 'farm' },
-  { ch: 'د', snd: 'دُ', name: 'دَال', word: 'دب', say: 'دُبّ', animal: 'bear', biome: 'forest' },
-  { ch: 'ذ', snd: 'ذِ', name: 'ذَال', word: 'ذئب', say: 'ذِئْب', animal: 'wolf', biome: 'forest' },
+  { ch: 'د', snd: 'دَ', name: 'دَال', word: 'دب', say: 'دُبّ', animal: 'bear', biome: 'forest' },
+  { ch: 'ذ', snd: 'ذَ', name: 'ذَال', word: 'ذئب', say: 'ذِئْب', animal: 'wolf', biome: 'forest' },
   { ch: 'ر', snd: 'رَ', name: 'رَاء', word: 'رنة', say: 'رَنَّة', animal: 'reindeer', biome: 'snow' },
   { ch: 'ز', snd: 'زَ', name: 'زَاي', word: 'زرافة', say: 'زَرَافَة', animal: 'giraffe', biome: 'savanna' },
-  { ch: 'س', snd: 'سُ', name: 'سِين', word: 'سلحفاة', say: 'سُلَحْفَاة', animal: 'turtle', biome: 'pond' },
-  { ch: 'ش', snd: 'شِ', name: 'شِين', word: 'شمبانزي', say: 'شِمْبَانْزِي', animal: 'chimp', biome: 'jungle' },
+  { ch: 'س', snd: 'سَ', name: 'سِين', word: 'سلحفاة', say: 'سُلَحْفَاة', animal: 'turtle', biome: 'pond' },
+  { ch: 'ش', snd: 'شَ', name: 'شِين', word: 'شمبانزي', say: 'شِمْبَانْزِي', animal: 'chimp', biome: 'jungle' },
   { ch: 'ص', snd: 'صَ', name: 'صَاد', word: 'صقر', say: 'صَقْر', animal: 'falcon', biome: 'desert' },
-  { ch: 'ض', snd: 'ضِ', name: 'ضَاد', word: 'ضفدع', say: 'ضِفْدَع', animal: 'frog', biome: 'pond' },
+  { ch: 'ض', snd: 'ضَ', name: 'ضَاد', word: 'ضفدع', say: 'ضِفْدَع', animal: 'frog', biome: 'pond' },
   { ch: 'ط', snd: 'طَ', name: 'طَاء', word: 'طاووس', say: 'طَاوُوس', animal: 'peacock', biome: 'garden' },
   { ch: 'ظ', snd: 'ظَ', name: 'ظَاء', word: 'ظبي', say: 'ظَبْيْ', animal: 'deer', biome: 'forest' },
-  { ch: 'ع', snd: 'عُ', name: 'عَيْن', word: 'عصفور', say: 'عُصْفُور', animal: 'sparrow', biome: 'garden' },
+  { ch: 'ع', snd: 'عَ', name: 'عَيْن', word: 'عصفور', say: 'عُصْفُور', animal: 'sparrow', biome: 'garden' },
   { ch: 'غ', snd: 'غَ', name: 'غَيْن', word: 'غزال', say: 'غَزَال', animal: 'gazelle', biome: 'savanna' },
-  { ch: 'ف', snd: 'فِ', name: 'فَاء', word: 'فيل', say: 'فِيل', animal: 'elephant', biome: 'savanna' },
-  { ch: 'ق', snd: 'قِ', name: 'قَاف', word: 'قرد', say: 'قِرْد', animal: 'monkey', biome: 'jungle' },
+  { ch: 'ف', snd: 'فَ', name: 'فَاء', word: 'فيل', say: 'فِيل', animal: 'elephant', biome: 'savanna' },
+  { ch: 'ق', snd: 'قَ', name: 'قَاف', word: 'قرد', say: 'قِرْد', animal: 'monkey', biome: 'jungle' },
   { ch: 'ك', snd: 'كَ', name: 'كَاف', word: 'كنغر', say: 'كَنْغَر', animal: 'kangaroo', biome: 'desert' },
   { ch: 'ل', snd: 'لَ', name: 'لَام', word: 'لاما', say: 'لَامَا', animal: 'llama', biome: 'mountain' },
   { ch: 'م', snd: 'مَ', name: 'مِيم', word: 'ماعز', say: 'مَاعِز', animal: 'goat', biome: 'mountain' },
   { ch: 'ن', snd: 'نَ', name: 'نُون', word: 'نمر', say: 'نَمِر', animal: 'tiger', biome: 'jungle' },
-  { ch: 'ه', snd: 'هُ', name: 'هَاء', word: 'هدهد', say: 'هُدْهُد', animal: 'hoopoe', biome: 'garden' },
+  { ch: 'ه', snd: 'هَ', name: 'هَاء', word: 'هدهد', say: 'هُدْهُد', animal: 'hoopoe', biome: 'garden' },
   { ch: 'و', snd: 'وَ', name: 'وَاو', word: 'وحيد القرن', say: 'وَحِيدُ القَرْن', animal: 'rhino', biome: 'savanna' },
   { ch: 'ي', snd: 'يَ', name: 'يَاء', word: 'يمامة', say: 'يَمَامَة', animal: 'dove', biome: 'garden' }
 ];
@@ -54,18 +54,21 @@ export const NUMBERS = [
 export const PRAISE = ['أَحْسَنْت!', 'رَائِع!', 'مُمْتَاز!', 'بَطَل!', 'شَاطِر!', 'عَظِيم!'];
 export const PRAISE_SHOW = ['أحسنت!', 'رائع!', 'ممتاز!', 'بطل!', 'شاطر!', 'عظيم!'];
 
+export const firstLetter = word => LETTERS.find(L => L.ch === word[0]) || LETTERS[0]; // ا أ إ آ are all the alif
 export const LINES = {
   letterIntro: L => `هَيَّا نَجْمَعُ حَرْفَ ${L.name}`,
   // letter SOUND (phonics) tied to the animal word: «بَ، بَ، بَطَّة»
   // «بَ، بَ، بَطَّة» as three short clips: engines stretch a chain of lone syllables into long vowels
   sound: L => [L.snd, L.snd, L.say],
-  find: L => `أَيْنَ حَرْفُ ${L.name}؟`,
-  wrong: L => `هَذَا حَرْفُ ${L.name}`,
+  // «القَاف» for ق only: after «ال» the voice says a proper q
+  find: L => `أَيْنَ حَرْفُ ${L.ch === 'ق' ? 'القَاف' : L.name}؟`,
+  wrong: L => `هَذَا حَرْفُ ${L.ch === 'ق' ? 'القَاف' : L.name}`,
   numberIntro: N => N.n === 0 ? 'صِفْرٌ يَعْنِي: لَا شَيْءْ' : `هَيَّا نَعُدُّ إِلَى ${N.to || N.say}`,
   gate: 'هَيَّا إِلَى البَوَّابَة!',
   newFriend: 'صَدِيقٌ جَدِيدٌ فِي حَدِيقَتِكَ!',
   wordIntro: W => `هَيَّا نَبْنِي كَلِمَةَ ${W.say}!`,
-  wordBlend: W => [W.onset, W.onset, W.say] // «دُ، دُ، دُبّ» from three short clips
+  // the letter's name, then the word: «حَاء، حُوت». The first syllable twice («حُ، حُ، حُوت») was heard as «حوحه» (owner, 27 Dec 2026)
+  wordBlend: W => [firstLetter(W.word).name, W.say]
 };
 
 // Wrong choices follow a ladder: first an easy, clearly different letter (preferably one already
@@ -138,7 +141,7 @@ export const enDistractorPool = makeDistractors(EN_LETTERS, EN_LOOK, 'AOSXHMTZ')
 // ---------------------------------------------------------------------------------------------
 // Word mode ("build the word"): hear the word, collect its letters in order, hear it blended.
 // v1 uses short animal words whose letters keep a recognisable shape (no ة / ئ / ال / لا, no
-// two-word names). `onset` is the first syllable, used in the blend «دُ، دُ، دُبّ».
+// two-word names). `onset` is the first syllable; its clip also serves the harakat.
 // A word unlocks once every one of its letters has been learned in that track.
 export const WORDS = [
   ['دب', 'دُبّ', 'دُ', 'bear', 'forest'], ['أسد', 'أَسَد', 'ءَ', 'lion', 'savanna'], ['قرد', 'قِرْد', 'قِ', 'monkey', 'jungle'],
@@ -178,10 +181,10 @@ for (const pk of WORD_PACKS.slice(1)) for (const [word, animal] of EN_PACKS[pk])
 // Shown since the owner approved the Chatterbox clip set (assets/voice/VOICE.json lists the clips still to redo).
 export const HARAKA_ENABLED = true;
 // Spoken math questions (owner approved 19 Nov 2026 after listening):
-//   Arabic: the whole question as ONE natural sentence per question, «اثْنَان، زَائِدْ، وَاحِد، يُسَاوِي؟»
+//   Arabic: the whole question as ONE natural sentence per question, «اثْنَانِ زَائِدْ وَاحِدٌ يُسَاوِي؟»
 //           (ar-QA-AmalNeural, the voice the Chatterbox clips copy; made and Whisper-checked by
 //           tools/voice-qa/math_questions.py, which must use the same texts as mathQuestion()).
-//   English: number + "plus/minus" + number + "equals" from single clips (en-US-JennyNeural, the English game voice).
+//   English: number + "plus/minus" + number + "equals" from single clips (Kokoro af_heart, the English game voice).
 export const MATH_SIGNS_SPOKEN = true;
 // Madd games (الدودة المطاطة، قطار المد): their 30 long syllables («بَا بُو بِي») are the approved short clips with
 // the vowel stretched (tools/voice-qa/madd_stretch.py; all 30 pass the length and vowel checks). On for the owner's
@@ -191,8 +194,9 @@ export const MADD_ENABLED = true;
 // (tools/voice-qa/mult_voice.py, each heard back by Whisper). On for the owner's listening test (22 Nov 2026);
 // false hides the game.
 export const MUL_ENABLED = true;
-const AR_SAY = ['صِفْر', 'وَاحِد', 'اثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة', 'عَشَرَة'];
-export const mathQuestion = (op, a, b) => `${AR_SAY[a]}، ${op === 'sub' ? 'نَاقِصْ' : 'زَائِدْ'}، ${AR_SAY[b]}، يُسَاوِي؟`;
+// A sum is one flowing sentence and the taa of its numbers is said: «ثَلَاثَةٌ زَائِدْ أَرْبَعَةٌ يُسَاوِي؟», never «ثلاثه» (owner, 26 Dec 2026)
+const AR_SUM = ['صِفْرٌ', 'وَاحِدٌ', 'اثْنَانِ', 'ثَلَاثَةٌ', 'أَرْبَعَةٌ', 'خَمْسَةٌ', 'سِتَّةٌ', 'سَبْعَةٌ', 'ثَمَانِيَةٌ', 'تِسْعَةٌ', 'عَشَرَةٌ'];
+export const mathQuestion = (op, a, b) => `${AR_SUM[a]} ${op === 'sub' ? 'نَاقِصْ' : 'زَائِدْ'} ${AR_SUM[b]} يُسَاوِي؟`;
 // every question the addition and subtraction levels can ask (see src/addition.js)
 export function mathQuestions() {
   const q = [];
@@ -223,7 +227,7 @@ export const HLINES = {
   spell: x => [x.name, x.hname, x.tts],
   // «أَيْنَ» + the syllable's own clip: engines glue «أَيْنَ بِ؟» into «أَيْنَبْ», and the child hears exactly the atom being taught
   find: x => ['أَيْنَ', x.tts],
-  howto: 'الفَتْحَةُ شَرْطَةٌ فَوْقَ الحَرْفِ، وَالكَسْرَةُ شَرْطَةٌ تَحْتَ الحَرْفِ، وَالضَّمَّةُ وَاوٌ صَغِيرَةٌ فَوْقَ الحَرْفْ'
+  howto: 'الفَتْحَةُ شَرْطَةٌ أَعْلَى الحَرْفِ، وَالكَسْرَةُ شَرْطَةٌ تَحْتَ الحَرْفِ، وَالضَّمَّةُ وَاوٌ صَغِيرَةٌ أَعْلَى الحَرْفْ'
 };
 
 export const TRACKS = {

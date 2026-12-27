@@ -11,7 +11,7 @@ The owner asked for more levels and modes to add excitement and learning value, 
 - A word opens once all its letters have been learned in that language (product owner).
 - The top panel shows the word as a pale outline that fills in colour letter by letter. Arabic stays joined while it fills, using a zero-width joiner at the edge of the coloured part. The chip shows the next letter (game designer, developer).
 - The bubbles ahead **retarget** after every pickup or miss, so the road always asks for the letter still missing. Distractors are never letters of the word. There is no fail state, and wrong picks and misses count in the honest stars.
-- Voice: the letter's name on pickup plus the question for the next letter. At the end, the blend: «دُ، دُ، دُبّ» / "F, O, X. Fox!" (sound designer: only lines neural TTS says reliably). Lines with the same text reuse one clip.
+- Voice: the letter's name on pickup plus the question for the next letter. At the end, the first letter and the word: «دَال، دُبّ» / "F, O, X. Fox!" (sound designer: only lines neural TTS says reliably). Lines with the same text reuse one clip.
 - The card shows «أ + س + د ↓ أسد» and the animal comes out of its habitat.
 - **Words:** دب أسد قرد صقر جمل نمر نسر فيل · HEN DOG PIG CAT FOX OX YAK. New animals: cat, dog, pig, hen.
 - **Avoided for now (literacy specialist):**

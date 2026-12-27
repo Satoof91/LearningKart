@@ -28,7 +28,7 @@ function items(lang) {
   for (const W of tr.words) {
     const first = W.parts[0];
     const L = letterOf(first); if (!L) continue;
-    add(first, { say: W.say, animal: W.animal, sound: lang === 'ar' ? [W.onset, W.onset, W.say] : [L.name, W.say] });
+    add(first, { say: W.say, animal: W.animal, sound: [L.name, W.say] });
   }
   return (cache[lang] = out);
 }

@@ -216,7 +216,27 @@ export const VOWEL_KINDS = ['houses', 'swap', 'choir', 'madd', 'train', 'baskets
 export const VOWEL_LANG = { houses: 'en', swap: 'en', choir: 'en', madd: 'ar', train: 'ar', baskets: 'ar', shapes: 'ar' };
 export const VOWEL_LEVELS = 10;
 const MAKE = { houses: housesLevel, swap: swapLevel, choir: choirLevel, madd: caterLevel, train: trainLevel, baskets: basketsLevel, shapes: shapesLevel };
-export const vowelLevel = (kind, i) => MAKE[kind](i);
+// What a level shows on the map: letters, not its number (owner, 27 Dec 2026: "in the letters world levels are letters").
+// `is` tells which round teaches it, and that round comes first, so the circle never promises something the level lacks.
+const Z = '\u200d', long = (ch, h) => { const t = syl(byCh(ch)[0], h, true); return { sign: t.ch, is: r => r.target.text === t.text }; };
+const shape = (sign, is) => ({ sign, is: is || (r => shapeTiles(r.word)[r.at] === sign) }), any = ch => shape(ch, r => r.ch === ch);
+const word = (pic, sign) => ({ sign, is: r => r.pic === pic }), has = sign => ({ sign, is: r => sign.toLowerCase().includes(r.v) });
+const SIGNS = {
+  shapes: [shape('س' + Z), shape('ق' + Z), shape(Z + 'ل'), shape(Z + 'م'), shape(Z + 'ح' + Z), shape(Z + 'ي' + Z), any('ن'), any('ج'), any('ف'), any('ك')],
+  madd: [long('ب', 'fa'), long('م', 'fa'), long('ب', 'da'), long('ن', 'ki'), long('ل', 'da'), long('س', 'ki'), long('د', 'da'), long('ر', 'fa'), long('ج', 'ki'), long('ف', 'da')],
+  train: [long('ن', 'fa'), long('س', 'fa'), long('ف', 'fa'), long('ب', 'da'), long('ج', 'da'), long('م', 'ki'), long('ت', 'ki'), long('ر', 'da'), long('د', 'ki'), long('ل', 'da')],
+  baskets: [word('whale', 'حُو'), word('elephant', 'فِي'), word('cup', 'كُو'), word('gazelle', 'زَا'), word('milk', 'لِي'), word('horse', 'صَا'), word('giraffe', 'رَا'), word('sheep', 'رُو'), word('bed', 'رِي'), word('sparrow', 'فُو')],
+  houses: ['AO', 'IU', 'AOU', 'EIO', 'AEU', 'A', 'E', 'I', 'O', 'U'].map(has),
+  swap: ['AO', 'OU', 'AU', 'IU', 'AE', 'A', 'E', 'I', 'O', 'U'].map(has),
+  choir: [...['A', 'E', 'I', 'O', 'U'].map(sign => ({ sign, is: r => r.letters.includes(sign) })), ...['A', 'EI', 'OU', 'AEI', 'IOU'].map(has)]
+};
+export const levelSign = (kind, i) => SIGNS[kind][i].sign;
+export function vowelLevel(kind, i) {
+  const { is } = SIGNS[kind][i]; let lv, at = -1;
+  for (let k = 0; k < 400 && at < 0; k++) { lv = MAKE[kind](i); at = lv.rounds.findIndex(is); }
+  if (at > 0) lv.rounds.unshift(...lv.rounds.splice(at, 1));
+  return lv;
+}
 
 // the clips these games add (voice.js and tools/make-voice.js read them next to voiceLines() in data.js)
 export function vowelVoiceLines() {

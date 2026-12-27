@@ -142,6 +142,7 @@ export function syllableURL(text, markColor = '#ffffff', fill = '#ffffff', strok
 }
 const shade = (hex, f) => { const c = new THREE.Color(hex); c.multiplyScalar(f); return '#' + c.getHexString(); };
 const bubbleCache = new Map();
+export const bubblesKept = () => bubbleCache.size;             // for the tests: this cache fills up to its limit and stays there
 // round glossy bubble with a big glyph (letter or digit)
 // markColor (harakat mode): the vowel mark is painted in that colour, the letter stays white
 export function bubbleTexture(text, colorHex, markColor) {

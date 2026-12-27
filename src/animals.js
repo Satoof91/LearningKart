@@ -1,24 +1,12 @@
 // Low-poly cartoon animals built from primitives (no external models, fully offline).
 // Every animal faces +Z, stands on y = 0 and exposes update(t, mode) with mode 'idle' | 'happy'.
 import * as THREE from 'three';
+import { cel, outlineAll } from './toon.js';
 
 const TAU = Math.PI * 2;
 
 // ---------- materials / geometry caches ----------
-let GRAD = null;
-function gradMap() {
-  if (GRAD) return GRAD;
-  GRAD = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
-  GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true;
-  return GRAD;
-}
-const MATS = new Map();
-export function toon(color, map) {
-  const key = color + '|' + (map ? map.uuid : '');
-  let m = MATS.get(key);
-  if (!m) { m = new THREE.MeshToonMaterial({ color, gradientMap: gradMap(), map: map || null }); MATS.set(key, m); }
-  return m;
-}
+export const toon = (color, map) => cel(color, { map: map || null });
 const BASIC = new Map();
 const basic = c => { let m = BASIC.get(c); if (!m) { m = new THREE.MeshBasicMaterial({ color: c }); BASIC.set(c, m); } return m; };
 
@@ -111,7 +99,7 @@ function smile(parent, y, z, w = 0.18, color = 0x3b1f1f) {
 }
 
 // ---------- animal class ----------
-class Animal {
+export class Animal {
   constructor(id) {
     this.id = id; this.root = new THREE.Group(); this.root.name = 'animal:' + id;
     this.inner = group(this.root); // bounces / hops
@@ -634,11 +622,15 @@ function lizard(id, o) {
 
 const SCALE = { cat: 1.25, dog: 1.2, pig: 1.15, hen: 1.15, iguana: 1.5, newt: 1.4, quail: 1.25, owl: 1.1, crocodile: 1.3, turtle: 1.25, frog: 1.15, sparrow: 1.25, dove: 1.15, duck: 1.1, hoopoe: 1.15, monkey: 1.1 };
 export const ANIMAL_IDS = Object.keys(BUILDERS);
+// Blender models (src/models.js) register a factory; any animal without a model keeps its code-built body.
+let modelFactory = null;
+export function setModelFactory(fn) { modelFactory = fn; }
 export function makeAnimal(id) {
   const b = BUILDERS[id];
   if (!b) throw new Error('unknown animal ' + id);
-  const a = b();
-  const sc = SCALE[id] || 1; a.root.scale.setScalar(sc); a.height *= sc;
-  a.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+  const made = modelFactory && modelFactory(id), a = made || b();
+  if (!made) outlineAll(a.root, 0.02, 0.06);
+  const sc = made ? 1 : SCALE[id] || 1; a.root.scale.setScalar(sc); a.height *= sc;
+  a.root.traverse(o => { if (o.isMesh) { o.castShadow = !o.userData.ink; o.receiveShadow = false; } });
   return a;
 }

@@ -16,6 +16,8 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   const ev = fn => p.evaluate(fn);
   const shot = n => p.screenshot({ path: `${OUT}/q-${n}.png` });
 
+  // levels that start with the hands: the test taps the apples, the baskets or the friends until the numbers appear
+  await p.evaluate(() => setInterval(() => { const L = window.__lk, A = L.add, G = L.mg, q = s => document.querySelector(s); if (L.S.mode === 'add' && A && A.hands) (q('#adA span:not(.cnt):not(.out)') || q('#adB')).click(); if (L.S.mode === 'mg' && G && G.handsOn) (q('#mgstage .mbk:not(.on)') || q('#mgstage .mbag.next') || q('#mgstage .mgp')).click(); }, 160));
   // ---- store ----
   const reset = await ev(() => { const L = window.__lk, d = L.Store.data; d.full = true; d.letters[0] = 3; d.totalStars = 9; L.Store.reset(); return { full: L.Store.data.full, letters: L.Store.data.letters[0] || 0 }; });
   check('reset keeps the paid unlock and clears progress', reset.full === true && reset.letters === 0, JSON.stringify(reset));
@@ -40,6 +42,37 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   // ---- words on screen ----
   const ap = await ev(() => { const L = window.__lk, out = {}; for (const l of ['ar', 'en']) { L.startLevel('number', 1, l); out[l + 1] = document.getElementById('introtext').textContent; L.startLevel('number', 2, l); out[l + 2] = document.getElementById('introtext').textContent; L.startLevel('number', 5, l); out[l + 5] = document.getElementById('introtext').textContent; } L.toMap('number'); return out; });
   check('one apple, two apples', ap.ar1 === 'اجمع تفاحة واحدة' && ap.ar2 === 'اجمع تفاحتين' && /تفاحات/.test(ap.ar5), JSON.stringify(ap));
+
+  // ---- build the bridge: every sum fits its gaps; a wrong answer costs a star, the right one brings the kart over ----
+  const br = await ev(async () => {
+    const L = window.__lk, B = L.bridge, bad = []; L.Store.data.full = true; L.Store.data.seen.push('guide:bridge'); const voice = L.Voice.enabled; L.Voice.enabled = false;
+    const f = B.frame, go = async n => { for (let i = 0; i < n * 20; i++) { f.call(B, 0.05); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }, R0 = B.g.renderer.render; B.frame = () => {};
+    B.g.renderer.render = () => {};
+    for (const l of ['ar', 'en']) for (let i = 0; i < 20; i++) { L.Store.data.unlockAll = true; L.startLevel('bridge', i, l); for (const R of B.lv.rounds) { const open = R.spans.reduce((n, p) => n + p.len - p.pre, 0); if (open !== (R.per ? R.ans * R.spans.length : R.ans) || !R.choices.includes(R.ans) || new Set(R.choices).size !== R.choices.length || R.choices.some(x => x < 1)) bad.push(R); } }
+    L.startLevel('bridge', 3, 'ar'); let first = true;
+    for (let k = 0; k < 400 && !B.done; k++) { await go(0.5); if (B.busy) continue; const n = first ? B.R.choices.find(x => x !== B.R.ans) : B.R.ans; first = false; document.querySelector(`#brans [data-n="${n}"]`).click(); }
+    await go(4); const out = { bad: bad.length, stars: L.Store.prog('bridge', 'ar')[3], end: !document.getElementById('bend').classList.contains('hidden') };
+    L.toMap(); out.closed = !B.on; delete B.frame; B.g.renderer.render = R0; L.Voice.enabled = voice; L.Store.data.unlockAll = false; L.Store.data.full = false; L.Store.data.bridge.fill(0); return out;
+  });
+  check('build the bridge: sums fit the gaps, one mistake gives two stars', br.bad === 0 && br.stars === 2 && br.end && br.closed, JSON.stringify(br));
+  // ---- the number train: the asked train is there once; both kinds of level are won, one mistake gives two stars; nothing stays behind ----
+  const nt = await ev(async () => {
+    const L = window.__lk, N = L.ntrain, bad = [], stars = [], mem = [], D = L.Store.data; D.full = D.unlockAll = true; D.seen.push('guide:ntrain', 'guide:ntbuild'); const voice = L.Voice.enabled; L.Voice.enabled = false;
+    const f = N.frame, go = async n => { for (let i = 0; i < n * 20; i++) { f.call(N, 0.05); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }, R0 = N.g.renderer.render, cheer = N.g.boardCheer; N.frame = () => {}; N.g.renderer.render = () => {}; N.g.boardCheer = async () => {};
+    for (const l of ['ar', 'en']) for (let i = 0; i < 8; i++) { L.startLevel('ntrain', i, l); for (const R of N.lv.rounds) if (N.see ? R.rows.length !== N.lv.rows || new Set(R.rows).size !== R.rows.length || !R.rows.includes(R.n) : R.loose <= R.n) bad.push([l, i, R]); }
+    for (const [i, l] of [[1, 'ar'], [5, 'en']]) {
+      L.startLevel('ntrain', i, l); let first = true;
+      for (let k = 0; k < 500 && !N.done; k++) {
+        await go(0.5); if (N.busy || N.done) continue; const n = N.R.n, want = first ? (N.see ? N.R.rows.find(x => x !== n) : n - 1) : n; first = false;
+        if (N.see) document.querySelector(`#nthits [data-n="${want}"]`).click(); else { while (N.T0.wagons.length < want) { document.querySelector('#nthits .loose').click(); await go(0.6); } document.getElementById('ntgo').click(); }
+      }
+      await go(4); stars.push(L.Store.prog('ntrain', l)[i]);
+    }
+    const end = !document.getElementById('bend').classList.contains('hidden');
+    for (let k = 0; k < 3; k++) { L.startLevel('ntrain', 5, 'ar'); await go(0.5); L.toMap(); mem.push(N.g.renderer.info.memory.geometries); }
+    const out = { bad, stars, end, closed: !N.on, mem }; delete N.frame; N.g.renderer.render = R0; N.g.boardCheer = cheer; L.Voice.enabled = voice; D.unlockAll = D.full = false; D.ntrain.fill(0); D.enNtrain.fill(0); return out;
+  });
+  check('number train: one right train per question, one mistake gives two stars, closes clean', !nt.bad.length && nt.stars.join() === '2,2' && nt.end && nt.closed && nt.mem[1] === nt.mem[2], JSON.stringify(nt));
 
   // ---- music ----
   await p.click('body', { force: true });
@@ -73,6 +106,11 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   const pins = await ev(() => { const L = window.__lk; L.Store.data.unlockAll = true; L.toMap('letter'); const n = document.querySelectorAll('.node .pin').length; L.Store.data.unlockAll = false; L.toMap('letter'); return [n, document.querySelectorAll('.node .pin').length].join(); });
   check('one kart pin on the map', pins === '1,1', pins);
   await shot('map-pin');
+  // back from a finished level the kart drives along the road to the next one; in calm mode it is simply there
+  const dv = await ev(() => { const L = window.__lk, d = L.Store.data, S = L.S, back = () => { S.lang = 'ar'; S.kind = 'letter'; S.index = 0; S.mode = 'celebrate'; L.toMap(); return document.querySelector('.node.next .pin').getAnimations().length; };
+    const keep = d.letters.slice(); d.letters.fill(0); L.toMap('letter'); d.letters[0] = 3; const drives = back(); d.settings.calm = true; L.applySettings(); d.letters[1] = 3; const calm = back(); d.settings.calm = false; L.applySettings();
+    const sil = document.querySelectorAll('.node.locked .sil').length, emoji = /\p{Extended_Pictographic}/u.test(document.getElementById('map').textContent.replace(/[★✓]/g, '')); d.letters.splice(0, keep.length, ...keep); L.toMap('letter'); return { drives, calm, sil, emoji }; });
+  check('map: the kart drives on after a level, not in calm mode; locked letters are shadows; no emoji', dv.drives === 1 && dv.calm === 0 && dv.sil > 20 && !dv.emoji, JSON.stringify(dv));
 
   // ---- number levels end with a real choice ----
   const numLevel = async wrongFirst => {
@@ -162,7 +200,7 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   check('opening the garage ends the gift news', gf.hub === 'hub' && !gf.gift && !gf.card, JSON.stringify(gf));
   const ch = await ev(() => { const L = window.__lk, c = () => [...document.querySelectorAll('#chips .chip')].length; L.toMap('letter'); const ar = c(); document.querySelector('#chips .chip[data-group=sound]').click(); const inAr = c(), tab = L.mapTab; document.querySelector('#chips .chip').click(); const back = c(); L.toMap('enletter'); const en = c(); L.toMap('letter');
     return { ar, inAr, tab, back, en }; });
-  check('letters world: four chips, the sound games behind one', ch.ar === 4 && ch.inAr >= 2 && ch.back === 4 && ch.en === 3, JSON.stringify(ch));
+  check('letters world: five chips, the sound games behind one', ch.ar === 5 && ch.inAr >= 2 && ch.back === 5 && ch.en === 4, JSON.stringify(ch));
   await shot('chips');
   await ev(() => { const d = window.__lk.Store.data; d.letters.fill(0); d.words.fill(0); window.__lk.Store.save(); });
 
@@ -196,6 +234,140 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   }
   await ev(() => window.__lk.toHub());
 
+  // ---- animal parade: friends run along after right picks, for show only ----
+  const pr = await ev(async () => {
+    const L = window.__lk, S = L.S, P = L.parade, d = L.Store.data, sleep = ms => new Promise(r => setTimeout(r, ms)), until = async f => { for (let i = 0; i < 400 && !f(); i++) await sleep(50); };
+    S.noAdapt = true; if (!d.seen.includes('tut')) d.seen.push('tut'); d.letters.fill(0); d.letters[3] = d.letters[4] = d.letters[5] = 1; L.toMap('letter');
+    const start = async () => { L.startLevel('letter', 9, 'ar'); S.introDone = true; await until(() => S.mode === 'drive' && S.pickups.some(q => q.kind === 'target')); };
+    const take = kind => { const q = S.pickups.find(q => q.kind === kind && q.alive); L.hitPickup(q); };
+    await start(); const n = [P.count], own = L.cur().animal; take('target'); n.push(P.count); take('wrong'); n.push(P.count); take('target'); n.push(P.count);
+    const ids = () => P.r.map(r => r.a.id); L.Voice.stop(); await until(() => S.pickups.some(q => q.kind === 'target' && q.alive)); take('target'); n.push(P.count); const three = ids();
+    await until(() => S.pickups.some(q => q.kind === 'target' && q.alive)); take('target'); n.push(P.count); const wrong = S.wrong;
+    const inScene = () => { let c = 0; L.scene.children.forEach(o => { if (/^animal:/.test(o.name)) c++; }); return c; }; const on = inScene();
+    L.setPaused(true); L.toMap('letter'); const left = [P.count, P.stock.length, inScene()];
+    await start(); take('target'); await start(); const again = P.count;                      // restart
+    S.collected = S.need; await until(() => S.arch); S.speed = 25; S.timeScale = 4; await until(() => S.mode === 'celebrate'); S.timeScale = 1; const stars = L.Store.prog('letter', 'ar')[9]; L.toHub();
+    return { n, three, own, wrong, on, left, again, stars, gone: inScene() };
+  });
+  check('parade: one friend per right pick, three at most, none for a wrong pick', pr.n.join() === '0,1,1,2,3,3' && pr.wrong === 1, JSON.stringify(pr));
+  check('parade: friends already met, all different, never the animal of the level', new Set(pr.three).size === 3 && !pr.three.includes(pr.own), JSON.stringify(pr));
+  check('parade: everybody is gone after leaving, on a restart too', pr.on === 3 && pr.left.join() === '0,0,0' && pr.again === 0 && pr.gone === 0, JSON.stringify(pr));
+  check('parade: does not change the stars', pr.stars === 3, JSON.stringify(pr));
+  const pw = await ev(async () => { const L = window.__lk, S = L.S; L.startLevel('word', 0, 'ar'); S.introDone = true; for (let i = 0; i < 200 && !(S.mode === 'drive' && S.pickups.some(q => q.kind === 'target')); i++) await new Promise(r => setTimeout(r, 50)); L.hitPickup(S.pickups.find(q => q.kind === 'target')); const c = L.parade.count; L.toHub(); return c; });
+  check('parade: only on letter levels', pw === 0, pw);
+  await ev(() => { const d = window.__lk.Store.data; d.letters.fill(0); window.__lk.Store.save(); });
+
+  // ---- listening race «من ينادي؟» ----
+  const cl = await ev(() => { const L = window.__lk, bad = []; const out = {};
+    for (const l of ['ar', 'en']) { const v = L.callLevels(l), tr = L.TRACKS[l]; out[l] = v.length; out[l + 'Stars'] = new Set(v.map(x => x.id)).size; out[l + 'Letters'] = v.map((x, i) => (x.letters ? i : '')).join('');
+      v.forEach((x, i) => { if (x.rounds.length !== 5 || !x.rounds.some(r => r[0].id === x.id)) bad.push(l + i + ' star');
+        for (const f of [x, ...x.rounds.flat()]) { if (!f || !f.say) { bad.push(l + i); continue; } if (!L.Voice.hasClip(f.say)) bad.push(l + i + ' no name ' + f.id); if (!L.Sound.hasCall(f.id)) bad.push(l + i + ' no call ' + f.id); if (f.sound && ![f.sound].flat().every(t => L.Voice.hasClip(t))) bad.push(l + i + ' no sound ' + f.id); }
+        for (const [a, b] of x.rounds) { if (a.id === b.id) bad.push(l + i + ' same'); if (x.letters && (!a.own || !b.own || a.ch === b.ch || !tr.letters.some(t => t.ch === a.ch && t.animal === a.id))) bad.push(l + i + ' letter ' + a.id + b.id); } }); }
+    out.free = [0, 4, 5, 9].map(i => L.Purchase.isFree('call', i)); out.bad = bad; return out; });
+  check('calls: 10 levels per language, own star animals, letters only in the last three', cl.ar === 10 && cl.en === 10 && cl.arStars === 10 && cl.enStars === 10 && cl.arLetters === '789' && cl.enLetters === '789', JSON.stringify(cl));
+  check('calls: every animal has its call and its recorded name', cl.bad.length === 0, cl.bad.join());
+  check('calls: levels 1-5 free, the rest with the full game', cl.free.join() === 'true,true,false,false', cl.free.join());
+  const cr = await ev(async () => {
+    const L = window.__lk, S = L.S, R = L.race, d = L.Store.data, o = { overlap: 0, early: 0, log: [] }, nap = ms => new Promise(r => setTimeout(r, ms)), until = async (f, n = 900) => { for (let i = 0; i < n && !f(); i++) await nap(20); return !!f(); };
+    const nums = JSON.stringify([d.numbers, d.enNumbers, d.letters]), watch = setInterval(() => { if (L.Sound.calling && L.Voice.busy) o.overlap++; if (R.phase === 'call' && S.pickups.some(q => q.spr && q.alive && q.d && q.kind !== 'coin' && q.pop == null)) o.early++; }, 4);
+    const round = async kind => { S.timeScale = 4; await until(() => R.phase === 'call'); S.timeScale = 1; o.called = (o.called || 0) + (await until(() => L.Sound.calling, 60) ? 1 : 0); if (S.pickups.some(q => q === (R.R || {}).tp && q)) o.early++; await until(() => R.phase === 'choose'); const w = R.R.who.id; S.speed = 0; L.hitPickup(kind === 'target' ? R.R.tp : R.R.wp); return w; };
+    const race = async (picks, lang, i) => { L.startLevel('call', i, lang); await until(() => S.mode === 'drive'); const who = []; for (const k of picks) who.push(await round(k)); const joined = L.parade.count; S.timeScale = 4; await until(() => S.arch); await until(() => S.mode === 'celebrate', 1500); S.timeScale = 1; return { who, joined, need: S.need, wrong: S.wrong, col: S.collected }; };
+    if (!d.seen.includes('guide:call')) d.seen.push('guide:call');
+    o.a = await race(['target', 'wrong', 'target', 'wrong', 'target', 'target', 'target'], 'ar', 0); await nap(3500); o.ar = d.call.join(''); L.toMap(); o.tab = !!document.querySelector('#chips .chip.on svg.ear');
+    o.b = await race(['target', 'target', 'target', 'target', 'target'], 'en', 1); o.en = d.enCall.join(''); o.same = JSON.stringify([d.numbers, d.enNumbers, d.letters]) === nums;
+    // sound off: the animal looks out of the bush instead, and the race goes on
+    d.settings.sfx = false; L.applySettings(); L.startLevel('call', 0, 'ar'); await until(() => S.mode === 'drive'); S.timeScale = 4; o.mute = await until(() => R.phase === 'choose') && !!R.R.bush.peep; S.timeScale = 1; d.settings.sfx = true; L.applySettings();
+    // pause during a call, then leave
+    L.startLevel('call', 0, 'ar'); await until(() => S.mode === 'drive'); S.timeScale = 4; await until(() => R.phase === 'call'); S.timeScale = 1; await until(() => L.Sound.calling, 60); L.setPaused(true); await nap(200); o.quiet = !L.Sound.calling; L.setPaused(false); o.again = await until(() => R.phase === 'choose'); L.toHub(); o.left = R.bushes.length + L.parade.count; o.on = R.on;
+    clearInterval(watch); return o; });
+  const same = cr.a.who[1] === cr.a.who[2] && cr.a.who[3] === cr.a.who[4];
+  check('calls: five right picks, the same animal calls again after a wrong one', cr.a.need === 5 && cr.a.col === 5 && cr.a.wrong === 2 && same && cr.b.wrong === 0, JSON.stringify(cr));
+  check('calls: 2 mistakes 2 stars, none 3 stars, each language its own list', cr.ar === '2000000000' && cr.en === '0300000000' && cr.tab, JSON.stringify(cr));
+  check('calls: numbers and letters keep their own progress', cr.same, JSON.stringify(cr));
+  check('calls: the bubbles wait for the call, voice and calls never together', cr.called === 12 && cr.overlap === 0 && cr.early === 0, JSON.stringify(cr));
+  check('calls: with the sound off the animal shows itself', cr.mute, JSON.stringify(cr));
+  check('calls: pause stops the call, going on repeats it, leaving clears the race', cr.quiet && cr.again && cr.left === 0 && !cr.on, JSON.stringify(cr));
+
+  // ---- my zoo: opens from the sticker book, a tap says the call and then the name, nothing stays behind ----
+  await ev(() => { const L = window.__lk, d = L.Store.data; d.full = true; d.settings.sfx = d.settings.voice = true; d.settings.calm = false; L.applySettings(); d.letters.fill(2); L.toHub(); }); await wait(700);
+  await ev(() => document.querySelector('.wcard.w-stickers').click()); await wait(700);
+  const zo = await ev(async () => { const L = window.__lk, z = L.zoo, V = L.Voice, info = L.renderer.info, o = {}, nap = ms => new Promise(r => setTimeout(r, ms)), until = async (f, n = 200) => { for (let i = 0; i < n && !f(); i++) await nap(50); return !!f(); };
+    const said = [], say = V.say; V.say = function (t, ...a) { said.push(t); return say.call(this, t, ...a); }; let over = 0; const watch = setInterval(() => { if (V.busy && L.Sound.calling) over++; }, 15);
+    const visit = async () => { document.getElementById('stkzoo').click(); await until(() => z.on && z.acts.length > 2 && z.acts.every(r => r.born > 0.3)); };
+    await visit(); o.mode = L.S.mode; o.shown = z.acts.length; o.all = [...z.met].every(id => z.home.has(id)); o.nav = document.querySelectorAll('#zonav button').length; o.tray = document.querySelectorAll('#zotray button').length; await nap(450);
+    const who = z.acts.filter(r => L.Sound.hasCall(r.id) && Math.abs(r.x - z.cx) < 12).slice(0, 2), pad = document.getElementById('zopad'); o.who = who.length;
+    // through the real pointer path: the finger goes down and up on the animal
+    const tap = r => { const [x, y] = z.scr(r.x, r.h * 0.5 - r.wet * r.h * 0.2, r.z); for (const t of ['pointerdown', 'pointerup']) pad.dispatchEvent(new PointerEvent(t, { pointerId: 5, clientX: x, clientY: y, bubbles: true })); };
+    tap(who[0]); o.first = z.saying; o.call = await until(() => L.Sound.calling, 40); o.name = await until(() => said.length > 0) && said[0] === z.g.info(o.first).say; o.medal = document.getElementById('zomedal').classList.contains('on'); await until(() => !z.saying); said.length = 0;
+    // quick taps on two animals: one voice, and the last animal's name is the one that is said
+    for (let i = 0; i < 8; i++) { z.hello(who[i % 2]); await nap(60); } o.end = await until(() => !z.saying) && said.length <= 2 && said[said.length - 1] === z.g.info(who[1].id).say; o.said = said.join();
+    const btn = k => document.querySelector('#zotray [data-k=' + k + ']').click(); btn('apple'); o.treat = z.treats.length === 1 && await until(() => z.treats.length === 0, 400);
+    btn('bubbles'); await until(() => z.bubbles.length > 3); const n = z.bubbles.length, b = z.bubbles.find(b => !b.gone), q = z.scr(b.x, b.y, b.z); o.pop = z.tap(q[0], q[1]) === 'bubble' && n > 3; btn('ball'); o.ball = !!z.ball; btn('dance'); o.dance = z.danceT >= 0;
+    for (let i = 0; i < 12; i++) btn('carrot'); o.cap = z.treats.length <= 4;
+    const cx = z.cx; for (const [t, x] of [['pointerdown', 500], ['pointermove', 440], ['pointermove', 380], ['pointerup', 380]]) pad.dispatchEvent(new PointerEvent(t, { pointerId: 6, clientX: x, clientY: 330, bubbles: true })); o.drag = z.cx > cx + 1 || cx > z.lim(999) - 2; o.max = z.acts.length <= 10;
+    // back: zoo, book, hub; leaving in the middle of a call is silent, and a second visit leaves no more than the first
+    z.hello(z.acts.find(r => L.Sound.hasCall(r.id)) || z.acts[0]); await nap(300); document.getElementById('zoback').click(); o.book = L.S.mode; o.quiet = !V.busy && !L.Sound.calling; o.empty = !z.scene && !z.acts.length && !document.querySelector('.zoghost'); await nap(900); const m1 = [info.memory.geometries, info.memory.textures];
+    for (let i = 0; i < 2; i++) { await visit(); await nap(300); L.onBack ? L.onBack() : document.getElementById('zoback').click(); await nap(900); } const m2 = [info.memory.geometries, info.memory.textures]; o.leak = m2[0] <= m1[0] && m2[1] <= m1[1] + 1; o.mem = [m1, m2].join(' > ');
+    // a new player: one guest, and bushes that show the way
+    const d0 = JSON.stringify([L.Store.data.letters, L.Store.data.words, L.Store.data.enLetters, L.Store.data.enWords]); for (const k of ['letters', 'words', 'enLetters', 'enWords']) L.Store.data[k].fill(0); document.getElementById('stkzoo').click(); await until(() => z.acts.length && z.acts[0].born > 0.2); o.guest = z.acts.length === 1; const bu = z.bushes.find(b => b.G.visible); if (bu) z.shakeBush(bu); await nap(500); o.road = !!bu && !document.getElementById('zoroad').classList.contains('hidden'); document.getElementById('zoroad').click(); o.map = L.S.mode; o.off = !z.on;
+    const d = L.Store.data; [d.letters, d.words, d.enLetters, d.enWords] = JSON.parse(d0); V.say = say; clearInterval(watch); o.over = over; L.toHub(); o.hub = L.S.mode; return o; });
+  check('zoo: opens from the book with the friends, eight places and seven things to do', zo.mode === 'zoo' && zo.shown >= 3 && zo.all && zo.nav === 8 && zo.tray === 7, JSON.stringify(zo));
+  check('zoo: a tap gives the call, then the name and the letter medal', !!zo.first && zo.call && zo.name && zo.medal, JSON.stringify(zo));
+  check('zoo: quick taps end with one name, calls and voice never together', zo.end && zo.over === 0, JSON.stringify(zo));
+  check('zoo: treat is eaten, bubbles pop, ball, dance, never too many treats, drag looks along', zo.treat && zo.pop && zo.ball && zo.dance && zo.cap && zo.drag && zo.max, JSON.stringify(zo));
+  check('zoo: back leads to the book, silent and empty, nothing stays in memory', zo.book === 'stickers' && zo.quiet && zo.empty && zo.leak, JSON.stringify(zo));
+  check('zoo: a new player finds a guest, and a bush shows the road to the next level', zo.guest && zo.road && zo.map === 'map' && zo.off && zo.hub === 'hub', JSON.stringify(zo));
+  // ---- worlds of the race: a fixed table, two in memory at most, nothing left behind ----
+  const wt = await ev(() => { const f = window.__lk.worldTheme, row = (k, n, l) => Array.from({ length: n }, (_, i) => f(k, i, l)[1] === 'n' ? 'S' : f(k, i, l)[0] === 's' ? 'U' : 'm').join(''); return { letter: row('letter', 13), haraka: row('haraka', 13), number: row('number', 11), call: row('call', 6), word: row('word', 14), other: [f('add', 9), f('mailbox', 9), f('review', 4), f(undefined, 0), f('letter', -1)].join() }; });
+  check('worlds: the first levels are the meadow, then snow, then sunset, fixed by level', wt.letter === 'mmmmSSSSUUUUm' && wt.haraka === wt.letter && wt.number === 'mmmSSSUUUmm' && wt.call === 'mmSSUU' && /^mmmSSSUU(U|m)/.test(wt.word) && wt.other === 'meadow,meadow,meadow,meadow,meadow', JSON.stringify(wt));
+  const wm = await p.evaluate(async () => {
+    const L = window.__lk, info = L.renderer.info.memory, seen = [], frames = n => new Promise(r => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); }), slots = JSON.stringify(L.ZOO.slots);
+    L.S.noAdapt = true; let kept = 0, same = true, sane = true;
+    for (let k = 0; k < 12; k++) { L.startLevel('letter', k % 2 ? 8 : 4, 'ar'); await frames(3); seen.push([L.ZOO.world, info.geometries, info.textures, L.bubblesKept()]); kept = Math.max(kept, L.ZOO.kept.size); same = same && JSON.stringify(L.ZOO.slots) === slots; sane = sane && L.ZOO.trees.length > 100 && L.ZOO.decor.length > 10 && L.ZOO.decor.every(g => g.userData.at && g.visible) && L.ZOO.lines.length > 10; }
+    const air = L.ZOO.air.mesh.geometry, all = air.instanceCount; document.body.classList.add('calm'); await frames(2); const calm = air.instanceCount, still = L.ZOO.air.still; document.body.classList.remove('calm');
+    L.toTitle(); const title = L.ZOO.world; L.startLevel('letter', 4, 'ar'); L.toHub(); const hub = L.ZOO.world; L.startLevel('letter', 4, 'ar'); L.openGarage('title'); const garage = L.ZOO.world; L.closeGarage(); L.toTitle();
+    return { seen, kept, same, sane, all, calm, still, home: [title, hub, garage].join() };
+  });
+  check('worlds: twelve changes leave no geometry or texture behind, two worlds in memory', wm.kept === 2 && wm.seen[4][0] === 'snow' && wm.seen[5][0] === 'sunset' && Math.abs(wm.seen[10][1] - wm.seen[4][1]) <= 4 && Math.abs(wm.seen[11][1] - wm.seen[5][1]) <= 4 && wm.seen[11][2] - wm.seen[5][2] <= 2 + wm.seen[11][3] - wm.seen[5][3], JSON.stringify(wm));
+  check('worlds: same enclosure places, trees and decor in each', wm.same && wm.sane, JSON.stringify(wm));
+  check('worlds: no flakes, petals or fireflies in calm mode', wm.all > wm.still && wm.calm === wm.still, JSON.stringify([wm.all, wm.calm, wm.still]));
+  check('worlds: title, hub and garage are the meadow', wm.home === 'meadow,meadow,meadow', wm.home);
+
+  // ---- the finger reaches every answer: nothing unseen lies over a house, a basket, a box or a number ----
+  const cov = await p.evaluate(async () => {
+    const L = window.__lk, bad = [], nap = ms => new Promise(r => setTimeout(r, ms)); let seen = 0;
+    for (const [k, i, l] of [['houses', 0, 'en'], ['houses', 3, 'en'], ['swap', 0, 'en'], ['choir', 0, 'en'], ['madd', 0, 'ar'], ['train', 0, 'ar'], ['baskets', 0, 'ar'], ['baskets', 3, 'ar'], ['shapes', 0, 'ar'], ['mailbox', 1, 'ar'], ['add', 3, 'ar'], ['mul', 4, 'ar']]) {
+      L.Store.data.seen.push('guide:' + k, 'intro:vowels-en', 'intro:vowels-ar', 'lesson:add-ar', 'lesson:mul-5'); L.startLevel(k, i, l); await nap(900);
+      for (const e of document.querySelectorAll('#vgpick [data-k], #vgstage button[data-k], #mail .mbox, #adans button, #mgans button')) {
+        const q = e.getBoundingClientRect(); if (!q.width || e.closest('.hidden') || getComputedStyle(e).display === 'none') continue; seen++;
+        for (const [x, y] of [[0.5, 0.3], [0.5, 0.5], [0.5, 0.75], [0.3, 0.6], [0.7, 0.6]]) { const o = document.elementFromPoint(q.left + q.width * x, q.top + q.height * y); if (!o || !e.contains(o)) bad.push([k, i, e.dataset.k || e.textContent, x, y, o && (o.id || String(o.className))].join()); }
+      }
+      L.toHub(); await nap(60);
+    }
+    return { seen, bad };
+  });
+  check('every answer of the board games takes the finger', cov.seen > 30 && !cov.bad.length, JSON.stringify(cov));
+
+// subtraction with the hands: whichever apples the child takes, exactly the right number stays, also after a wrong answer
+  const took = await p.evaluate(async () => {
+    const L = window.__lk, nap = ms => new Promise(r => setTimeout(r, ms)), until = async f => { for (let i = 0; i < 300 && !f(); i++) await nap(50); };
+    L.Store.data.seen.push('guide:sub', 'lesson:sub-ar'); L.startLevel('sub', 1, 'ar'); await until(() => L.S.mode === 'add' && L.add.op === 'sub' && !L.add.busy && !L.add.hands);
+    const P = L.add.list[L.add.round], left = () => document.querySelectorAll('#adA span[data-i]:not(.out)').length, before = left();
+    document.querySelector(`#adans [data-n="${P.choices.find(n => n !== P.ans)}"]`).click(); await until(() => !L.add.busy); return { ans: P.ans, before, after: left() };
+  });
+  check('subtraction: the apples left on the tray are the answer, before and after a mistake', took.ans === took.before && took.ans === took.after, JSON.stringify(took));
+    const mute = await p.evaluate(() => window.__lk.SYLLABLES.flat().map(x => x.tts).filter(t => !window.__lk.Voice.hasClip(t)));
+  check('every short sound (84) has its recording', !mute.length, mute.join(' '));
+  // the letters world: every level circle shows letters, never its number
+  const signs = await p.evaluate(async () => {
+    const L = window.__lk, out = []; L.Store.data.unlockAll = true;
+    for (const t of ['letter', 'haraka', 'mailbox', 'call', 'shapes', 'madd', 'train', 'baskets', 'enletter', 'enmailbox', 'encall', 'enhouses', 'enswap', 'enchoir']) {
+      L.toMap(t); await new Promise(r => setTimeout(r, 120)); const g = [...document.querySelectorAll('#world .node:not(.review)')].map(n => (n.querySelector('.glyph,.badge') || n).textContent.trim());
+      if (!g.length || g.some(x => /[0-9٠-٩]/.test(x))) out.push(t + ':' + g.join(','));
+    }
+    return out;
+  });
+  check('the letters world shows letters on its levels, no numbers', !signs.length, signs.join(' | '));
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }

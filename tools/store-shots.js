@@ -22,7 +22,7 @@ function seed(lang) {
   const L = window.__lk, d = L.Store.data;
   d.settings.uiLang = lang; d.settings.voice = false; d.settings.music = false; d.settings.sfx = false;
   const fill = (a, n, st) => { for (let i = 0; i < n; i++) a[i] = st[i % st.length]; };
-  fill(d.letters, 9, [3, 3, 2, 3]); fill(d.enLetters, 9, [3, 2, 3]); fill(d.numbers, 6, [3]); fill(d.enNumbers, 6, [3]);
+  fill(d.letters, 18, [3, 3, 2, 3]); fill(d.enLetters, 18, [3, 2, 3]); fill(d.numbers, 6, [3]); fill(d.enNumbers, 6, [3]);
   fill(d.words, 3, [3, 2]); fill(d.enWords, 3, [3, 3, 2]);
   d.totalStars = 214; d.kart = 1; d.look = { body: 'racer', hat: 'cap', skin: 1, pilot: lang === 'en' ? 'bear' : 'lion', driver: lang === 'en' ? 'girl' : 'boy' };
   d.full = true; L.Store.save();
@@ -46,8 +46,8 @@ async function autopilot(p, cond, timeout = 240000) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  for (const dev of DEVICES.filter(d => !only || (only !== 'graphics' && (only === 'all' || d.id.includes(only))))) {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const dev of DEVICES.filter(d => !only || (only !== 'graphics' && (only === 'all' || d.id.split("-").includes(only))))) {
     for (const lang of ['en', 'ar']) {
       const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.s, hasTouch: true, locale: lang === 'en' ? 'en-US' : 'ar-SA' });
       const p = await ctx.newPage();
@@ -58,57 +58,29 @@ async function autopilot(p, cond, timeout = 240000) {
       const tr = lang; // the learning track follows the interface language in the screenshots
       console.log(dev.id, lang);
       if (mapsOnly) { await p.evaluate(tr => window.__lk.toMap(tr === 'en' ? 'enword' : 'word'), tr); await wait(2500); await shoot(p, dev, lang, 6, 'word-packs'); await ctx.close(); continue; }
-      // 1 title
-      await wait(2500); await shoot(p, dev, lang, 1, 'title');
-      // 2 letter level: bubbles on the road
-      await p.evaluate(tr => { const L = window.__lk; L.startLevel('letter', 9, tr); L.S.timeScale = 2; }, tr);
-      await autopilot(p, 'window.__lk.S.mode === "drive" && window.__lk.S.collected >= 1');
-      await p.evaluate(() => { window.__lk.S.timeScale = 1; });
-      await p.waitForFunction(() => { const L = window.__lk, S = L.S; return S.pickups.some(q => q.alive && q.kind === 'target' && L.T.delta(S.u, q.u) > 22 && L.T.delta(S.u, q.u) < 34); }, null, { timeout: 120000 });
-      await shoot(p, dev, lang, 2, 'letters');
-      // 3 letter celebration
-      await p.evaluate(() => { window.__lk.S.timeScale = 2.5; });
-      await autopilot(p, 'window.__lk.S.mode === "celebrate"');
-      await wait(3500); await shoot(p, dev, lang, 3, 'new-friend');
-      // 4 word mode: the word fills in letter by letter
-      await p.evaluate(tr => { const L = window.__lk; L.startLevel('word', tr === 'en' ? 4 : 1, tr); L.S.timeScale = 2; }, tr);
-      await autopilot(p, 'window.__lk.S.mode === "drive" && window.__lk.S.collected >= 2');
-      await p.evaluate(() => { window.__lk.S.timeScale = 1; });
-      await p.waitForFunction(() => { const L = window.__lk, S = L.S; return S.pickups.some(q => q.alive && q.kind === 'target' && L.T.delta(S.u, q.u) > 22 && L.T.delta(S.u, q.u) < 34); }, null, { timeout: 120000 });
-      await wait(400); await shoot(p, dev, lang, 4, 'words');
-      // 5 counting apples
-      await p.evaluate(tr => { const L = window.__lk; L.startLevel('number', 5, tr); L.S.timeScale = 2.5; }, tr);
-      await autopilot(p, 'window.__lk.S.mode === "celebrate"');
-      await p.evaluate(() => { window.__lk.S.timeScale = 1; });
-      await p.waitForFunction('window.__lk.S.countSaid', null, { timeout: 120000 }); await wait(1200); await shoot(p, dev, lang, 5, 'counting');
-      await p.evaluate(() => clearInterval(window.__ap));
-      // 6 map with word packs
-      await p.evaluate(tr => window.__lk.toMap(tr === 'en' ? 'enword' : 'word'), tr); await wait(2500);
-      await shoot(p, dev, lang, 6, 'word-packs');
-      // 7 garage
-      await p.evaluate(() => window.__lk.openGarage('map')); await wait(4000);
-      await shoot(p, dev, lang, 7, 'garage');
-      // more race moments (the owner asked for gameplay): a letter about to be caught, apples on the road,
-      // harakat syllables on the road, and the character tab with an animal at the wheel
-      await p.evaluate(() => window.__lk.closeGarage());
-      const ahead = (lo, hi, aligned) => p.waitForFunction(([lo, hi, aligned]) => { const L = window.__lk, S = L.S; return S.mode === 'drive' && S.pickups.some(q => q.alive && (q.kind === 'target' || q.kind === 'apple') && L.T.delta(S.u, q.u) > lo && L.T.delta(S.u, q.u) < hi && (!aligned || Math.abs(S.d - q.d) < 1.2)); }, [lo, hi, aligned], { timeout: 180000 });
-      await p.evaluate(tr => { const L = window.__lk; L.startLevel('letter', 2, tr); L.S.timeScale = 2; }, tr);
-      await autopilot(p, 'window.__lk.S.mode === "drive" && window.__lk.S.collected >= 1');
-      await p.evaluate(() => { window.__lk.S.timeScale = 1; });
-      await ahead(6, 10, true); await shoot(p, dev, lang, 8, 'catch');
-      await p.evaluate(() => clearInterval(window.__ap));
-      await p.evaluate(tr => { const L = window.__lk; L.startLevel('number', 7, tr); L.S.timeScale = 2; }, tr);
-      await p.waitForFunction('window.__lk.S.mode === "drive"', null, { timeout: 120000 });
-      await wait(3000); await p.evaluate(() => { window.__lk.S.timeScale = 1; });
-      await ahead(16, 30, false); await wait(300); await shoot(p, dev, lang, 9, 'apples');
-      await p.evaluate(() => { const L = window.__lk; L.Store.data.letters[1] = Math.max(1, L.Store.data.letters[1]); L.startLevel('haraka', 1, 'ar'); L.S.timeScale = 2; });
-      await autopilot(p, 'window.__lk.S.mode === "drive" && window.__lk.S.collected >= 1');
-      await p.evaluate(() => { window.__lk.S.timeScale = 1; });
-      await ahead(20, 32, false); await shoot(p, dev, lang, 10, 'harakat');
-      await p.evaluate(() => clearInterval(window.__ap));
-      await p.evaluate(lang => { const L = window.__lk; L.toMap(); L.Store.data.look.driver = lang === 'en' ? 'lion' : 'camel'; L.Store.save(); L.setKart(); L.openGarage('map'); }, lang);
-      await wait(1500); await p.click('.gtab:nth-child(4)', { force: true }); await wait(4000);
-      await shoot(p, dev, lang, 11, 'character');
+      const shot = (n, name) => shoot(p, dev, lang, n, name);
+      // a wanted bubble at a good reading distance in front of the kart
+      const ahead = (lo, hi) => p.waitForFunction(([lo, hi]) => { const L = window.__lk, S = L.S; return S.mode === 'drive' && S.pickups.some(q => q.alive && q.kind === 'target' && L.T.delta(S.u, q.u) > lo && L.T.delta(S.u, q.u) < hi); }, [lo, hi], { timeout: 180000 });
+      const race = async (kind, i, picks) => {
+        await p.evaluate(([kind, i, tr]) => { const L = window.__lk; L.startLevel(kind, i, tr); L.S.timeScale = 2; L.S.noAdapt = true; }, [kind, i, tr]);
+        await autopilot(p, `window.__lk.S.mode === "drive" && window.__lk.S.collected >= ${picks}`);
+        await p.evaluate(() => { window.__lk.S.timeScale = 1; });
+        await ahead(18, 32); await wait(300);
+      };
+      const board = async (kind, i, ms = 6000) => { await p.evaluate(([kind, i, tr]) => window.__lk.startLevel(kind, i, tr), [kind, i, tr]); await wait(ms); };
+      const stop = () => p.evaluate(() => { clearInterval(window.__ap); window.__lk.keys.arrowleft = window.__lk.keys.arrowright = false; });
+      // 1-8 go to both stores (Google Play takes 8 at most), 9 and 10 only to Apple
+      await wait(2500); await shot(1, 'title');
+      await race('letter', 9, 2); await shot(2, 'letters'); await stop();
+      await race('word', tr === 'en' ? 4 : 1, 1); await shot(3, 'words'); await stop();
+      await board('ntrain', 5); await shot(4, 'number-train');
+      await board('bridge', 1); await shot(5, 'bridge');
+      if (lang === 'ar') { await board('shapes', 2); await shot(6, 'letter-shapes'); } else { await board('mailbox', 2); await shot(6, 'mailbox'); }
+      await board('div', 0); await shot(7, 'sharing');
+      await p.evaluate(() => window.__lk.openZoo()); await wait(6000); await shot(8, 'zoo');
+      await p.evaluate(() => window.__lk.toHub()); await wait(2500); await shot(9, 'home');
+      if (lang === 'ar') await board('mailbox', 2); else { await p.evaluate(() => window.__lk.openGarage('hub')); await wait(4000); }
+      await shot(10, lang === 'ar' ? 'mailbox' : 'garage');
       await ctx.close();
     }
   }
@@ -120,18 +92,14 @@ async function autopilot(p, cond, timeout = 240000) {
     await p.setContent(`<body style="margin:0"><img src="${icon}" style="width:512px;height:512px;display:block"></body>`);
     await p.setViewportSize({ width: 512, height: 512 }); await wait(300);
     await p.screenshot({ path: path.join(OUT, 'play-icon-512.png'), clip: { x: 0, y: 0, width: 512, height: 512 } });
-    const bg = path.join(OUT, 'screenshots', 'play-phone-1920x1080', 'en-4-words.png');
-    const bgData = fs.existsSync(bg) ? 'data:image/png;base64,' + fs.readFileSync(bg).toString('base64') : '';
+    // the feature graphic is the game's own title poster, without the buttons
     await p.setViewportSize({ width: 1024, height: 500 });
-    await p.setContent(`<body style="margin:0;width:1024px;height:500px;overflow:hidden;font-family:'Trebuchet MS',sans-serif;background:#8fd3ff">
-      <div style="position:absolute;inset:0;background:url('${bgData}') center/cover"></div>
-      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(43,27,107,.82) 0%,rgba(43,27,107,.55) 45%,rgba(43,27,107,0) 75%)"></div>
-      <img src="${icon}" style="position:absolute;left:48px;top:60px;width:150px;height:150px;border-radius:34px;box-shadow:0 8px 0 rgba(0,0,0,.25)">
-      <div style="position:absolute;left:48px;top:236px;color:#fff;font-weight:900;font-size:76px;text-shadow:0 5px 0 #ff4d6d">LearningKart</div>
-      <div style="position:absolute;left:52px;top:340px;color:#fff;font-weight:800;font-size:30px">ABC · أ ب ت · 123 — race, learn, read!</div>
-    </body>`);
-    await wait(500);
-    await p.screenshot({ path: path.join(OUT, 'play-feature-1024x500.png') });
+    await p.goto(URL); await p.waitForFunction('window.__lk && window.__lk.S.mode === "title"', null, { timeout: 120000 });
+    await p.evaluate(seed, 'en'); await p.reload();
+    await p.waitForFunction('window.__lk && window.__lk.S.mode === "title"', null, { timeout: 120000 });
+    await p.addStyleTag({ content: '#title button{visibility:hidden!important}' });
+    await wait(3000);
+    await p.screenshot({ path: path.join(OUT, 'play-feature-1024x500.png'), timeout: 120000 });
     await ctx.close();
   }
   await browser.close();

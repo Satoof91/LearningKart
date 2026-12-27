@@ -30,7 +30,19 @@ Built with Three.js and packaged for **Android** and **iOS** with [Capacitor 8](
 6. **Numbers**: collect *n* apples (each one is counted aloud), then exactly *n* apples appear one by one on a table, each with its number (counted right to left). Zero shows an empty basket: «صفر يعني لا شيء».
 
 ### Word mode (map tabs **كلمات** and **Words**)
-Hear the word, collect its letters in order, hear it blended: «دُ، دُ، دُبّ» / "F, O, X. Fox!". The word fills in at the top (Arabic stays joined). A word opens once all its letters are learned. Words: دب أسد قرد صقر جمل نمر نسر فيل · HEN DOG PIG CAT FOX OX YAK.
+Hear the word, collect its letters in order, then the first letter and the word: «دَال، دُبّ» / "F, O, X. Fox!". The word fills in at the top (Arabic stays joined). A word opens once all its letters are learned. Words: دب أسد قرد صقر جمل نمر نسر فيل · HEN DOG PIG CAT FOX OX YAK.
+
+### The number train (Numbers world, «قطار الأرقام»)
+What a number *is*: three is always a train of three wagons. Step 1 «See it» (levels 1–4) asks which parked train has three; step 2 «How many?» (levels 5–8) lets the child hook wagons onto the kart and decide when to stop, and then an animal looks for each wagon. The number is named first, then counted, and the numeral comes last. Levels in `src/ntraindata.js`, scene in `src/ntrain.js`, spoken lines in `src/mathvoice.js`; the six planned steps and the reasons behind them are in `docs/NUMBER-TRAIN.md`.
+
+### Why an answer is wrong (every game)
+A wrong answer is never only a cross. The voice and the sign say what the child's answer means, the picture shows the difference, and the child tries again: «هذا أقل. ما زال هناك تفاح لم نعدّه» while the forgotten apples light up. The lines, the choice of the line that fits the mistake and the clue for each letter are in `src/why.js`; while driving, a card shows what was picked beside what is wanted. The second mistake in a round is counted aloud together.
+
+### Addition, subtraction, multiplication and division
+The first levels start with the hands: tap the apples together, take them away, count basket by basket, share them out; the numbers to choose from come afterwards. ×5 counts hands (five fingers each) and ×10 counts tens. Division («القسمة», `src/divide.js`) has the first five of its fifteen planned levels: share fairly, fill bags, plant rows.
+
+### Build the bridge (Numbers world, «ابنِ الجسر»)
+The road is broken over a river: the child taps how many planks are missing, they fly into the gaps, and the kart drives over them to a waiting animal. A wrong answer shows itself: too few planks and the kart stops at the hole, too many and the rest falls into the water. One picture for counting, +, −, × and ÷ in 20 levels (`src/bridgedata.js`, scene in `src/bridge.js`); the first level of each operation is always open. Every question has a recorded line (`src/mathvoice.js`).
 
 ### Garage (🛠️ on the title screen and the map)
 Kart body, colour, hat, the **character** at the wheel (a boy or a girl with a skin tone, or any animal of the game, all free) and an **animal co-pilot** (any animal friend the child has met). Items are bought with the **stars collected on the road**: the same count the map header, the race and the garage show. Buying spends the stars and the item stays owned (no real money, no ads); free items are always owned. A level whose stars reach a new item shows "🎁 Enough stars for a garage prize!". Items and prices are in `src/garage.js`.
@@ -63,27 +75,19 @@ The game speaks in this order of preference:
 - Then run `npm run build` (or `npm run sync`). Parent settings show how many recorded clips are in use.
 
 
-### The shipped Arabic voice: Chatterbox (open model, MIT)
+### The shipped Arabic voice: Namaa (open model, MIT)
 
-The Arabic clips in `assets/voice/` come from Resemble Chatterbox Multilingual (voice cloned from one verified sentence,
-`tools/voice-qa/ref/amal-haraka-howto.mp3`). The models need a GPU-less cloud box, not a laptop; the recipe and the
-engine comparison are in `tools/voice-qa/bench/cloud/REPORT.md`. Pipeline (all under `tools/voice-qa/`):
+The Arabic clips in `assets/voice/` are made with NAMAA-Saudi-TTS V1 (MIT), a fine-tune of Resemble Chatterbox Multilingual (MIT).
+Both allow paid apps. V2 of the Namaa model is CC BY-NC-SA, so it must not be used. The reference is the model's own built-in
+voice, not a real person. `assets/voice/VOICE.json` names the take behind every clip.
 
-```
-local_tts.py --engine chatterbox --ids all --out bench/cloud/chatterbox-all   # generate (cloud venv)
-bench_judge.py bench/cloud/chatterbox-all                                     # Whisper ×3 + formants -> judge.json
-cloud_cand.py chatterbox                                                      # -> cand/chatterbox/<id>.mp3 + report.json
-listen.py --cand chatterbox                                                   # listen.html for the owner's ear
-choose.py --from chatterbox                                                   # install into assets/voice, then npm run build
-```
+What the model needs to say every line properly:
 
-`assets/voice/VOICE.json` names the installed voice and lists the clips kept from the previous (Amal) set until they are
-regenerated: `truncated` (Chatterbox burst under 0.25 s), `wrong` (wrong consonant or the letter name), `word` (word cut
-short or misread; the owner hears Chatterbox words as too fast). Those Amal clips had ~1.2 s of trailing silence each and
-were trimmed with ffmpeg `silenceremove`, so the voice chain after a pick fits the road before the next pair.
-A second Chatterbox pass (`tools/voice-qa/retry_*.py`, several takes per id with a padded cut; see
-`tools/voice-qa/bench/cloud/RETRY.md`) regenerated the 172 weak ids: every take the judge passed is installed (`retry` in
-VOICE.json), a stopgap is replaced only when Whisper heard the target text itself, the rest stay on the Amal clip.
+- A ة or tanween inside a sentence is written out the way it is heard: «وَاحِدَتُنْ فَقَط» for «وَاحِدَةٌ فَقَط».
+- ق often comes out as a dialect g, so several takes are recorded and only takes with a proper ق are used. The model can't say
+  «فَوْقَ», so the lines say «عَلَيْهَا» or «أَعْلَى» instead.
+- Every take is checked for the right words (Whisper) and for ة, ق and the lone sounds (`tools/voice-qa/taa_check.py`). The owner's
+  ear decides on the doubtful ones.
 
 ## What's in the mobile app
 
