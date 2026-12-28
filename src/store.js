@@ -44,6 +44,8 @@ const DEFAULT = () => ({
   bridge: Array(20).fill(0), enBridge: Array(20).fill(0),
   // the number train: room for all six steps (24 levels), the first two are in the game
   ntrain: Array(24).fill(0), enNtrain: Array(24).fill(0),
+  // the parents' cards (src/notices.js): first start, last «new version» card, «rate the game» cards
+  notice: { first: 0, upd: '', updAt: 0, rateN: 0, rateAt: 0, rated: false },
   // game modes the child has opened (a new mode shows a NEW tag until then)
   seen: [],
   settings: { sfx: true, music: true, voice: true, haptics: true, hint: true, tilt: false, flip: false, speed: 'normal', voiceName: '', voiceRate: 'normal', uiLang: 'ar', practiceMix: false, timer: 0, calm: false, bigText: false, captions: false }
@@ -66,6 +68,8 @@ function sanitize(d) {
   out.call = arr(d.call, 10, 3); out.enCall = arr(d.enCall, 10, 3);
   out.ntrain = arr(d.ntrain, 24, 3); out.enNtrain = arr(d.enNtrain, 24, 3);
   out.bridge = arr(d.bridge, 20, 3); out.enBridge = arr(d.enBridge, 20, 3);
+  const nt = (d.notice && typeof d.notice === 'object') ? d.notice : {};
+  out.notice = { first: int(nt.first, 0, 1e14, 0), upd: typeof nt.upd === 'string' ? nt.upd.slice(0, 20) : '', updAt: int(nt.updAt, 0, 1e14, 0), rateN: int(nt.rateN, 0, 99, 0), rateAt: int(nt.rateAt, 0, 1e14, 0), rated: !!nt.rated };
   out.mulMiss = {};
   if (d.mulMiss && typeof d.mulMiss === 'object') for (const k of Object.keys(d.mulMiss).slice(0, 120)) if (/^\d{1,2}x\d{1,2}$/.test(k)) { const n = int(d.mulMiss[k], 0, 999, 0); if (n > 0) out.mulMiss[k] = n; }
   for (const k of VOWEL_KEYS) out[k] = arr(d[k], 10, 3);
@@ -120,7 +124,7 @@ export const Store = {
     if (isNative) { try { Preferences.set({ key: KEY, value: s }).catch(() => {}); } catch (e) { /* ignore */ } }
   },
   // reset clears the child's progress only: the paid unlock, the kart and the settings stay
-  reset() { const k = this.data.kart, st = this.data.settings, full = this.data.full; this.data = DEFAULT(); this.data.kart = k; this.data.settings = st; this.data.full = full; keepInUse(this.data); this.save(); },
+  reset() { const k = this.data.kart, st = this.data.settings, full = this.data.full, nt = this.data.notice; this.data = DEFAULT(); this.data.notice = nt; this.data.kart = k; this.data.settings = st; this.data.full = full; keepInUse(this.data); this.save(); },
   // learning stars: the sum of the 1-3 stars of every finished level in every track (the map's progress)
   learnStars() { return learnStarsOf(this.data); },
   // progress array for a track: kind 'letter' | 'number', lang 'ar' | 'en'

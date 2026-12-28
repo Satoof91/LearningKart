@@ -368,6 +368,29 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
     return out;
   });
   check('the letters world shows letters on its levels, no numbers', !signs.length, signs.join(' | '));
+  // ---- parents' cards: a new version, rate the game (a stand-in for the store, and a clock we can move) ----
+  const nt2 = await p.evaluate(async () => {
+    const L = window.__lk, N = L.Notices, D = L.Store.data, $ = id => document.getElementById(id), out = {}, calls = [], DAY = 864e5; let t = 1e12, up = 1, fail = false;
+    const open = () => !$('notice').classList.contains('hidden'), hide = () => $('notice').classList.add('hidden'), keep = { ...N };
+    const visit = async () => { hide(); N.checkedAt = 0; L.toTitle(); await new Promise(r => setTimeout(r, 30)); return open() ? $('notice').dataset.kind : null; };
+    const gate = () => { for (const c of String(L.Gate.ans)) document.querySelector(`#pgpad [data-k="${c}"]`).click(); document.querySelector('#pgpad [data-k="✓"]').click(); };
+    out.web = await visit();
+    N.native = true; N.ios = true; N.now = () => t;
+    N.api = { getAppUpdateInfo: async () => { if (fail) throw new Error('offline'); return { updateAvailability: up, availableVersionName: '9.9' }; }, openAppStore: async o => { calls.push(o.appId); }, performImmediateUpdate: async () => { calls.push('play'); return { code: 0 }; } };
+    D.letters.fill(3); D.notice = { first: 0, upd: '', updAt: 0, rateN: 0, rateAt: 0, rated: false };
+    out.day0 = await visit(); t += 3 * DAY; out.rate = await visit(); out.again = await visit();
+    t += 15 * DAY; out.rate2 = await visit(); L.Store.reset(); L.Store.data.letters.fill(3); out.kept = L.Store.data.notice.rateN;
+    up = 2; out.upd = await visit(); out.pill = !$('updbtn').classList.contains('hidden'); out.same = await visit(); t += DAY; out.next = await visit();
+    $('ncgo').click(); out.gated = !calls.length && !$('pgate').classList.contains('hidden'); gate(); await 0; out.ios = calls.pop();
+    t += DAY; L.startLevel('letter', 0, 'ar'); N.checkedAt = 0; await L.showNotice(); out.level = open();
+    L.toTitle(); await new Promise(r => setTimeout(r, 30)); hide();
+    N.ios = false; N.immediate = true; await N.openUpdate(); out.play = calls.pop();
+    up = 1; t += 15 * DAY; out.rate3 = await visit(); $('ncgo').click(); gate(); await 0; out.review = calls.pop(); t += 60 * DAY; out.done = await visit();
+    fail = true; out.offline = await visit(); out.pillOff = $('updbtn').classList.contains('hidden');
+    Object.assign(N, keep); N.update = null; L.Store.data.notice.rated = true; L.toTitle(); return out;
+  });
+  check('new version card: once a day, the button stays, never in a level, the gate comes before the store', nt2.web === null && nt2.upd === 'update' && nt2.pill && nt2.same === null && nt2.next === 'update' && nt2.gated && nt2.ios === '6834414902' && nt2.level === false && nt2.play === 'play' && nt2.offline === null && nt2.pillOff, JSON.stringify(nt2));
+  check('rating card: after real play, again after two weeks, never after the parent rated', nt2.day0 === null && nt2.rate === 'rate' && nt2.again === null && nt2.rate2 === 'rate' && nt2.kept === 2 && nt2.rate3 === 'rate' && nt2.review === '6834414902?action=write-review' && nt2.done === null, JSON.stringify(nt2));
   check('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   if (failed) { console.error(`${failed} check(s) FAILED`); process.exit(1); }
