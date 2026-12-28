@@ -727,6 +727,9 @@ body.calm .vword .fl{transition-timing-function:ease}
 .langbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(43,27,107,.25)}
 #tlang{position:absolute;top:calc(12px + var(--st));right:calc(14px + var(--sr));border:3px solid #1c1216;box-shadow:0 4px 0 #1c1216}
 [dir=rtl] #tlang{right:auto;left:calc(14px + var(--sl))}
+/* a newer version is in the store: a gold button under the language button until the app is updated */
+#updbtn{position:absolute;top:calc(12px + var(--st) + clamp(40px,9vh,56px) + 14px);right:calc(14px + var(--sr));font-size:clamp(15px,4vh,24px);z-index:2}
+[dir=rtl] #updbtn{right:auto;left:calc(14px + var(--sl))}
 /* English interface: left-to-right details */
 [dir=ltr] .tg::after{right:auto;left:3px;transition:left .2s}
 [dir=ltr] .tg.on::after{left:29px}
@@ -915,6 +918,11 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 #introimg{width:clamp(110px,42vh,310px);height:clamp(110px,42vh,310px);object-fit:contain;border-radius:50%;border:4px solid #1c1216;padding:1.2vh;
   background:radial-gradient(circle,#fff7da 34%,transparent 60%),repeating-conic-gradient(#ffd23f 0 15deg,#ffeaa3 0 30deg);box-shadow:inset 0 0 0 5px #fff}
 #introtext{font-weight:800;font-size:clamp(20px,6.6vh,46px);line-height:1.5;padding:0 1.1em .08em;margin:1.4vh 0 -3.6vh;white-space:nowrap}
+/* parents' cards: a new version, rate the game (src/notices.js) */
+#notice .box{text-align:center;max-width:min(92vw,580px)}
+#notice p{margin:0;font-weight:700;font-size:clamp(14px,4vh,21px);line-height:1.5}
+#notice p.dim{opacity:.65;font-size:clamp(12px,3.2vh,16px)}
+#ncart{font-size:clamp(30px,10vh,60px);line-height:1.35;letter-spacing:.08em}
 /* parent gate */
 #pgate{z-index:40}
 #pgate .box{width:min(92vw,560px)}
@@ -961,7 +969,7 @@ img.syl{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 .gitem.shake{animation:shake .4s}
 .gempty{grid-column:1/-1;text-align:center;font-weight:700;font-size:clamp(14px,3.8vh,20px);padding:2vh}
 #mgarage{font-size:clamp(18px,5vh,28px)}
-#pgclose,#pwclose,#agclose{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl))}
+#pgclose,#pwclose,#agclose,#ncclose{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl))}
 #intro.out .card{transition:transform .5s ease-in,opacity .5s;transform:translate(-30vw,-30vh) scale(.2);opacity:0}
 @keyframes zoomIn{from{transform:scale(.2) rotate(-10deg);opacity:0}}
 
@@ -1053,6 +1061,7 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
 
 <div id="title" class="screen hidden">
   <button class="langbtn" data-lang id="tlang" aria-label="English">EN</button>
+  <button id="updbtn" class="cbtn gold hidden"></button>
   <div class="tcol">
     <div class="logo" role="img" aria-label="LearningKart"><b>Learning</b><b>Kart</b></div>
     <div class="sub" data-i18n="sub">حديقة الحروف والأرقام</div>
@@ -1060,6 +1069,17 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
       <button id="play" class="cbtn green"><span data-i18n="play">العب</span><svg viewBox="0 0 24 24"><path fill="#fff" d="M16 5 7 12l9 7z"/></svg></button>
       <button id="garagebtn" class="cbtn blue"><span>🛠️</span><span data-i18n="garage">المرآب</span></button>
     </div>
+  </div>
+</div>
+
+<div id="notice" class="overlay hidden">
+  <button id="ncclose" class="cbtn pink round" data-icon="close" data-aria="close" aria-label="close"></button>
+  <div class="box">
+    <div id="ncart"></div>
+    <h2 id="nctitle"></h2>
+    <p id="ncbody"></p>
+    <div class="srow"><button id="ncgo" class="cbtn green"></button><button id="nclater" class="cbtn blue"></button></div>
+    <p id="ncpar" class="dim"></p>
   </div>
 </div>
 
@@ -1277,6 +1297,8 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
       <button id="vtest" class="cbtn blue" data-i18n="vtest">تجربة الصوت</button>
       <button id="vinstall" class="cbtn blue hidden" data-i18n="vinstall">تثبيت الصوت العربي</button>
       <button id="spw" class="cbtn gold"></button>
+      <button id="srate" class="cbtn gold hidden"></button>
+      <button id="supd" class="cbtn green hidden"></button>
       <button id="sunlock" class="cbtn">فتح كل المراحل</button>
       <button id="sreset" class="cbtn pink">مسح التقدم</button>
     </div>

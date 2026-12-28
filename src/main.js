@@ -33,6 +33,7 @@ import { makeAnimal, ANIMAL_IDS } from './animals.js';
 import { preloadModels, makeRunner } from './models.js';
 import { makeFriend, isAnimal } from './friends.js';
 import { Purchase, FREE_WORDS } from './purchase.js';
+import { Notices } from './notices.js';
 import { buildTrack, buildZoo, warmWorlds, makeHabitat, makeAppleTable, makeKart, makeArch, makeApple, makeStar, makeBoostPad, glowMaterial, blobTex, Confetti, FENCE, LANE, GATE_U } from './world.js';
 import { LOOK, worldTheme } from './theme.js';
 import { loadFonts, bubblesKept, bubbleTexture, drawWord, drawWordProgress, drawSyllable, syllableURL, FONT, roundRect } from './text.js';
@@ -168,6 +169,7 @@ function applyUiLang() {
   document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute('aria-label', u.aria[el.dataset.aria] || el.dataset.aria));
   document.querySelectorAll('[data-lang]').forEach(b => { b.textContent = u.switchTo; b.setAttribute('aria-label', u.switchLabel); });
   if (ZOO) ZOO.setBanner(u.banner);
+  noticeButtons();
 }
 function toggleUiLang() {
   Sound.init(); Sound.click();
@@ -1038,7 +1040,7 @@ function menuCamera(dt) {
 function toTitle() {
   clearLevel(); populateZoo(-1, true);
   S.mode = 'title'; S.modeT = 0; S.u = GATE_U + 15; S.d = 0; S.speed = 0; syncKart(0);
-  showScreen('title');
+  showScreen('title'); showNotice();
 }
 let mapTab = 'letter', wordPack = 'zoo';
 // map tab -> track: 'letter' | 'haraka' | 'number' | 'word' (Arabic), 'enletter' | 'ennumber' | 'enword' (English)
@@ -1127,7 +1129,7 @@ function toHub() {
   showScreen('hub');
   renderHub(true);
   Sound.startMusic();
-  sleepCheck();
+  sleepCheck(); showNotice();
 }
 function openWorld(world) {
   const lang = trackLang();
@@ -2167,6 +2169,7 @@ function onBack() {
   if (!$('sleep').classList.contains('hidden')) return;
   if (!$('pgate').classList.contains('hidden')) { clearInterval(Gate.timer); $('pgate').classList.add('hidden'); return; }
   if (!$('askgu').classList.contains('hidden')) { $('askgu').classList.add('hidden'); return; }
+  if (!$('notice').classList.contains('hidden')) { $('notice').classList.add('hidden'); return; }
   if (!$('settings').classList.contains('hidden')) { $('settings').classList.add('hidden'); if (S.mode === 'hub') renderHub(); else if (S.mode === 'map') renderMap(); return; }
   if (['drive', 'intro', 'arrive'].includes(S.mode)) { if (!S.paused) setPaused(true); return; }
   if (!$('paywall').classList.contains('hidden')) { closePaywall(); return; }
@@ -2231,6 +2234,36 @@ function askGrownup() {
 }
 $('agclose').addEventListener('click', () => { Sound.click(); $('askgu').classList.add('hidden'); });
 $('agbtn').addEventListener('click', () => { $('askgu').classList.add('hidden'); openGate(() => openPaywall(true)); });
+// ---------- parents' cards: a new version, rate the game (src/notices.js) ----------
+const storeGo = kind => (kind === 'update' ? Notices.openUpdate() : Notices.openRating());
+function noticeButtons() {
+  const u = ui().note, up = !!Notices.update;
+  $('updbtn').textContent = '🎁 ' + u.newBtn; $('updbtn').classList.toggle('hidden', !up);
+  $('supd').textContent = '🎁 ' + u.newBtn; $('supd').classList.toggle('hidden', !up);
+  $('srate').textContent = '💛 ' + u.rateBtn; $('srate').classList.toggle('hidden', !Notices.native);
+}
+function openNotice(kind) {
+  const u = ui().note, [title, body, go] = u[kind];
+  $('ncart').textContent = kind === 'update' ? '🎁' : '⭐⭐⭐⭐⭐';
+  $('nctitle').textContent = title; $('ncbody').textContent = body; $('ncgo').textContent = go; $('nclater').textContent = u.later; $('ncpar').textContent = '🔒 ' + u.parents;
+  $('notice').dataset.kind = kind; $('notice').dir = ui().dir;
+  $('notice').classList.remove('hidden');
+}
+// the card that is due, only on a quiet screen: the title or the hub, with nothing open on top
+async function showNotice() {
+  await Notices.check(); noticeButtons();
+  if (!['title', 'hub'].includes(S.mode) || document.hidden || document.querySelector('.overlay:not(.hidden)')) return;
+  const kind = Notices.due(); if (!kind) return;
+  Notices.shown(kind); openNotice(kind);
+}
+const closeNotice = () => { Sound.click(); $('notice').classList.add('hidden'); };
+$('ncclose').addEventListener('click', closeNotice);
+$('nclater').addEventListener('click', closeNotice);
+$('ncgo').addEventListener('click', () => { const k = $('notice').dataset.kind; closeNotice(); openGate(() => storeGo(k)); });
+$('updbtn').addEventListener('click', () => { Sound.click(); openNotice('update'); });
+// in the settings the parent has already passed the gate
+$('supd').addEventListener('click', () => { Sound.click(); storeGo('update'); });
+$('srate').addEventListener('click', () => { Sound.click(); storeGo('rate'); });
 // ---------- full-game unlock (parents) ----------
 function openPaywall(fromSettings) {
   const u = ui(), full = Purchase.isFull();
@@ -2304,6 +2337,7 @@ function openSettings() {
   $('sreset').textContent = ui().reset; $('sreset').dataset.armed = '';
   $('sunlock').textContent = unlockText(); $('srep').textContent = '📊 ' + ui().rep.btn;
   $('spw').textContent = Purchase.isFull() ? ui().pwOwned : '⭐ ' + ui().pwTitle;
+  noticeButtons();
   $('settings').classList.remove('hidden');
 }
 // ---------- parents' report (behind the gate, from the settings): stars per world, and what to practise ----------
@@ -2502,12 +2536,12 @@ async function boot() {
       Sound.suspend();
     }
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.mode !== 'boot' && !S.paused) Sound.resume(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.mode !== 'boot' && !S.paused) Sound.resume(); if (!document.hidden && S.mode !== 'boot') showNotice(); });
   toTitle();
   $('loading').classList.add('hidden');
   requestAnimationFrame(frame);
   setTimeout(() => { S.warm = warmWorlds(renderer, camera, scene); }, 1500);
   // test hook (headless checks)
-  window.__lk = { bridge, ntrain, worldTheme, bubblesKept, zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
+  window.__lk = { Notices, showNotice, bridge, ntrain, worldTheme, bubblesKept, zoo, openZoo, parade, race, finish, buildStage, get ZOO() { return ZOO; }, kartRef: () => kart, callLevels, openReport, openPractice, Gate, askGrownup, Sound, HARAKA_ENABLED, SYLLABLES, HLINES, sylAt, bubbleTexture, thumb, Purchase, openPaywall,  keys, touch, S, T, startLevel, toMap, toHub, renderHub, openStickers, playState, sleepCheck, applySettings, get rv() { return RV; }, reviewTap, toTitle, mailTap, addTap, get mail() { return M; }, get add() { return A; }, get vg() { return vowelState(); }, get mg() { return mulState(); }, mulAnswer, vowelAnswer, startVowel, introState, hitPickup, Store, Voice, cur, celebrate, scene, camera, renderer, setPaused, openSettings, openGate, onBack, openGarage, closeGarage, setKart, metAnimals, TRACKS, get TR() { return TR; } };
 }
 boot();

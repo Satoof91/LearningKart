@@ -145,7 +145,7 @@ The step-by-step beta guide (Google Play internal testing + TestFlight) is in [d
 - **Full-game unlock:** a one-time non-consumable `full_game` (src/purchase.js, Capgo native-purchases). Letters and numbers are free in both languages, plus the first 5 animal words per language. Purchase and restore always go through the parent gate.
 - **Build numbers:** Android reads `VERSION_CODE` / `VERSION_NAME`; CI passes the run number. iOS: raise *Build* in Xcode for every upload.
 - **Store graphics:** run `npm run build && node tools/store-shots.js`. Screenshots for every required size, the Play icon and the feature graphic go to `store/` (gitignored).
-- **Kids policies:** no ads, accounts, analytics or network calls, and no INTERNET permission of our own (Play Billing adds what it needs). The iOS privacy manifest is `ios/App/App/PrivacyInfo.xcprivacy`.
+- **Kids policies:** no ads, accounts or analytics. The only network call is the store's own «is there a newer version?» check (`src/notices.js`), and no INTERNET permission of our own (Play Billing adds what it needs). The links to the store page (update, rate) sit behind the parent gate. The iOS privacy manifest is `ios/App/App/PrivacyInfo.xcprivacy`.
 
 ## Project layout
 

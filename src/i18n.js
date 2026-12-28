@@ -46,6 +46,11 @@ export const UI = {
     vUnknown: 'اضغط "تجربة الصوت" للتأكد من نطق الحروف.',
     // the numbers are written as words, so a child who knows the digit shapes cannot just match them
     gate: (a, b) => `للوالدين فقط: ${a} × ${b} = ؟`, gateDigit: arDigits, gateWait: s => `حاول مرة أخرى بعد ${s} ثانية`,
+    note: {
+      parents: 'للوالدين', later: 'لاحقاً', newBtn: 'تحديث جديد', rateBtn: 'قيّم اللعبة',
+      update: ['يوجد تحديث جديد! 🎉', 'نزلت نسخة أحدث من اللعبة. تقدّم طفلك محفوظ ولن يضيع.', 'حدّث الآن'],
+      rate: ['قيّم LearningKart', 'تقييمك في المتجر يساعد عائلات أخرى على إيجاد اللعبة.', 'قيّم اللعبة']
+    },
     askGrown: 'اطلب من شخص كبير', askBtn: 'أنا شخص كبير', pwPending: 'الدفع قيد الانتظار. سيُفتح كل شيء عند اكتماله.',
     pwTitle: 'افتح اللعبة كاملة', pwBody: (n, h, m) => `${n} كلمة جديدة في البيت والسوق والبحر والطبيعة${h ? `، و${h} حرفاً بالحركات (بَ بِ بُ)` : ''}${m ? `، و${m} مرحلة في صندوق البريد و«من ينادي؟» والحساب وألعاب المد والحروف المتحركة` : ''}، وكل ما يُضاف لاحقاً.`,
     pwFree: 'الحروف والأرقام مجانية دائماً.', pwBuy: p => `افتح الكل – ${p}`, pwRestore: 'استعادة الشراء', pwParents: 'للوالدين فقط',
@@ -90,6 +95,11 @@ export const UI = {
     vNoneWeb: 'This browser has no Arabic voice. Try Edge or Safari, or install Arabic in the device settings.',
     vUnknown: 'Tap "Test voice" to check the letter voice.',
     gate: (a, b) => `Parents only: ${a} × ${b} = ?`, gateDigit: n => String(n), gateWait: s => `Try again in ${s} seconds`,
+    note: {
+      parents: 'For parents', later: 'Later', newBtn: 'New update', rateBtn: 'Rate the game',
+      update: ['A new version is here! 🎉', 'There is a newer version of the game. Your child\'s progress is saved and stays.', 'Update now'],
+      rate: ['Rate LearningKart', 'Your rating in the store helps other families find the game.', 'Rate the game']
+    },
     askGrown: 'Ask a grown-up', askBtn: 'I am a grown-up', pwPending: 'The payment is pending. Everything unlocks when it completes.',
     pwTitle: 'Unlock the full game', pwBody: (n, h, m) => `${n} more words for home, market, sea and nature${h ? `, ${h} more Arabic letters with vowel marks` : ''}${m ? `, ${m} more mailbox, listening, math and vowel game levels` : ''}, plus everything added later.`,
     pwFree: 'Letters and numbers are always free.', pwBuy: p => `Unlock all – ${p}`, pwRestore: 'Restore purchase', pwParents: 'For parents only',
