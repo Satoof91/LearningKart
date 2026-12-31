@@ -7,7 +7,8 @@ import { VOWEL_KINDS, VOWEL_LANG, VOWEL_LEVELS, levelSign } from './vowels.js';
 import { MUL_LEVELS } from './mult.js';
 import { Bridge } from './bridge.js';
 import { BRIDGE_LEVELS, bridgeSign } from './bridgedata.js';
-import { NumberTrain } from './ntrain.js';
+import { TenTrain } from './tentrain.js';
+import { HOME_ART, homeOf } from './homework.js';
 import { DIV_LEVELS } from './divide.js';
 import { WHY, LETTER_CLUE, plain, whySum } from './why.js';
 import { TRAIN_LEVELS, trainStep } from './ntraindata.js';
@@ -1107,12 +1108,15 @@ function openStickers() {
   $('stkzoo').innerHTML = gateArt(ui().zoo) + zooMet().slice(0, 2).map((id, i) => `<img class="zp${i}" alt="" data-pal="${id}">`).join(''); $('stkzoo').setAttribute('aria-label', ui().zoo);
   requestAnimationFrame(() => $('stkzoo').querySelectorAll('img').forEach(im => { im.src = thumb(im.dataset.pal); }));
   const grid = $('stkgrid'); grid.scrollTop = 0;
-  grid.innerHTML = items.map((x, i) => x.stars > 0
+  // a home mission that was done has a sticker too
+  const home = TRAIN_LEVELS.map((l, i) => (l.home && Store.data.home[i] ? `<button class="stk gold hw" data-h="${i}">${HOME_ART[l.home]}<i>${ICON.star}</i></button>` : '')).join('');
+  grid.innerHTML = home + items.map((x, i) => x.stars > 0
     ? `<button class="stk${x.stars >= 3 ? ' gold' : ''}" data-i="${i}"><img alt="" data-thumb="${x.id}">${x.stars >= 3 ? `<i>${ICON.star}</i>` : ''}</button>`
     : '<div class="stk empty"><b>?</b></div>').join('');
   grid.onclick = e => {
     const b = e.target.closest('button.stk'); if (!b) return;
     Sound.init(); haptic('tick'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    if (b.dataset.h) { const t = homeOf(TRAIN_LEVELS[+b.dataset.h].home, lang).say; if (Voice.hasClip(t)) Voice.say(t); return; }
     Voice.say(items[+b.dataset.i].say);
   };
   // the pictures are drawn a few per frame, so a full book does not freeze the page
@@ -1222,6 +1226,7 @@ function renderMap(back) {
   const { kind: tKind, lang: tLang } = tabInfo(mapTab), track = TRACKS[tLang];
   const list = isVowel(tKind) ? Array.from({ length: VOWEL_LEVELS }, () => ({})) : tKind === 'call' ? callLevels(tLang) : tKind === 'mul' ? MUL_LEVELS : tKind === 'div' ? DIV_LEVELS : tKind === 'bridge' ? BRIDGE_LEVELS : tKind === 'ntrain' ? TRAIN_LEVELS : isMath(tKind) ? mathLevels(tKind) : tKind === 'letter' || tKind === 'haraka' || tKind === 'mailbox' ? track.letters : tKind === 'word' ? track.words : track.numbers;
   const arr = Store.prog(tKind, tLang);
+  { const l = tKind === 'ntrain' ? homeOpen() : []; $('mhomew').classList.toggle('hidden', !l.length); if (l.length) $('mhomew').innerHTML = `<span class="mi">${ICON.home}</span>${ui().home.title}${l.some(i => !Store.data.home[i]) ? '' : ' ✓'}`; }
   $('mprac').classList.toggle('hidden', tKind !== 'mul'); $('mprac').innerHTML = `<span class="mi">${MAPICON.target}</span>${ui().practice}` + (Purchase.isFull() ? '' : ' <b>★</b>');
   // the world's chips: its game modes, or the themed packs (zoo, home, market, sea, nature) in the words world
   const chips = $('chips'), world = worldOf(tKind); chips.innerHTML = '';
@@ -2005,8 +2010,8 @@ function startBridge(index) {
   Sound.startMusic(); bridge.open(index);
 }
 // ---------- the number train (src/ntrain.js): what a number means, before any sum ----------
-const ntrain = new NumberTrain({
-  renderer, S, TR: () => TR, ui, Sound, Voice, haptic, boardEnd, boardCheer, toMap, seen: k => Store.data.seen.includes(k), ear: EAR,
+const ntrain = new TenTrain({
+  renderer, S, TR: () => TR, ui, Sound, Voice, haptic, boardEnd: (e, a) => { boardEnd(e, a); homeSoon(); }, boardCheer, toMap, seen: k => Store.data.seen.includes(k), ear: EAR,
   makeKart: () => dressKart(Store.data.look), dropKart: k => disposeOwned(k.root),
   guide: { handTo, setHelp, start: guideStart, done: guideDone, off: guideOff }
 });
@@ -2015,6 +2020,27 @@ function startTrain(index) {
   S.kind = 'ntrain'; S.index = index; S.paused = false; S.mode = 'nt'; S.modeT = 0; S.pilot = Store.data.look.pilot; showScreen('nt');
   Sound.startMusic(); ntrain.open(index);
 }
+// ---------- home missions (src/homework.js): after a «make ten» level, the same idea with real things at home ----------
+const homeOpen = () => TRAIN_LEVELS.map((l, i) => i).filter(i => TRAIN_LEVELS[i].home && (Store.prog('ntrain', TR.lang)[i] > 0 || Store.data.home[i]));
+let homeAt = -1;
+// it opens by itself the first time a level is finished; later the 🏠 button of the map brings it back
+function homeSoon() { const i = S.index, lvl = S.lvl; if (!TRAIN_LEVELS[i] || !TRAIN_LEVELS[i].home || Store.data.home[i]) return; setTimeout(() => { if (S.mode === 'nt' && S.lvl === lvl && S.index === i && !$('bend').classList.contains('hidden')) openHome(i); }, 3200); }
+function openHome(i) {
+  const u = ui().home, list = homeOpen(); homeAt = i; const M = homeOf(TRAIN_LEVELS[i].home, ui().dir === 'rtl' ? 'ar' : 'en'), done = !!Store.data.home[i];
+  $('hmbox').dir = ui().dir; $('hmtitle').textContent = u.title; $('hmpic').innerHTML = M.pic; $('hmtext').textContent = M.text; $('hmhear').innerHTML = EAR; $('hmdone').textContent = done ? u.did : u.done; $('hmbox').classList.toggle('did', done);
+  $('hmtabs').innerHTML = list.length > 1 ? list.map(k => `<button data-i="${k}" class="${k === i ? 'on' : ''}">${ui().dir === 'rtl' ? TRACKS.ar.digits(k + 1) : k + 1}${Store.data.home[k] ? ' ✓' : ''}</button>`).join('') : '';
+  $('homew').classList.remove('hidden'); sayHome();
+}
+const sayHome = () => { const t = homeOf(TRAIN_LEVELS[homeAt].home, TR.lang).say; Voice.stop(); if (Voice.hasClip(t)) Voice.say(t); };
+function closeHome() { Voice.stop(); $('homew').classList.add('hidden'); if (S.mode === 'map') renderMap(); }
+$('hmclose').addEventListener('click', () => { Sound.click(); closeHome(); });
+$('hmhear').addEventListener('click', () => { Sound.init(); Sound.click(); sayHome(); });
+$('hmtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Sound.click(); openHome(+b.dataset.i); } });
+$('hmdone').addEventListener('click', () => {
+  if (Store.data.home[homeAt]) return closeHome(); Store.data.home[homeAt] = 1; Store.save(); Voice.stop(); Sound.fanfare(); haptic('win');
+  $('hmbox').classList.add('did'); $('hmdone').textContent = ui().home.did; Voice.say(pick(TR.praise));
+});
+$('mhomew').addEventListener('click', () => { Sound.init(); Sound.click(); haptic('tick'); const l = homeOpen(); openHome(l.find(i => !Store.data.home[i]) ?? l[l.length - 1]); });
 function openZoo() {
   if (sleepCheck()) return;
   Voice.stop(); S.mode = 'zoo'; S.modeT = 0; showScreen('zoo'); zoo.open(); Sound.startMusic();

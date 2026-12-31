@@ -44,6 +44,8 @@ const DEFAULT = () => ({
   bridge: Array(20).fill(0), enBridge: Array(20).fill(0),
   // the number train: room for all six steps (24 levels), the first two are in the game
   ntrain: Array(24).fill(0), enNtrain: Array(24).fill(0),
+  // home missions done with real things, by level of the number train (0 / 1)
+  home: Array(24).fill(0),
   // game modes the child has opened (a new mode shows a NEW tag until then)
   seen: [],
   settings: { sfx: true, music: true, voice: true, haptics: true, hint: true, tilt: false, flip: false, speed: 'normal', voiceName: '', voiceRate: 'normal', uiLang: 'ar', practiceMix: false, timer: 0, calm: false, bigText: false, captions: false }
@@ -65,6 +67,7 @@ function sanitize(d) {
   out.div = arr(d.div, 15, 3); out.enDiv = arr(d.enDiv, 15, 3);
   out.call = arr(d.call, 10, 3); out.enCall = arr(d.enCall, 10, 3);
   out.ntrain = arr(d.ntrain, 24, 3); out.enNtrain = arr(d.enNtrain, 24, 3);
+  out.home = arr(d.home, 24, 1);
   out.bridge = arr(d.bridge, 20, 3); out.enBridge = arr(d.enBridge, 20, 3);
   out.mulMiss = {};
   if (d.mulMiss && typeof d.mulMiss === 'object') for (const k of Object.keys(d.mulMiss).slice(0, 120)) if (/^\d{1,2}x\d{1,2}$/.test(k)) { const n = int(d.mulMiss[k], 0, 999, 0); if (n > 0) out.mulMiss[k] = n; }

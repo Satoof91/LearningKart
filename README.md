@@ -34,6 +34,7 @@ Hear the word, collect its letters in order, then the first letter and the word:
 
 ### The number train (Numbers world, «قطار الأرقام»)
 What a number *is*: three is always a train of three wagons. Step 1 «See it» (levels 1–4) asks which parked train has three; step 2 «How many?» (levels 5–8) lets the child hook wagons onto the kart and decide when to stop, and then an animal looks for each wagon. The number is named first, then counted, and the numeral comes last. Levels in `src/ntraindata.js`, scene in `src/ntrain.js`, spoken lines in `src/mathvoice.js`; the six planned steps and the reasons behind them are in `docs/NUMBER-TRAIN.md`.
+Levels 9–11 are a trial of «كوّن عشرة» / make ten (`src/tentrain.js`): a wagon with ten seats, and a home mission after each level (`src/homework.js`).
 
 ### Why an answer is wrong (every game)
 A wrong answer is never only a cross. The voice and the sign say what the child's answer means, the picture shows the difference, and the child tries again: «هذا أقل. ما زال هناك تفاح لم نعدّه» while the forgotten apples light up. The lines, the choice of the line that fits the mistake and the clue for each letter are in `src/why.js`; while driving, a card shows what was picked beside what is wanted. The second mistake in a round is counted aloud together.

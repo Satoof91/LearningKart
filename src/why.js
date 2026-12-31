@@ -46,6 +46,7 @@ export const LETTER_CLUE = {
   'ل': 'اللَّامُ طَوِيلَة، وَآخِرُهَا مِثْلُ الصَّنَّارَة.', 'م': 'المِيمُ لَهَا رَأْسٌ مُدَوَّر، وَذَيْل.', 'ن': 'النُّونُ مِثْلُ الصَّحْن، وَعَلَيْهَا نُقْطَة.', 'ه': 'حَرْفُ الهَاءِ مُدَوَّرٌ مِثْلُ الدَّائِرَة.', 'و': 'الوَاوُ رَأْسُهَا مُدَوَّر، وَذَيْلُهَا إِلَى أَسْفَل.', 'ي': 'اليَاءُ تَحْتَهَا نُقْطَتَان.'
 };
 // the picture's words without the marks, for the sign on the board
+export const sign = t => t.replace(/[\u064C-\u0652\u0670]/g, '');        // the same, but «راكبًا» keeps its two fathas
 export const plain = t => t.replace(/[\u064B-\u0652\u0670]/g, '');
 
 // ---------- which line fits the mistake ----------

@@ -377,6 +377,17 @@ body.calm .mbox.got .bx,body.calm .lpal,body.calm .rvb .fly,body.calm #mg .mkart
 #nthelp{bottom:calc(3vh + var(--sb))}
 #ntgo{position:absolute;bottom:calc(3vh + var(--sb));inset-inline-end:calc(16px + var(--sr));width:clamp(64px,20vh,150px);height:clamp(64px,20vh,150px);padding:0;display:grid;place-items:center;border-radius:50%;border:4px solid var(--line);background:#4cc96a;box-shadow:0 7px 0 var(--line),inset 0 -8px 0 rgba(0,0,0,.14);z-index:3;transform:translateY(40vh);transition:transform .3s;pointer-events:none}
 #nt.ask.some #ntgo{transform:none;pointer-events:auto}#nt.ask.some #ntgo:active{transform:translateY(5px)}#ntgo svg{width:58%;height:58%}#nt.see #ntgo{display:none}#ntcheer{bottom:calc(9vh + var(--sb))}
+/* make ten (src/tentrain.js): the sum on the card, and the answers of «how many altogether?» */
+#nt.ten #ntq{width:max-content;display:flex;align-items:center;gap:.24em;padding:0 .4em;font-size:clamp(24px,8vh,66px)}#ntq i{font-style:normal;font-weight:800;color:#ff8a1f}#ntq u{text-decoration:none;font-weight:800;color:var(--pink)}
+#nthits .pas{touch-action:none}#nt.ten{touch-action:none}#nt.ten #nthelp{max-width:62vw}
+#ntans{position:absolute;left:0;right:0;bottom:calc(2.6vh + var(--sb));display:none;justify-content:center;gap:clamp(18px,5vw,80px);direction:ltr;z-index:3;pointer-events:none}#nt.sum #ntans{display:flex}#nt.sum.ask #ntans{pointer-events:auto}
+#ntans button{--a:clamp(54px,16.5vh,140px);min-width:calc(var(--a)*1.25);height:var(--a);border-radius:clamp(16px,4.6vh,38px);border:3.5px solid var(--line);background:linear-gradient(var(--cream) 84%,#ecdcc0 84%);box-shadow:0 6px 0 var(--line);color:var(--ink);font-weight:800;font-size:calc(var(--a)*.6);line-height:1;padding:0 .2em}
+#ntans button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}#ntans .no{opacity:.45}#ntans .hint{background:#ffe27a;animation:pulse 1s infinite}#nt.sum #nthelp{bottom:calc(5vh + var(--sb) + clamp(54px,16.5vh,140px))}
+#mhomew{position:absolute;bottom:calc(12px + var(--sb,0px));inset-inline-start:calc(14px + max(var(--sl),var(--sr)));z-index:3;white-space:nowrap;min-height:46px;border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+#hmbox{display:flex;flex-direction:column;align-items:center;gap:1.6vh;max-width:min(92vw,680px)}#hmbox h2{margin:0}#hmpic{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#hmpic svg{width:clamp(26px,8.5vh,60px);height:auto}#hmpic .q{font-weight:800;font-size:clamp(26px,9vh,60px);line-height:1;color:var(--pink);align-self:center;margin-inline:.3em}
+#hmrow{display:flex;align-items:center;gap:12px}#hmhear{flex:none}#hmhear svg{width:70%;height:70%}#hmtext{margin:0;font-weight:700;font-size:clamp(16px,5vh,28px);line-height:1.5}#hmtabs{display:flex;gap:8px}#hmtabs:empty{display:none}#hmtabs button{font:inherit;font-weight:800;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);min-width:48px;min-height:40px}#hmtabs .on{background:#ffe27a}#hmbox.did #hmpic{filter:drop-shadow(0 0 8px #ffc22e)}
+.stk.hw>svg{position:relative;width:46%;height:auto}
+#hmclose{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl))}
 #br{font-family:LKFont,"Trebuchet MS",sans-serif;--ans:clamp(56px,17.5vh,150px)}#br button{font-family:inherit}
 #breq{position:absolute;left:0;right:0;top:calc(var(--st) + max(38px,10vh));height:13vh;display:flex;justify-content:center;align-items:center;gap:clamp(5px,1.2vw,16px);z-index:2;pointer-events:none}
 #breq .n,#breq .q{font-weight:800;font-size:clamp(25px,8.8vh,78px);line-height:1.2;min-width:1.5em;text-align:center;border-radius:.3em .34em .28em .36em;padding:0 .22em .05em}
@@ -793,7 +804,7 @@ body.calm .vword .fl{transition-timing-function:ease}
 .node .lock{position:absolute;bottom:calc(var(--u)*-12);left:calc(var(--u)*-6);width:calc(var(--u)*36);height:calc(var(--u)*36)}
 .node .lock svg{width:100%;height:100%;overflow:visible}
 .node .lock.gold path{stroke:#2a1a1e;stroke-width:2.2}
-#mprac .mi{width:1.3em;height:1.3em}#mprac .mi svg{width:100%;height:100%}
+#mprac .mi,#mhomew .mi{display:inline-block;vertical-align:-.25em;margin-inline-end:.3em;width:1.3em;height:1.3em}#mprac .mi svg,#mhomew .mi svg{width:100%;height:100%}
 .cbtn.gold{background:#ffb703;color:#3d2600;box-shadow:0 5px 0 #c98a00}
 #paywall .box{text-align:center;max-width:min(92vw,620px)}
 #paywall .pwart{font-size:clamp(28px,8vh,52px);letter-spacing:.15em}
@@ -1149,6 +1160,7 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
   <button id="ntq" aria-label="🔊"></button>
   <div id="nthelp" class="bsign"></div>
   <button id="ntgo" aria-label="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 7Q13 3 17 5L41 21Q45 24 41 27L17 43Q13 45 13 41z" fill="#fff" stroke="#2a1a1e" stroke-width="4" stroke-linejoin="round"/></svg></button>
+  <div id="ntans"></div>
   <div id="ntcheer" class="bcheer rib"></div>
 </div>
 
@@ -1184,6 +1196,7 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
   </header>
   <div id="path"><div id="world"></div></div>
   <button id="mprac" class="cbtn green hidden"></button>
+  <button id="mhomew" class="cbtn green hidden"></button>
 </div>
 
 <div id="hud" class="hidden">
@@ -1251,6 +1264,11 @@ body.big #cap{font-size:clamp(21px,6.2vh,42px)}
 <div id="mpick" class="overlay hidden">
   <button id="mpclose" class="cbtn pink round" data-icon="close" data-aria="close" aria-label="close"></button>
   <div class="box"><h2 id="mptitle"></h2><div id="mporder"></div><div id="mpgrid"></div></div>
+</div>
+
+<div id="homew" class="overlay hidden">
+  <button id="hmclose" class="cbtn pink round" data-icon="close" data-aria="close" aria-label="close"></button>
+  <div class="box" id="hmbox"><h2 id="hmtitle"></h2><div id="hmtabs"></div><div id="hmpic"></div><div id="hmrow"><button id="hmhear" class="cbtn blue round" aria-label="🔊"></button><p id="hmtext"></p></div><button id="hmdone" class="cbtn green"></button></div>
 </div>
 
 <div id="paywall" class="overlay hidden">

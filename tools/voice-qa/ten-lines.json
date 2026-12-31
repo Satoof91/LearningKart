@@ -1,0 +1,206 @@
+[
+ {
+  "id": "ntrain-ar-ten-fill",
+  "text": "اِمْلَأِ الكَرَاسِيَّ الفَارِغَة، لِنُكْمِلَ العَشَرَة.",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-need",
+  "text": "كَمْ رَاكِبًا نَحْتَاجُ لِنُكْمِلَ العَشَرَة؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-cross",
+  "text": "أَكْمِلِ العَشَرَةَ أَوَّلًا.",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-all",
+  "text": "كَمْ رَاكِبًا مَعًا؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-tap",
+  "text": "اِسْحَبِ الرَّاكِبَ إِلَى الكُرْسِيّ.",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-pick",
+  "text": "اِضْغَطْ عَلَى الرُّكَّابِ الَّذِينَ نَحْتَاجُهُمْ.",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-full",
+  "text": "العَرَبَةُ امْتَلَأَت!",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-few",
+  "text": "هُنَاكَ كُرْسِيٌّ فَارِغ. لَمْ تَكْتَمِلِ العَشَرَة.",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-many",
+  "text": "العَرَبَةُ امْتَلَأَت، وَهُنَاكَ رَاكِبٌ زَائِد.",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-ar-ten-on",
+  "text": "هَذِهِ عَشَرَة، وَنُكْمِلُ العَدّ.",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "home-ar-ten-fill",
+  "text": "ضَعْ سِتَّ مَلَاعِقَ عَلَى الطَّاوِلَة. كَمْ مِلْعَقَةً نُضِيفُ لِنُكْمِلَ العَشَرَة؟",
+  "note": "home mission",
+  "lang": "ar"
+ },
+ {
+  "id": "home-ar-ten-need",
+  "text": "فِي الصَّحْنِ سَبْعُ تَمَرَات. كَمْ تَمْرَةً نُحْضِرُ لِنُكْمِلَ العَشَرَة؟",
+  "note": "home mission",
+  "lang": "ar"
+ },
+ {
+  "id": "home-ar-ten-cross",
+  "text": "عِنْدَنَا تِسْعَةُ جَوَارِبَ وَأَرْبَعَةُ جَوَارِب. نُكْمِلُ العَشَرَةَ أَوَّلًا. كَمْ جَوْرَبًا مَعًا؟",
+  "note": "home mission",
+  "lang": "ar"
+ },
+ {
+  "id": "math-ar-add-9-2",
+  "text": "تِسْعَةٌ زَائِدْ اثْنَانِ يُسَاوِي؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "math-ar-add-9-3",
+  "text": "تِسْعَةٌ زَائِدْ ثَلَاثَةٌ يُسَاوِي؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "math-ar-add-9-4",
+  "text": "تِسْعَةٌ زَائِدْ أَرْبَعَةٌ يُسَاوِي؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "math-ar-add-9-5",
+  "text": "تِسْعَةٌ زَائِدْ خَمْسَةٌ يُسَاوِي؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "math-ar-add-9-6",
+  "text": "تِسْعَةٌ زَائِدْ سِتَّةٌ يُسَاوِي؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "math-ar-add-9-7",
+  "text": "تِسْعَةٌ زَائِدْ سَبْعَةٌ يُسَاوِي؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "math-ar-add-9-8",
+  "text": "تِسْعَةٌ زَائِدْ ثَمَانِيَةٌ يُسَاوِي؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "math-ar-add-9-9",
+  "text": "تِسْعَةٌ زَائِدْ تِسْعَةٌ يُسَاوِي؟",
+  "note": "make ten",
+  "lang": "ar"
+ },
+ {
+  "id": "ntrain-en-ten-fill",
+  "text": "Fill the empty seats to make ten.",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-need",
+  "text": "How many more do we need to make ten?",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-cross",
+  "text": "First, make ten.",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-all",
+  "text": "How many altogether?",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-tap",
+  "text": "Move a passenger to an empty seat.",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-pick",
+  "text": "Tap the passengers we need.",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-full",
+  "text": "The wagon is full!",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-few",
+  "text": "There is an empty seat. It is not ten yet.",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-many",
+  "text": "The wagon is full, and someone has no seat.",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "ntrain-en-ten-on",
+  "text": "This is ten, and we keep counting.",
+  "note": "make ten",
+  "lang": "en"
+ },
+ {
+  "id": "home-en-ten-fill",
+  "text": "Put six spoons on the table. How many more spoons make ten?",
+  "note": "home mission",
+  "lang": "en"
+ },
+ {
+  "id": "home-en-ten-need",
+  "text": "There are seven dates on the plate. How many more dates make ten?",
+  "note": "home mission",
+  "lang": "en"
+ },
+ {
+  "id": "home-en-ten-cross",
+  "text": "We have nine socks and four socks. Make ten first. How many socks altogether?",
+  "note": "home mission",
+  "lang": "en"
+ }
+]

@@ -74,6 +74,33 @@ const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name,
   });
   check('number train: one right train per question, one mistake gives two stars, closes clean', !nt.bad.length && nt.stars.join() === '2,2' && nt.end && nt.closed && nt.mem[1] === nt.mem[2], JSON.stringify(nt));
 
+  // ---- make ten: every question fits the ten seats; a mistake costs a star; the home mission opens once and gives a sticker ----
+  const tn = await ev(async () => {
+    const L = window.__lk, N = L.ntrain, bad = [], stars = [], mem = [], D = L.Store.data, $ = s => document.querySelector(s); D.full = D.unlockAll = true; D.seen.push('guide:ntfill', 'guide:ntneed', 'guide:ntcross'); const voice = L.Voice.enabled; L.Voice.enabled = false;
+    const f = N.frame, go = async n => { for (let i = 0; i < n * 20; i++) { f.call(N, 0.05); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }, R0 = N.g.renderer.render, cheer = N.g.boardCheer; N.frame = () => {}; N.g.renderer.render = () => {}; N.g.boardCheer = async () => {};
+    const tap = async () => { const b = $('#nthits .wait'), o = { bubbles: true, clientX: 5, clientY: 5 }; b.dispatchEvent(new PointerEvent('pointerdown', o)); dispatchEvent(new PointerEvent('pointerup', o)); await go(0.6); };
+    for (const l of ['ar', 'en']) for (let i = 8; i < 11; i++) { L.startLevel('ntrain', i, l); for (const R of N.lv.rounds) if (N.lv.ten === 'cross' ? R.a + R.b !== R.n || R.n <= 10 || R.loose !== R.b || new Set(R.choices).size !== 3 || !R.choices.includes(R.n) : R.a + R.b !== 10 || R.b < 1 || R.loose <= R.b) bad.push([l, i, R]); }
+    for (const [i, l, mistakes] of [[8, 'ar', 1], [9, 'en', 3], [10, 'ar', 1]]) {
+      L.startLevel('ntrain', i, l); let left = mistakes, on = 0, round = -1;
+      for (let k = 0; k < 900 && !N.done; k++) {
+        await go(0.5); if (N.busy || N.done) continue; if (N.round !== round) { round = N.round; on = 0; }
+        if (N.phase === 'sum') { const n = left > 0 ? N.R.choices.find(x => x !== N.R.n) : N.R.n; left--; $(`#ntans [data-n="${n}"]`).click(); continue; }
+        if (N.lv.ten === 'cross') { await tap(); continue; }
+        // too few, too many (get ready), then right
+        const want = left > 0 ? (N.lv.ten === 'need' && left === 1 ? N.R.b + 1 : N.R.b - 1) : N.R.b; 
+        const ready = () => (N.lv.ten === 'need' ? N.waiting.filter(p => p.on).length : N.sat - N.R.a);
+        for (let q = 0; q < 14 && ready() !== Math.max(1, want); q++) { if (ready() > Math.max(1, want)) { N.waiting.filter(p => p.on).slice(-1).forEach(p => N.pick10(p)); await go(0.6); } else if (N.lv.ten === 'need') { N.pick10(N.waiting.find(p => !p.on)); await go(0.6); } else await tap(); }
+        if (Math.max(1, want) !== N.R.b) left--; $('#ntgo').click();
+      }
+      await go(1); stars.push(L.Store.prog('ntrain', l)[i]);
+    }
+    for (let k = 0; k < 3; k++) { L.startLevel('ntrain', 10, 'ar'); await go(0.5); L.toMap(); mem.push(N.g.renderer.info.memory.geometries); }
+    L.toMap('ntrain'); $('#mhomew').click(); const home = { open: !$('#homew').classList.contains('hidden'), text: $('#hmtext').textContent }; $('#hmdone').click(); home.kept = D.home.join(''); $('#hmdone').click(); home.shut = $('#homew').classList.contains('hidden');
+    L.openStickers(); home.sticker = document.querySelectorAll('.stk.hw').length; L.toMap();
+    const out = { bad, stars, closed: !N.on, mem, home }; delete N.frame; N.g.renderer.render = R0; N.g.boardCheer = cheer; L.Voice.enabled = voice; D.unlockAll = D.full = false; D.ntrain.fill(0); D.enNtrain.fill(0); D.home.fill(0); return out;
+  });
+  check('make ten: the sums fit, mistakes cost stars, the home mission gives one sticker', !tn.bad.length && tn.stars.join() === '2,1,2' && tn.closed && tn.mem[1] === tn.mem[2] && tn.home.open && tn.home.text.length > 9 && tn.home.kept === '000000001000000000000000' && tn.home.shut && tn.home.sticker === 1, JSON.stringify(tn));
+
   // ---- music ----
   await p.click('body', { force: true });
   const mus = await ev(() => { const S = window.__lk.Sound; S.init(); S.setMusic(true); S.startMusic(); const a = !!S._timer; S.setMusic(false); const b = !!S._timer; S.setMusic(true); const c = !!S._timer; S.stopMusic(); const d = !!S._timer; S.setMusic(window.__lk.Store.data.settings.music); return [a, b, c, d].join(); });
